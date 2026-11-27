@@ -182,8 +182,9 @@ export class PanelDelDia {
   }
 
   protected empezarElDia(): void {
-    // El amanecer solo sale en ventana si actúa alguna condición (el escorbuto, el mal a bordo...).
-    this.jugar.hacer((e, d) => iniciarTurno(e, d), lineasDeAmanecer, { id: 'amanecer', titulo: 'Amanece', cuando: r => r.parte.length > 0 });
+    // El amanecer solo sale en ventana si actúa alguna condición (el escorbuto, el mal a bordo...), y con
+    // "Continuar": no se va sola (27-nov).
+    this.jugar.hacer((e, d) => iniciarTurno(e, d), lineasDeAmanecer, { id: 'amanecer', titulo: 'Amanece', cuando: r => r.parte.length > 0, continuar: true });
   }
 
   protected accion(id: IdAccion): void {

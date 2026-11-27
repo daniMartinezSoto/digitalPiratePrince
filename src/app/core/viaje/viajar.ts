@@ -14,6 +14,7 @@ import { eventoAleatorio } from '../tablas/listas-eventos/elegir-evento';
 import { sinEventosYaOcurridos } from '../eventos/una-vez';
 import { esAgua } from '../turno/lugar';
 import { llegar } from './llegar';
+import { saltarMarcasDeEvento } from './marcas-de-evento';
 
 // VIAJAR (Sprint 9, paso 5): moverse por el mapa. ACCIÓN: gasta la acción del día.
 //
@@ -108,12 +109,15 @@ export function viajar(estado: Estado, destino: Coordenada, dados: Dados): Resul
   const sitio = sitioEn(movido, casilla, aBordo);
   const llegada = llegar(movido, { lugar: sitio.lugar, rasgo: sitio.rasgo, puertoPrincipal: sitio.puertoPrincipal }, dados);
   const eventos = [...llegada.eventos];
+  const cambios = [...llegada.cambios];
+  let trasLlegar = llegada.estado;
 
-  // 3. Eventos.
+  // 3. Eventos. Primero los señalados en la casilla (la marca se va al saltar: la cita de un mensaje...).
   if (!llegada.estado.mundo.finPartida) {
-    for (const marca of llegada.estado.mundo.marcas) {
-      if (marca.tipo === 'evento' && marca.evento && mismaCasilla(marca, casilla)) eventos.push(marca.evento);
-    }
+    const marcadas = saltarMarcasDeEvento(trasLlegar, casilla, dados);
+    trasLlegar = marcadas.estado;
+    eventos.push(...marcadas.eventos);
+    cambios.push(...marcadas.cambios);
     const zonaDeBarcos = aBordo && casillaEn(mapaDeLaPartida(movido), casilla.col, casilla.fila)!.eventosDeBarco === true;
     if (sitio.guaridaSinExplorar) {
       eventos.push('guarida_pirata');
@@ -126,8 +130,8 @@ export function viajar(estado: Estado, destino: Coordenada, dados: Dados): Resul
   }
 
   // 4. Toca comer (salvo que la partida haya terminado al llegar).
-  const final = llegada.estado.mundo.finPartida
-    ? { ...llegada.estado, mundo: { ...llegada.estado.mundo, estadoDados: dados.obtenerEstado() } }
-    : cerrarFaseDeAccion(llegada.estado, dados);
-  return { estado: final, cambios: llegada.cambios, eventos, puertoNuevo: llegada.puertoNuevo };
+  const final = trasLlegar.mundo.finPartida
+    ? { ...trasLlegar, mundo: { ...trasLlegar.mundo, estadoDados: dados.obtenerEstado() } }
+    : cerrarFaseDeAccion(trasLlegar, dados);
+  return { estado: final, cambios, eventos, puertoNuevo: llegada.puertoNuevo };
 }

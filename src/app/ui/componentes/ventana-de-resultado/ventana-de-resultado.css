@@ -28,3 +28,8 @@
   margin: 4px 0 8px;
   padding-left: 18px;
 }
+
+/* La que lleva "Continuar" (el amanecer): no se quita con un clic en cualquier sitio. */
+.ventana.fija {
+  cursor: default;
+}

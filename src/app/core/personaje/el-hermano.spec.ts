@@ -115,7 +115,7 @@ describe('si muere un seguidor vital, se pierde la partida', () => {
 
     expect(cambios).toEqual([
       { tipo: 'resistencia_seguidor', seguidor: 'hermano', antes: 10, despues: 0 },
-      { tipo: 'seguidor_muerto', seguidor: 'hermano' },
+      expect.objectContaining({ tipo: 'seguidor_muerto', seguidor: 'hermano' }),
       { tipo: 'fin_partida', fin: { resultado: 'derrota', motivo: 'seguidor' } },
     ]);
   });

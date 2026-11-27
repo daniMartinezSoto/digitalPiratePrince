@@ -231,6 +231,11 @@ export function nombreDeCondicion(id: string): string {
 }
 
 /** "taberna_clandestina" → "taberna clandestina" (los eventos aún no tienen ficha con nombre). */
+/** Lo que sale al hacer clic en una casilla con una marca dibujada (la carta de una cita, E035). */
+export function textoDeMarca(condicion: string | undefined): string {
+  return condicion !== undefined ? `${nombreDeCondicion(condicion)}: aquí debes reunirte con alguien` : 'Aquí hay algo señalado';
+}
+
 export function nombreDeEvento(id: string): string {
   return id.replaceAll('_', ' ');
 }
@@ -272,20 +277,43 @@ export interface NombresDeSeguidores {
 }
 
 /** Un cambio en una frase: "+5 comida (de 2 a 7)", "Ganas: Ungüento", "Ahora tienes: Tormenta (3 turnos)". */
+/**
+ * Por qué ha cambiado un recurso, si se sabe. En la fama, siempre (27-nov): "· Por derrotar a la criatura de
+ * tu barco", "· Por conseguir un objeto mágico: Lira de las sirenas"...
+ */
+function porQueCambia(cambio: Extract<Cambio, { tipo: 'recurso' }>): string {
+  if (cambio.porque !== undefined) return ` · ${cambio.porque}`;
+  const objeto = cambio.objeto !== undefined ? nombreDeObjeto(cambio.objeto) : undefined;
+  switch (cambio.motivo) {
+    case 'contable':
+      return ' (el contable)';
+    case 'objeto_magico':
+      return objeto ? ` · Por conseguir un objeto mágico: ${objeto}` : ' (objeto mágico)';
+    case 'objeto_famoso':
+      if (!objeto) return ' (objeto)';
+      return cambio.despues > cambio.antes ? ` · Por llevar contigo: ${objeto}` : ` · Ya no llevas: ${objeto}`;
+    case 'tesoro_enterrado':
+      return ' · Por enterrar un tesoro';
+    case 'campeon_de_pulsos':
+      return ' · Por vencer al campeón de pulsos';
+    default:
+      return '';
+  }
+}
+
 export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = { antes: {}, despues: {} }): string {
   const deAntes = (id: string) => nombres.antes[id] ?? nombres.despues[id] ?? id;
   const deDespues = (id: string) => nombres.despues[id] ?? nombres.antes[id] ?? id;
   switch (cambio.tipo) {
     case 'recurso': {
-      const motivo = cambio.motivo === 'contable' ? ' (el contable)' : cambio.motivo === 'objeto_magico' ? ' (objeto mágico)' : cambio.motivo === 'objeto_famoso' ? ' (objeto)' : '';
-      return `${conSigno(cambio.despues - cambio.antes)} ${NOMBRE_DE_RECURSO[cambio.recurso]} (de ${cambio.antes} a ${cambio.despues})${motivo}`;
+      return `${conSigno(cambio.despues - cambio.antes)} ${NOMBRE_DE_RECURSO[cambio.recurso]} (de ${cambio.antes} a ${cambio.despues})${porQueCambia(cambio)}`;
     }
     case 'resistencia_seguidor':
       return `${deDespues(cambio.seguidor)}: ${conSigno(cambio.despues - cambio.antes)} resistencia (de ${cambio.antes} a ${cambio.despues})`;
     case 'seguidor_muerto':
-      return `${deAntes(cambio.seguidor)} ha muerto`;
+      return `${cambio.nombre ?? deAntes(cambio.seguidor)} ha muerto`;
     case 'seguidor_se_marcha':
-      return `${deAntes(cambio.seguidor)} se marcha`;
+      return `${cambio.nombre ?? deAntes(cambio.seguidor)} se marcha`;
     case 'seguidor_se_une':
       return `${deDespues(cambio.seguidor)} se une al grupo`;
     case 'seguidor_no_se_une': {
@@ -293,7 +321,7 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
       return `${tipo} no se une (${cambio.motivo === 'grupo_lleno' ? 'el grupo está lleno' : 'no puedes tener seguidores nuevos'})`;
     }
     case 'seguidor_despedido':
-      return `Despides a ${deAntes(cambio.seguidor)}`;
+      return `Despides a ${cambio.nombre ?? deAntes(cambio.seguidor)}`;
     case 'objeto_ganado':
       return `Ganas: ${nombreDeObjeto(cambio.objeto)}`;
     case 'objeto_no_cabe':
@@ -316,6 +344,8 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
         : '';
       return `Ahora tienes: ${nombreDeCondicion(cambio.condicion)}${turnos}${partes}`;
     }
+    case 'cita_marcada':
+      return `${nombreDeCondicion(cambio.condicion)}: la cita está marcada en el mapa (casilla ${cambio.col},${cambio.fila})`;
     case 'condicion_quitada':
       return `Ya no tienes: ${nombreDeCondicion(cambio.condicion)}`;
     case 'condicion_no_puesta':

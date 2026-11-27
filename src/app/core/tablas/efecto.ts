@@ -1,4 +1,5 @@
 import type { CategoriaCondicion } from '../catalogos/condicion';
+import type { MotivoDeRecurso } from '../efectos/cambio';
 
 // Valores numéricos del jugador que una tabla (o un evento) puede modificar:
 // recursos (oro, comida...) y características (fuerza, ingenio, vida máxima).
@@ -36,6 +37,12 @@ export const RECURSOS_CON_MAXIMO: readonly TipoRecurso[] = ['vida', 'tripulacion
 export const DESTINOS = ['jugador', 'todos', 'seguidor_azar', 'seguidor_elegido'] as const;
 export type Destino = (typeof DESTINOS)[number];
 
+// MOTIVO DE LA FAMA (decidido por el autor el 27-nov): SIEMPRE que se gana fama, el jugador tiene que saber
+// por qué. Todo efecto de fama que suma lleva "motivo" (lo exige el revisor; en los que restan es opcional):
+//   { "tipo": "fama", "cantidad": 1, "motivo": "Por derrotar a la criatura de tu barco" }
+// La fama que da el propio juego (objetos mágicos, enterrar un tesoro...) lleva "motivoDelJuego", que NO se
+// escribe en el JSON. Las dos cosas acaban en el cambio, para la ventana (y la futura notificación de fama).
+
 // Efectos que terminan la partida: muertes, "pierdes la partida" y las victorias
 // alternativas (la isla misteriosa, la ciudad perdida).
 export const FINES_DE_PARTIDA = ['ganar_partida', 'perder_partida'] as const;
@@ -56,6 +63,8 @@ export type FinDePartida = (typeof FINES_DE_PARTIDA)[number];
 //   { "tipo": "ganar_seguidor", "seguidor": "bruja_vudu", "inseparable": true }   (uno que nunca se marchará por su cuenta)
 //   { "tipo": "ganar_seguidor", "seguidor": "al_azar" }                    (de un tipo al azar entre TODOS los del catálogo;
 //                                                                            el deseo de amistad, como el seguidor del hermano)
+//   { "tipo": "perder_seguidor", "seguidor": "barbero_cirujano" }       (se marcha uno de ese tipo; los inseparables y el
+//                                                                            vital no se van; si no hay ninguno, no pasa nada. E020)
 // Aquí solo se describen; quien los aplica al estado es aplicarEfectos.
 // Lo que se escribe en "seguidor" para que el tipo salga al azar entre todos los del catálogo.
 export const SEGUIDOR_AL_AZAR = 'al_azar';
@@ -69,6 +78,7 @@ export const OTROS_EFECTOS = [
   'perder_turnos',
   'bandera',
   'ganar_seguidor',
+  'perder_seguidor',
 ] as const;
 
 // En el JSON la cantidad es un número fijo (8, -1) o una expresión de dados
@@ -99,13 +109,15 @@ type EfectoSinDados =
   // despedir NO se escribe en el JSON: lo añade el juego cuando el grupo está lleno y el jugador
   // elige a quién despide para hacer sitio (es el id del seguidor en la partida, p. ej. "forzudo_1").
   // nombre TAMPOCO se escribe en el JSON: es el nombre propio ya elegido al buscar seguidor en un puerto.
-  | { tipo: 'ganar_seguidor'; seguidor: string; inseparable?: boolean; despedir?: string; nombre?: string };
+  | { tipo: 'ganar_seguidor'; seguidor: string; inseparable?: boolean; despedir?: string; nombre?: string }
+  // seguidor = id del TIPO en el catálogo ("bruja_vudu"). Nada de "al_azar".
+  | { tipo: 'perder_seguidor'; seguidor: string };
 
 // Efecto tal como se escribe en el JSON.
 export type EfectoDefinicion =
   | EfectoSinDados
-  | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: EfectoDefinicion[] }
-  | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: CantidadDefinicion; destino?: Destino; siNoHay?: EfectoDefinicion[] }
+  | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: EfectoDefinicion[]; motivo?: string }
+  | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: CantidadDefinicion; destino?: Destino; siNoHay?: EfectoDefinicion[]; motivo?: string }
   | { tipo: 'poner_condicion'; condicion: string; turnos?: CantidadDefinicion; partes?: string[] }
   | { tipo: 'perder_turnos'; cantidad: CantidadDefinicion };
 
@@ -119,7 +131,7 @@ export type Efecto =
   | { tipo: 'vender_objeto'; posicion: number }
   | { tipo: 'herir_seguidor'; seguidor: string; cantidad: number }
   | { tipo: 'victoria_normal' }
-  | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: Efecto[] }
-  | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: number; destino?: Destino; siNoHay?: Efecto[] }
+  | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: Efecto[]; motivo?: string; motivoDelJuego?: MotivoDeRecurso }
+  | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: number; destino?: Destino; siNoHay?: Efecto[]; motivo?: string; motivoDelJuego?: MotivoDeRecurso }
   | { tipo: 'poner_condicion'; condicion: string; turnos?: number; partes?: string[] }
   | { tipo: 'perder_turnos'; cantidad: number };

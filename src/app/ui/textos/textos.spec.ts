@@ -16,6 +16,8 @@ describe('textos de la pantalla', () => {
   it('los seguidores con su nombre propio si se conoce', () => {
     expect(describirCambio({ tipo: 'seguidor_muerto', seguidor: 'forzudo_1' }, { antes: { forzudo_1: 'Rufus' }, despues: {} })).toBe('Rufus ha muerto');
     expect(describirCambio({ tipo: 'seguidor_muerto', seguidor: 'forzudo_1' })).toBe('forzudo_1 ha muerto');
+    // Si el cambio trae el nombre (el seguidor ya no está en la partida), manda ese.
+    expect(describirCambio({ tipo: 'seguidor_se_marcha', seguidor: 'barbero_cirujano_1', nombre: 'Tomás' })).toBe('Tomás se marcha');
   });
 
   it('un id reutilizado: quien se va con el nombre de antes, quien llega con el de después', () => {
@@ -61,5 +63,14 @@ describe('textoDeMuerte (por qué has muerto, 22-nov)', () => {
     expect(textoDeMuerte({ ...vida, causa: { tipo: 'hambre' } })).toBe('El hambre puede contigo: mueres de inanición.');
     expect(textoDeMuerte({ ...tripulacion, causa: { tipo: 'condicion', condicion: 'escorbuto' } })).toBe('«Escorbuto» acaba con tu tripulación: no queda nadie a bordo.');
     expect(textoDeMuerte({ ...vida, causa: { tipo: 'accion', accion: 'cazar' } })).toBe('Mueres al cazar.');
+  });
+
+  it('la fama dice siempre por qué (27-nov)', () => {
+    expect(describirCambio({ tipo: 'recurso', recurso: 'fama', antes: 7, despues: 8, porque: 'Por derrotar a la criatura de tu barco' }))
+      .toBe('+1 fama (de 7 a 8) · Por derrotar a la criatura de tu barco');
+    expect(describirCambio({ tipo: 'recurso', recurso: 'fama', antes: 0, despues: 1, motivo: 'objeto_magico', objeto: 'lira_de_las_sirenas' }))
+      .toContain('· Por conseguir un objeto mágico: ');
+    expect(describirCambio({ tipo: 'recurso', recurso: 'fama', antes: 2, despues: 3, motivo: 'tesoro_enterrado' })).toContain('· Por enterrar un tesoro');
+    expect(describirCambio({ tipo: 'recurso', recurso: 'fama', antes: 3, despues: 4, motivo: 'campeon_de_pulsos' })).toContain('· Por vencer al campeón de pulsos');
   });
 });

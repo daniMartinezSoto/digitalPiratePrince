@@ -1,6 +1,6 @@
 @if (resultado(); as r) {
-  <section class="ventana" role="status" [attr.aria-label]="r.titulo" title="Se va sola (clic para quitarla ya)"
-    (click)="cerrar()" (mouseenter)="retener()" (mouseleave)="soltar()">
+  <section class="ventana" role="status" [attr.aria-label]="r.titulo" [title]="r.continuar ? '' : 'Se va sola (clic para quitarla ya)'"
+    (click)="r.continuar ? null : cerrar()" (mouseenter)="retener()" (mouseleave)="soltar()" [class.fija]="r.continuar">
     <h2>{{ r.titulo }}</h2>
     @if (imagen(); as img) {
       <img [src]="img" [alt]="r.titulo" />
@@ -10,5 +10,8 @@
         <li>{{ linea }}</li>
       }
     </ul>
+    @if (r.continuar) {
+      <button type="button" (click)="cerrar()">Continuar</button>
+    }
   </section>
 }

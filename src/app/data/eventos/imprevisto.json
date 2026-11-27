@@ -12,24 +12,15 @@
           {
             "min": 1,
             "max": 1,
-            "texto": "Aparecen siniestras marcas en la madera de la nave y por las noches se oyen arañazos en la bodega: algo maligno se ha colado a bordo.",
-            "efectos": [
-              {
-                "tipo": "tripulacion",
-                "cantidad": -1
-              },
-              {
-                "tipo": "poner_condicion",
-                "condicion": "el_mal"
-              }
-            ],
+            "texto": "Por las noches se oyen arañazos en la bodega, y nadie se atreve a bajar a ver qué es.",
             "salvaSi": {
               "seguidores": [
                 "bruja_vudu",
                 "nativo"
               ],
-              "texto": "Pero {seguidor} reconoce esas marcas: traza unos símbolos en el mástil y algo huye chillando hacia el mar. {seguidor} te ha librado de «El mal está a bordo»."
-            }
+              "texto": "Pero {seguidor} sabe lo que es: traza unos símbolos en el mástil y algo huye chillando hacia el mar. {seguidor} te ha librado de «El mal está a bordo»."
+            },
+            "evento": "el_mal"
           },
           {
             "min": 2,

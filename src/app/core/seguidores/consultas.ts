@@ -22,6 +22,15 @@ export function seguidoresDespedibles(jugador: Jugador): Seguidor[] {
 }
 
 /**
+ * El primer seguidor de alguno de esos TIPOS que lleve el jugador, o undefined si no lleva ninguno.
+ * Es el único sitio que mira "¿llevas un navegante?": lo usan "salvaSi" (E011: te libra de una fila)
+ * y "siTiene" (E020: la oferta del barbero-cirujano). Devuelve el seguidor para poder decir su nombre.
+ */
+export function seguidorDeTipo(jugador: Jugador, tipos: readonly string[]): Seguidor | undefined {
+  return jugador.seguidores.find(seguidor => tipos.includes(seguidor.tipo));
+}
+
+/**
  * Suma lo que aportan a una regla las habilidades de todos los seguidores.
  * Con un barbero-cirujano, ajusteDeSeguidores(jugador, 'curaAlReposar') es 1; con dos, 2 (todo suma).
  * El último parámetro es el catálogo de habilidades (por defecto, el del juego).

@@ -248,7 +248,7 @@ describe('atacar (una ronda)', () => {
     const { estado, sucesos, cambios } = atacar(inicio, dadosTrucados([2, 1, 6, 1]));
 
     expect(estado.jugador.seguidores).toEqual([]);
-    expect(cambios).toContainEqual({ tipo: 'seguidor_muerto', seguidor: 'forzudo_1' });
+    expect(cambios).toContainEqual(expect.objectContaining({ tipo: 'seguidor_muerto', seguidor: 'forzudo_1' }));
     expect(sucesos).toContainEqual({ tipo: 'herido', luchador: 'forzudo_1', antes: 2, despues: 0 });
     expect(sucesos).toContainEqual({ tipo: 'muerte', luchador: 'forzudo_1', nombre: 'Nombre de forzudo_1' });
     expect(sucesos).toContainEqual({ tipo: 'nuevo_objetivo', luchador: 'enemigo_1', objetivo: 'jugador' });

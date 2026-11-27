@@ -20,6 +20,6 @@
     },
     { "min": 15, "max": 15, "texto": "Un joven guerrero quiere ver mundo y te pide unirse a ti.", "evento": "joven_guerrero" },
     { "min": 16, "max": 17, "texto": "Se te concede una audiencia con el jefe de la aldea.", "evento": "audiencia_jefe_aldea" },
-    { "min": 18, "max": 18, "texto": "¡Te confunden con su dios!", "efectos": [{ "tipo": "fama", "cantidad": 1 }], "evento": "audiencia_jefe_aldea" }
+    { "min": 18, "max": 18, "texto": "¡Te confunden con su dios!", "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Porque una aldea te ha tomado por su dios" }], "evento": "audiencia_jefe_aldea" }
   ]
 }

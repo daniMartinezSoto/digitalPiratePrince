@@ -40,7 +40,7 @@
             "min": 6,
             "max": 6,
             "texto": "La fiesta es legendaria. Toda tu tripulación te adora.",
-            "efectos": [{ "tipo": "fama", "cantidad": 1 }],
+            "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por una fiesta legendaria" }],
             "paso": "resaca"
           }
         ]

@@ -6,6 +6,7 @@ import type { Objeto } from '../catalogos/objeto';
 import type { Dados } from '../dados/dados';
 import { aplicarEfectos } from '../efectos/aplicar-efectos';
 import type { Cambio } from '../efectos/cambio';
+import type { CondicionActiva } from '../estado/condicion-activa';
 import type { Estado } from '../estado/estado';
 import { calcularModificador } from '../modificadores/calcular-modificador';
 import { IDS_TIRADA, type IdTirada } from '../modificadores/id-tirada';
@@ -38,6 +39,7 @@ export interface TiradaDeCondicion {
 export interface ParteDeCondicion {
   condicion: string;          // id de la condición
   tirada?: TiradaDeCondicion; // si ha tirado en su tabla
+  texto?: string;             // su primer amanecer sin tirada (cadaTurno.primerDia: la tormenta)
   cambios: Cambio[];          // cambios reales en el estado (el chivato de aplicarEfectos)
 }
 
@@ -108,8 +110,16 @@ export function iniciarTurno(
       actual = aplicar(actual, efectos, dados, catalogos, entrada);
     }
 
-    // b) Tirada diaria en su tabla.
-    if (ficha.cadaTurno?.tabla !== undefined && !actual.mundo.finPartida) {
+    // b) Tirada diaria en su tabla. Su primer amanecer, si la ficha lo dice, no se tira: solo se lee
+    //    su texto (la tormenta: el día siguiente a que te pille no puedes zarpar seguro).
+    const primerDia = ficha.cadaTurno?.primerDia !== undefined && actual.jugador.condiciones.find(c => c.id === id)?.primerDia === true;
+    if (primerDia) {
+      entrada.texto = ficha.cadaTurno!.primerDia!.texto;
+      actual = {
+        ...actual,
+        jugador: { ...actual.jugador, condiciones: actual.jugador.condiciones.map(c => (c.id === id ? sinPrimerDia(c) : c)) },
+      };
+    } else if (ficha.cadaTurno?.tabla !== undefined && !actual.mundo.finPartida) {
       const tabla = buscarTabla(catalogos, ficha.cadaTurno.tabla);
       const modificador = modificadorDeTabla(actual, tabla.id, catalogos);
       const resultado = resolverTabla(tabla, modificador, dados);
@@ -131,7 +141,7 @@ export function iniciarTurno(
     }
 
     // Solo sale en el parte si ha hecho algo.
-    if (entrada.tirada !== undefined || entrada.cambios.length > 0) {
+    if (entrada.tirada !== undefined || entrada.texto !== undefined || entrada.cambios.length > 0) {
       parte.push(entrada);
     }
   }
@@ -154,6 +164,12 @@ export function iniciarTurno(
   actual = { ...actual, mundo: { ...actual.mundo, estadoDados: dados.obtenerEstado() } };
 
   return { estado: actual, parte, eventos, accionPerdida };
+}
+
+/** La condición sin la marca de "primer día" (ya ha pasado su primer amanecer). */
+function sinPrimerDia(activa: CondicionActiva): CondicionActiva {
+  const { primerDia: _usado, ...resto } = activa;
+  return resto;
 }
 
 /** Aplica efectos con aplicarEfectos y apunta los cambios en el parte de esa condición. */

@@ -116,15 +116,27 @@ export function mapaActual(estado: Estado): Mapa {
   return { ...mapa, casillas };
 }
 
-/** Las casillas con marca de bloqueo (en el mapa, una roca) y las aldeas ofendidas (una X roja). */
-export function casillasMarcadas(estado: Estado): { bloqueadas: Coordenada[]; ofendidas: Coordenada[] } {
+/** Una marca de evento que se dibuja en el mapa (la carta de un mensaje de la botella, E035). */
+export interface MarcaConDibujo extends Coordenada {
+  icono: string;
+  // La condición a la que va unida, si la hay (para que la interfaz diga "Mensaje del nativo: ...").
+  condicion?: string;
+}
+
+/**
+ * Las casillas con marca de bloqueo (en el mapa, una roca), las aldeas ofendidas (una X roja) y las
+ * marcas de evento con dibujo (la carta de una cita).
+ */
+export function casillasMarcadas(estado: Estado): { bloqueadas: Coordenada[]; ofendidas: Coordenada[]; conDibujo: MarcaConDibujo[] } {
   const bloqueadas: Coordenada[] = [];
   const ofendidas: Coordenada[] = [];
+  const conDibujo: MarcaConDibujo[] = [];
   const ya = (lista: Coordenada[], c: Coordenada) => lista.some(x => x.col === c.col && x.fila === c.fila);
   for (const m of estado.mundo.marcas) {
     const c = { col: m.col, fila: m.fila };
     if (m.tipo === 'casilla_bloqueada' && !ya(bloqueadas, c)) bloqueadas.push(c);
     if ((m.tipo === 'echado_de_la_aldea' || m.tipo === 'audiencia_vetada') && aldeaOfendida(estado, c) && !ya(ofendidas, c)) ofendidas.push(c);
+    if (m.tipo === 'evento' && m.icono !== undefined) conDibujo.push({ ...c, icono: m.icono, ...(m.condicion !== undefined ? { condicion: m.condicion } : {}) });
   }
-  return { bloqueadas, ofendidas };
+  return { bloqueadas, ofendidas, conDibujo };
 }

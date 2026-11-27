@@ -14,7 +14,7 @@ import { CombateDePrueba } from '../../componentes/combate-de-prueba/combate-de-
 import { VentanaDeAccion } from '../../componentes/ventana-de-accion/ventana-de-accion';
 import { VentanaDeResultado } from '../../componentes/ventana-de-resultado/ventana-de-resultado';
 import { Objetos } from '../../componentes/objetos/objetos';
-import { NOMBRE_DE_FASE, textoDeFin, textoDeMuerte } from '../../textos/textos';
+import { NOMBRE_DE_FASE, textoDeFin, textoDeMarca, textoDeMuerte } from '../../textos/textos';
 import { progresoDePuertos } from '../../../core/viaje/puertos-principales';
 import { famaObjetivoActual } from '../../../core/condiciones/consultas';
 import { hayCombate } from '../../../core/combate/hay-combate';
@@ -113,7 +113,9 @@ export class PantallaPartida {
   });
   protected readonly marcasDelMapa = computed(() => {
     const estado = this.store.estado();
-    return estado ? casillasMarcadas(estado) : { bloqueadas: [], ofendidas: [] };
+    if (!estado) return { bloqueadas: [], ofendidas: [] };
+    const { bloqueadas, ofendidas, conDibujo } = casillasMarcadas(estado);
+    return { bloqueadas, ofendidas, conDibujo: conDibujo.map(d => ({ ...d, texto: textoDeMarca(d.condicion) })) };
   });
   /** Barco 3D o 2D (de momento se puede cambiar para probar). */
   protected readonly tipoDeBarco = signal<'3d' | '2d'>('2d');

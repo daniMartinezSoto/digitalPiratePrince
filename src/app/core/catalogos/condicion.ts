@@ -44,13 +44,30 @@ export type AjustesDeCondicion = Partial<Record<AjusteDeCondicion, number>>;
 export const LUGARES_DE_LLEGADA = ['tierra', 'puerto', 'aldea', 'naufragio'] as const;
 export type LugarDeLlegada = (typeof LUGARES_DE_LLEGADA)[number];
 
+// Tipos de casilla donde puede caer una CITA (ver "cita"): una al azar de ese tipo en el mapa.
+export const LUGARES_DE_CITA = ['puerto', 'aldea', 'naufragio'] as const;
+export type LugarDeCita = (typeof LUGARES_DE_CITA)[number];
+
+// Una CITA: al ponerse la condición, el juego elige al azar una casilla de ese tipo (nunca la tuya, ni una
+// bloqueada, ni una aldea que te ha echado, ni una que ya tenga otra marca de evento) y pone en ella una
+// marca de evento con el dibujo de la condición. Al entrar en esa casilla salta "evento" y se quitan la
+// marca y la condición. Los mensajes de la botella (E035, 27-nov): el nativo te espera en una aldea...
+//   "cita": { "lugar": "aldea", "evento": "nativo_de_la_botella" }
+export interface Cita {
+  lugar: LugarDeCita;
+  evento: string;
+}
+
 // Lo que hace una condición al EMPEZAR CADA TURNO, mientras dura. Puede llevar las dos cosas:
 //   efectos: pasan siempre (el mal está a bordo: -1 de tripulación).
 //   tabla:   después se tira en esa tabla (data/tablas/). Una fila puede acabar con la condición
 //            con el efecto "quitar_condicion" (la tormenta amaina).
+//   primerDia: el PRIMER amanecer no se tira la tabla: solo se lee este texto (la tormenta, decidido por el
+//              autor el 27-nov: el día siguiente a que te pille no puedes zarpar seguro; desde el otro, puede amainar).
 export interface CadaTurno {
   efectos?: EfectoDefinicion[];
   tabla?: string;
+  primerDia?: { texto: string };
 }
 
 // Lo que pasa AL LLEGAR a un tipo de lugar: la condición SE QUITA siempre y, además, puede
@@ -92,4 +109,11 @@ export interface Condicion {
 
   // Al llegar a ese tipo de lugar, la condición se quita (y puede pasar algo más). Sin ponerlo = no depende del lugar.
   alLlegar?: AlLlegar;
+
+  // Una cita en una casilla del mapa (ver arriba). Sin ponerlo = no hay cita.
+  cita?: Cita;
+
+  // Se va sola cuando se quita esa otra condición, por lo que sea (las pistas sobre la criatura se van con
+  // "el mal está a bordo", también al rezar; decidido por el autor el 27-nov: no quiere condiciones sueltas).
+  seVaCon?: string;
 }

@@ -208,7 +208,7 @@ export function comer(
       if (seguidor.inseparable || !dados.probabilidad(probabilidad)) {
         return true;
       }
-      cambios.push({ tipo: 'seguidor_se_marcha', seguidor: seguidor.id });
+      cambios.push({ tipo: 'seguidor_se_marcha', seguidor: seguidor.id, nombre: seguidor.nombre });
       return false;
     });
     actual = { ...actual, jugador: { ...actual.jugador, seguidores: seQuedan } };

@@ -1,0 +1,42 @@
+{
+  "id": "tormenta",
+  "titulo": "Tormenta",
+  "libro": "E034",
+  "imagen": "eventos/tormenta.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Las nubes negras se amontonan en el horizonte y oscurecen el cielo. El viento empieza a aullar mientras las olas crecen cada vez más, y el trueno retumba a lo lejos anunciando la tormenta. Sin que puedas hacer nada, la tormenta golpea tu barco.\n\nMañana no podrás zarpar; a partir de pasado mañana, cada amanecer puede amainar.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": "-1d6"
+        },
+        {
+          "tipo": "poner_condicion",
+          "condicion": "tormenta"
+        }
+      ],
+      "paso": "bodega"
+    },
+    "bodega": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Aguanta la bodega?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "Un golpe de mar revienta además una de las bodegas...",
+            "evento": "dano_en_la_bodega"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "texto": "Por suerte, las bodegas aguantan."
+          }
+        ]
+      }
+    }
+  }
+}

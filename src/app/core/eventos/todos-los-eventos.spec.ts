@@ -2,6 +2,7 @@ import { AJUSTES } from '../ajustes/ajustes';
 import { fuerzaActual, ingenioActual, vidaMaxActual } from '../condiciones/consultas';
 import { Dados } from '../dados/dados';
 import type { Estado } from '../estado/estado';
+import type { Seguidor } from '../estado/seguidor';
 import { guardarPartida } from '../guardado/guardar-partida';
 import { leerPartida } from '../guardado/leer-partida';
 import { crearPartida } from '../partida/crear-partida';
@@ -28,7 +29,7 @@ import {
 // juega cada uno muchas veces, eligiendo al azar en cada botón (cada opción, cada fila de cada tirada,
 // éxito y fallo en cada chequeo, ganar / huir / perder en cada combate), en distintas situaciones
 // (a bordo, en un puerto o en otro sitio; con mucho oro o sin nada; con la vida llena o con 1; con la
-// mano de mono, el amuleto del destino y la lira de las sirenas, o sin ellos). Siempre con las mismas semillas: si falla, falla
+// mano de mono, el amuleto del destino, la lira de las sirenas y un barbero-cirujano, o sin ellos). Siempre con las mismas semillas: si falla, falla
 // siempre igual.
 //
 // En cada paso comprueba que:
@@ -51,7 +52,8 @@ interface Situacion {
   donde: Donde;
   oro: number;
   vidaUno: boolean;
-  objetos: boolean; // la mano de mono y el amuleto del destino
+  objetos: boolean; // la mano de mono, el amuleto del destino, la lira, un barbero-cirujano (la pandemia, E020) y el mal
+  //                    a bordo y el escorbuto ya puestos (si te vuelven a salir, empeoran: E018, E033)
 }
 
 const SITUACIONES: Situacion[] = (['barco', 'puerto', 'otro'] as Donde[]).flatMap(donde =>
@@ -59,6 +61,10 @@ const SITUACIONES: Situacion[] = (['barco', 'puerto', 'otro'] as Donde[]).flatMa
 );
 const PARTIDAS_POR_SITUACION = 12;
 const PASOS_MAXIMOS = 300;
+
+const BARBERO: Seguidor = {
+  id: 'barbero_cirujano_1', tipo: 'barbero_cirujano', nombre: 'Tomás', ataque: 1, resistencia: 10, resistenciaMaxima: 10, habilidades: ['cirujano'],
+};
 
 function estadoEn(s: Situacion, semilla: number): Estado {
   const { estado } = crearPartida(semilla, 'Prueba');
@@ -71,7 +77,8 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       oro: s.oro,
       vida: s.vidaUno ? 1 : estado.jugador.vida,
       inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
-      seguidores: [],
+      seguidores: s.objetos ? [BARBERO] : [],
+      condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }] : estado.jugador.condiciones,
     },
     mundo: { ...estado.mundo, fase: 'accion', posicion },
   };

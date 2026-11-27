@@ -23,6 +23,8 @@ export interface VentanaDelResultado<R> {
   id: string;
   titulo: string;
   cuando?: (resultado: R) => boolean;
+  // true = la ventana no se va sola: lleva "Continuar" (el amanecer, 27-nov).
+  continuar?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -52,7 +54,7 @@ export class Jugar {
       const apuntadas = [...lineas(paraLineas as R, nombres), ...lineasDelEventoNuevo(resultado, habiaEvento, nombres)];
       this.registro.apuntar(dia, apuntadas);
       if (ventana && (ventana.cuando?.(resultado) ?? true)) {
-        this.resultados.ensenar({ id: ventana.id, titulo: ventana.titulo, lineas: apuntadas.map(l => l.trim()) });
+        this.resultados.ensenar({ id: ventana.id, titulo: ventana.titulo, lineas: apuntadas.map(l => l.trim()), ...(ventana.continuar ? { continuar: true } : {}) });
       }
       return resultado;
     } catch (error) {

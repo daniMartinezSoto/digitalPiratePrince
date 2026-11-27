@@ -1,0 +1,40 @@
+{
+  "id": "el_mal",
+  "titulo": "El mal está a bordo",
+  "libro": "E018",
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "el_mal",
+        "si": {
+          "paso": "otra_vez"
+        },
+        "no": {
+          "paso": "llega"
+        }
+      }
+    },
+    "llega": {
+      "texto": "La inquietud se apodera de la tripulación cuando empiezan a pasar cosas extrañas en el barco. Aparecen siniestras marcas en la madera de la nave y encontráis el cadáver de un tripulante lleno de mordiscos. Los rumores sobre algo maligno a bordo se extienden como un reguero de pólvora.\n\nDesde mañana, cada amanecer perderás un tripulante y tirarás en su tabla hasta acabar con la criatura (+1 con un nativo y +1 con una bruja vudú). También puedes expulsarla rezando en un monasterio.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": -1
+        },
+        {
+          "tipo": "poner_condicion",
+          "condicion": "el_mal"
+        }
+      ]
+    },
+    "otra_vez": {
+      "texto": "La criatura que habita tu barco hoy se cobra más víctimas.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": "-1d6"
+        }
+      ]
+    }
+  }
+}

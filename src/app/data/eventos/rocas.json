@@ -58,7 +58,8 @@
             "efectos": [
               {
                 "tipo": "fama",
-                "cantidad": 1
+                "cantidad": 1,
+                "motivo": "Por tu increíble maniobra entre las rocas"
               }
             ],
             "soloNatural": true

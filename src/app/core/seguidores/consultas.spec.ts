@@ -3,7 +3,7 @@ import { Dados } from '../dados/dados';
 import type { Jugador } from '../estado/jugador';
 import type { Seguidor } from '../estado/seguidor';
 import { crearPersonaje } from '../personaje/crear-personaje';
-import { grupoLleno, seguidoresDespedibles } from './consultas';
+import { grupoLleno, seguidorDeTipo, seguidoresDespedibles } from './consultas';
 
 function seguidor(id: string, inseparable = false): Seguidor {
   const s: Seguidor = { id, tipo: 'forzudo', nombre: id, ataque: 2, resistencia: 10, resistenciaMaxima: 10, habilidades: [] };
@@ -49,5 +49,19 @@ describe('seguidoresDespedibles', () => {
     const jugador = jugadorCon([seguidor('a', true), seguidor('b', true)]);
 
     expect(seguidoresDespedibles(jugador)).toEqual([]);
+  });
+});
+
+describe('seguidorDeTipo', () => {
+  const de = (id: string, tipo: string): Seguidor => ({ ...seguidor(id), tipo });
+
+  it('sin seguidores de esos tipos: undefined', () => {
+    expect(seguidorDeTipo(jugadorCon([de('a', 'forzudo')]), ['navegante', 'cartografo'])).toBeUndefined();
+  });
+
+  it('devuelve el primero que sea de alguno de los tipos', () => {
+    const jugador = jugadorCon([de('a', 'forzudo'), de('b', 'cartografo'), de('c', 'navegante')]);
+
+    expect(seguidorDeTipo(jugador, ['navegante', 'cartografo'])!.id).toBe('b');
   });
 });

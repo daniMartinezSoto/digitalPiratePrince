@@ -32,7 +32,7 @@ describe('enterrar tesoro', () => {
     expect(estado.mundo.fase).toBe('comida');
     expect(cambios).toEqual([
       { tipo: 'recurso', recurso: 'oro', antes: 150, despues: 50 },
-      { tipo: 'recurso', recurso: 'fama', antes: 2, despues: 3 },
+      { tipo: 'recurso', recurso: 'fama', antes: 2, despues: 3, motivo: 'tesoro_enterrado' },
     ]);
   });
 

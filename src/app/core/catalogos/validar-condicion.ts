@@ -1,7 +1,7 @@
 import { validarModificadores } from '../modificadores/validar-modificadores';
 import { TABLAS } from '../tablas/rangos/cargar-tablas';
 import { validarEfecto } from '../tablas/rangos/validar-tabla';
-import { AJUSTES_DE_CONDICION, CATEGORIAS_CONDICION, LUGARES_DE_LLEGADA, PROHIBICIONES, type Condicion } from './condicion';
+import { AJUSTES_DE_CONDICION, CATEGORIAS_CONDICION, LUGARES_DE_CITA, LUGARES_DE_LLEGADA, PROHIBICIONES, type Condicion } from './condicion';
 
 // Formato de los ids: minúsculas, números y guiones bajos ("el_mal").
 const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
@@ -15,6 +15,13 @@ const LUGARES_VALIDOS: readonly string[] = LUGARES_DE_LLEGADA;
  * Lista vacía = el catálogo está bien. Se usa en los tests, no durante la partida.
  */
 export function validarCondiciones(condiciones: Condicion[]): string[] {
+  const seVanConAlgoQueNoExiste = condiciones
+    .filter(c => c.seVaCon !== undefined && !condiciones.some(otra => otra.id === c.seVaCon))
+    .map(c => `Condición "${c.id}": "seVaCon" dice "${c.seVaCon}", y esa condición no existe.`);
+  return [...seVanConAlgoQueNoExiste, ...validarCondicionesUnaAUna(condiciones)];
+}
+
+function validarCondicionesUnaAUna(condiciones: Condicion[]): string[] {
   const errores: string[] = [];
 
   const vistos = new Set<string>();
@@ -59,6 +66,10 @@ function validarCondicion(condicion: Condicion): string[] {
   errores.push(...validarAjustes(c['ajustes'], nombre));
   errores.push(...validarCadaTurno(c['cadaTurno'], nombre));
   errores.push(...validarAlLlegar(c['alLlegar'], nombre));
+  errores.push(...validarCita(c['cita'], nombre));
+  if (c['seVaCon'] !== undefined && (typeof c['seVaCon'] !== 'string' || !FORMATO_ID.test(c['seVaCon']))) {
+    errores.push(`${nombre}: "seVaCon" debe ser el id de otra condición.`);
+  }
 
   return errores;
 }
@@ -119,7 +130,7 @@ function validarCadaTurno(cadaTurno: unknown, nombre: string): string[] {
   }
 
   const donde = `${nombre}, cadaTurno`;
-  const errores: string[] = [...camposQueSobran(cadaTurno, ['efectos', 'tabla'], donde)];
+  const errores: string[] = [...camposQueSobran(cadaTurno, ['efectos', 'tabla', 'primerDia'], donde)];
 
   if (cadaTurno['efectos'] === undefined && cadaTurno['tabla'] === undefined) {
     errores.push(`${donde}: está vacío (necesita "efectos", "tabla" o las dos cosas).`);
@@ -129,6 +140,13 @@ function validarCadaTurno(cadaTurno: unknown, nombre: string): string[] {
   const tabla = cadaTurno['tabla'];
   if (tabla !== undefined && !TABLAS.some(t => t.id === tabla)) {
     errores.push(`${donde}: la tabla "${String(tabla)}" no existe (data/tablas/ y cargar-tablas.ts).`);
+  }
+  const primerDia = cadaTurno['primerDia'];
+  if (primerDia !== undefined && (!esFicha(primerDia) || !esTextoConContenido(primerDia['texto']) || Object.keys(primerDia).length !== 1)) {
+    errores.push(`${donde}: "primerDia" debe ser { "texto": "..." }.`);
+  }
+  if (primerDia !== undefined && tabla === undefined) {
+    errores.push(`${donde}: "primerDia" solo tiene sentido con una "tabla" (es el día en que no se tira).`);
   }
   return errores;
 }
@@ -154,6 +172,25 @@ function validarAlLlegar(alLlegar: unknown, nombre: string): string[] {
   const evento = alLlegar['evento'];
   if (evento !== undefined && (typeof evento !== 'string' || !FORMATO_ID.test(evento))) {
     errores.push(`${donde}: el evento "${String(evento)}" debe ir en minúsculas y con guiones bajos.`);
+  }
+  return errores;
+}
+
+/** "cita": un tipo de casilla que existe y el evento que salta al llegar. (Que el evento exista lo mira el test de eventos.) */
+function validarCita(cita: unknown, nombre: string): string[] {
+  if (cita === undefined) {
+    return [];
+  }
+  const donde = `${nombre}, cita`;
+  if (!esFicha(cita)) {
+    return [`${donde}: debe ser { "lugar": "aldea", "evento": "..." }.`];
+  }
+  const errores: string[] = [...camposQueSobran(cita, ['lugar', 'evento'], donde)];
+  if (typeof cita['lugar'] !== 'string' || !(LUGARES_DE_CITA as readonly string[]).includes(cita['lugar'])) {
+    errores.push(`${donde}: el lugar "${String(cita['lugar'])}" no vale (válidos: ${LUGARES_DE_CITA.join(', ')}).`);
+  }
+  if (typeof cita['evento'] !== 'string' || !FORMATO_ID.test(cita['evento'])) {
+    errores.push(`${donde}: falta el "evento" (en minúsculas y con guiones bajos).`);
   }
   return errores;
 }

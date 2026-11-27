@@ -254,7 +254,8 @@ describe('aplicarEfectos', () => {
   describe('condiciones', () => {
     it('poner una condición la añade, con o sin turnos', () => {
       const j = aplicar(estadoCon(), { tipo: 'poner_condicion', condicion: 'escorbuto' }, { tipo: 'poner_condicion', condicion: 'tormenta', turnos: 2 });
-      expect(j.condiciones).toEqual([{ id: 'escorbuto' }, { id: 'tormenta', turnosRestantes: 2 }]);
+      // La tormenta, además, marcada como "primer día": su primer amanecer no tira (27-nov).
+      expect(j.condiciones).toEqual([{ id: 'escorbuto' }, { id: 'tormenta', turnosRestantes: 2, primerDia: true }]);
     });
 
     it('una condición que ya tienes no se duplica: se queda la que dure más', () => {
@@ -389,10 +390,16 @@ describe('aplicarEfectos', () => {
       ]);
     });
 
+    it('la fama lleva su motivo hasta el cambio (27-nov: el jugador siempre sabe por qué la gana)', () => {
+      expect(cambiosDe(estadoCon({ fama: 2 }), { tipo: 'fama', cantidad: 1, motivo: 'Por derrotar a la criatura de tu barco' })).toEqual([
+        { tipo: 'recurso', recurso: 'fama', antes: 2, despues: 3, porque: 'Por derrotar a la criatura de tu barco' },
+      ]);
+    });
+
     it('objetos: ganado (con su fama si es mágico), perdido y "no cabe"', () => {
       expect(cambiosDe(estadoCon({ fama: 0 }), { tipo: 'ganar_objeto', objeto: 'brujula_magica' })).toEqual([
         { tipo: 'objeto_ganado', objeto: 'brujula_magica' },
-        { tipo: 'recurso', recurso: 'fama', antes: 0, despues: 1, motivo: 'objeto_magico' },
+        { tipo: 'recurso', recurso: 'fama', antes: 0, despues: 1, motivo: 'objeto_magico', objeto: 'brujula_magica' },
       ]);
       expect(cambiosDe(estadoCon({ inventario: [{ id: 'amuleto_kalinago' }] }), { tipo: 'perder_objeto', objeto: 'amuleto_kalinago' }))
         .toEqual([{ tipo: 'objeto_perdido', objeto: 'amuleto_kalinago' }]);
@@ -413,7 +420,7 @@ describe('aplicarEfectos', () => {
           { tipo: 'recurso', recurso: 'vida', antes: 10, despues: 8 },
           { tipo: 'resistencia_seguidor', seguidor: 'a', antes: 5, despues: 3 },
           { tipo: 'resistencia_seguidor', seguidor: 'b', antes: 2, despues: 0 },
-          { tipo: 'seguidor_muerto', seguidor: 'b' },
+          expect.objectContaining({ tipo: 'seguidor_muerto', seguidor: 'b' }),
         ]);
     });
 

@@ -320,7 +320,7 @@ describe('comer', () => {
       const estado = estadoCon({ comida: 0, vida: 15, diasSinComer: 8, condiciones: [HAMBRE], seguidores: [seguidor('a')] });
       const r = comer(estado, 'reservas', 'barco', new Dados(1));
       if (!r.estado.mundo.finPartida) {
-        expect(r.cambios).toContainEqual({ tipo: 'seguidor_se_marcha', seguidor: 'a' });
+        expect(r.cambios).toContainEqual(expect.objectContaining({ tipo: 'seguidor_se_marcha', seguidor: 'a' }));
         expect(r.cambios.some(c => c.tipo === 'seguidor_muerto')).toBe(false);
       }
     });

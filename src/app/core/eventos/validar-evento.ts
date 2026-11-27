@@ -214,15 +214,18 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
   return errores;
 }
 
-/** "siTiene": un objeto o una condición que existen, y la rama "si", la "no" o las dos. */
+/** "siTiene": un objeto, una condición o un tipo de seguidor que existen, y la rama "si", la "no" o las dos. */
 function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): string[] {
-  if (!esObjeto(siTiene) || typeof siTiene['id'] !== 'string' || (siTiene['si'] === undefined && siTiene['no'] === undefined)) {
-    return [`${donde}: "siTiene" debe ser { "id": un objeto o una condición, "si": rama, "no": rama } (al menos una de las dos).`];
+  const ids = esObjeto(siTiene) ? [siTiene['id']].flat() : [];
+  const idsBien = ids.length > 0 && ids.every(id => typeof id === 'string');
+  if (!esObjeto(siTiene) || !idsBien || (siTiene['si'] === undefined && siTiene['no'] === undefined)) {
+    return [`${donde}: "siTiene" debe ser { "id": un objeto, una condición o un tipo de seguidor (o una lista de ellos), "si": rama, "no": rama } (al menos una de las dos).`];
   }
   const errores: string[] = [...camposQueSobran(siTiene, ['id', 'si', 'no'], donde)];
-  const id = siTiene['id'];
-  if (!OBJETOS.some(o => o.id === id) && !CONDICIONES.some(c => c.id === id)) {
-    errores.push(`${donde}: "${id}" no es ningún objeto ni ninguna condición.`);
+  for (const id of ids) {
+    if (!OBJETOS.some(o => o.id === id) && !CONDICIONES.some(c => c.id === id) && !TIPOS_SEGUIDOR.some(t => t.id === id)) {
+      errores.push(`${donde}: "${id}" no es ningún objeto, ni condición, ni tipo de seguidor.`);
+    }
   }
   errores.push(...validarSalida(siTiene['si'], `${donde}, si`, contexto, false));
   errores.push(...validarSalida(siTiene['no'], `${donde}, no`, contexto, false));

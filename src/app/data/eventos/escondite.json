@@ -1,0 +1,57 @@
+{
+  "id": "escondite",
+  "titulo": "Escondite entre las rocas",
+  "libro": "E031",
+  "imagen": "eventos/esconditeRocas.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Te adentras entre unas rocas y descubres un escondite oculto. Parece que ahí dentro hay algo...",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Meter la mano",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Algo se mueve en la oscuridad: ¡una culebra te muerde la mano!",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "cantidad": -1
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Solo hay maderas rotas y restos. No encuentras nada."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Entre las piedras, una botella con algo dentro...",
+            "evento": "botella"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Al fondo, medio enterrado, asoma un arcón.",
+            "evento": "cofre"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "¡Alguien escondió aquí su tesoro!",
+            "evento": "tesoro"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Algo brilla con una luz extraña entre las rocas...",
+            "evento": "tesoro_magico"
+          }
+        ]
+      }
+    }
+  }
+}

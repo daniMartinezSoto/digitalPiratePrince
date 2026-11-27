@@ -1,0 +1,166 @@
+{
+  "id": "monstruo",
+  "titulo": "Monstruo marino",
+  "libro": "E026",
+  "imagen": "eventos/monstruo.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Un estruendo sacude el barco mientras una sombra colosal emerge del agua. Un monstruo marino se acerca.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Agarrarse a la borda",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Un enorme tentáculo emerge y se desploma sobre la cubierta, aplastando a varios hombres.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": "-2d6"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "El barco se tambalea y algunos hombres caen por la borda.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": "-1d6"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 5,
+            "texto": "Un tentáculo gigantesco se enrosca en el palo mayor. No hay escapatoria: hay que cortarlo.",
+            "paso": "tentaculo"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Parece que al monstruo ya no le interesa tu barco, y sigue su camino."
+          }
+        ]
+      }
+    },
+    "tentaculo": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "tentaculo"
+          }
+        ],
+        "puedeHuir": false,
+        "boton": "Atacar al tentáculo",
+        "victoria": {
+          "texto": "El tentáculo, partido en dos, se hunde entre la espuma.",
+          "paso": "tras_el_primero"
+        }
+      }
+    },
+    "tras_el_primero": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Se ha ido?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "¡Las aguas vuelven a agitarse! Otro tentáculo surge junto a la borda.",
+            "paso": "segundo"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "texto": "Malherido, el monstruo se hunde en las profundidades y no vuelve a aparecer."
+          }
+        ]
+      }
+    },
+    "segundo": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "tentaculo"
+          }
+        ],
+        "puedeHuir": false,
+        "boton": "Atacar al segundo tentáculo",
+        "victoria": {
+          "texto": "El tentáculo, partido en dos, se hunde entre la espuma.",
+          "paso": "tras_el_segundo"
+        }
+      }
+    },
+    "tras_el_segundo": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Se ha ido?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "¡Las aguas vuelven a agitarse! Otro tentáculo surge junto a la borda.",
+            "paso": "otro_mas"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "texto": "Malherido, el monstruo se hunde en las profundidades y no vuelve a aparecer. Tu heroico combate, cortando tentáculo tras tentáculo, correrá de boca en boca en todos los puertos.",
+            "efectos": [
+              {
+                "tipo": "fama",
+                "cantidad": 1,
+                "motivo": "Por cortar varios tentáculos al monstruo marino"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "otro_mas": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "tentaculo"
+          }
+        ],
+        "puedeHuir": false,
+        "boton": "Atacar al tentáculo",
+        "victoria": {
+          "texto": "El tentáculo, partido en dos, se hunde entre la espuma.",
+          "paso": "tras_otro_mas"
+        }
+      }
+    },
+    "tras_otro_mas": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Se ha ido?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "¡Las aguas vuelven a agitarse! Otro tentáculo surge junto a la borda.",
+            "paso": "otro_mas"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "texto": "Malherido, el monstruo se hunde en las profundidades y no vuelve a aparecer. Tu heroico combate, cortando tentáculo tras tentáculo, correrá de boca en boca en todos los puertos.",
+            "efectos": [
+              {
+                "tipo": "fama",
+                "cantidad": 1,
+                "motivo": "Por cortar varios tentáculos al monstruo marino"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

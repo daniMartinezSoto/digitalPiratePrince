@@ -57,7 +57,7 @@ export function enterrarTesoro(estado: Estado, sitio: Sitio, dados: Dados): Resu
     estado,
     [
       { tipo: 'oro', cantidad: -AJUSTES.oroAlEnterrarTesoro },
-      { tipo: 'fama', cantidad: 1 },
+      { tipo: 'fama', cantidad: 1, motivoDelJuego: 'tesoro_enterrado' },
     ],
     dados,
   );

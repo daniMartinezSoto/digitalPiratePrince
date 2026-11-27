@@ -97,11 +97,16 @@ export interface Paso extends Rama {
   combateNaval?: CombateNavalDeEvento;
   segun?: SegunDondeEstes;
 
-  // Según si LLEVAS algo (un objeto del inventario o una condición, como "saltarSiTiene"): se sigue solo
+  // Según si LLEVAS algo (un objeto del inventario, una condición o un seguidor de ese tipo, como en la
+  // pandemia E020 con el barbero-cirujano; "saltarSiTiene" igual): se sigue solo
   // por "si" o por "no" (la que no está escrita = termina). Las sirenas (E015, decidido por el autor el
   // 26-nov): con la lira de las sirenas, te ofrecen curarte o llevarte hasta un cofre.
   //   "siTiene": { "id": "lira_de_las_sirenas", "si": { "paso": "la_lira" }, "no": { "paso": "el_canto" } }
-  siTiene?: { id: string; si?: Rama; no?: Rama };
+  // "id" puede ser una lista: "si" en cuanto lleves cualquiera de ellos (la pandemia, E020: barbero-cirujano
+  // o bruja vudú). Si lo encontrado es un seguidor, su nombre queda para los textos con {seguidor}, y
+  // "perder_seguidor" con "seguidor": "{seguidor}" hace que se marche justo ese tipo.
+  //   "siTiene": { "id": ["barbero_cirujano", "bruja_vudu"], "si": { "paso": "remedio" }, "no": { "paso": "la_enfermedad" } }
+  siTiene?: { id: string | string[]; si?: Rama; no?: Rama };
 
   // Se tira al entrar en el paso y se guarda mientras dure el evento (ver arriba).
   cantidad?: string;
@@ -119,6 +124,8 @@ export interface SegunDondeEstes {
 
 /** Lo que se escribe en efectos y requisitos para usar la cantidad del evento. */
 export const CANTIDAD_DEL_EVENTO = 'cantidad';
+// El hueco del seguidor que ha encontrado un "siTiene": en los textos ("{seguidor} cumple") y en "perder_seguidor".
+export const SEGUIDOR_DEL_EVENTO = '{seguidor}';
 
 /** Un botón de una elección. Al pulsarlo se aplican sus efectos y se sigue por donde diga. */
 export interface Opcion {

@@ -32,6 +32,12 @@ function investigar(resultado: number, estado = estadoCon(), dados?: Dados): Res
   return tirar(r, resultado, dados);
 }
 
+/** Pulsa "Continuar" hasta que salta la pandemia (que ya existe: se juega, no sale como pendiente). */
+function llegaALaPandemia(r: ResultadoMotor): void {
+  for (let i = 0; i < 10 && vista(r).modo === 'continuar'; i++) r = continuarEvento(r.estado, new Dados(1));
+  expect(r.estado.mundo.pilaEventos.some(m => m.evento === 'pandemia')).toBe(true);
+}
+
 /** Pulsa "Continuar" hasta el final y junta los eventos pendientes que vayan saliendo. */
 function hastaElFinal(r: ResultadoMotor): { r: ResultadoMotor; pendientes: string[] } {
   const pendientes = [...r.pendientes];
@@ -69,7 +75,7 @@ describe('objeto flotante no identificado (E014)', () => {
       const r = tirar(cuerpo, 2, contagio);
       expect(contagio.restantes()).toBe(0);
       expect(r.estado.jugador.oro).toBe(70);
-      expect(hastaElFinal(r).pendientes).toEqual(['pandemia']);
+      llegaALaPandemia(r);
     });
 
     it('con 3-6 en el contagio no pasa nada más', () => {
@@ -82,7 +88,7 @@ describe('objeto flotante no identificado (E014)', () => {
       const contagio = dadosTrucados([1]);
       const r = tirar(investigar(6), 1, contagio);
       expect(contagio.restantes()).toBe(0);
-      expect(hastaElFinal(r).pendientes).toEqual(['pandemia']);
+      llegaALaPandemia(r);
     });
 
     it('lo que lleva a otro evento (el mapa, aún pendiente) vuelve y después se tira el contagio', () => {

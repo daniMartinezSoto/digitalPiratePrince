@@ -95,7 +95,7 @@ const EVENTOS_DE_PRUEBA = [
         texto: '¡Pelea!',
         combate: {
           enemigos: [{ enemigo: 'pirata' }],
-          victoria: { texto: 'Has ganado', efectos: [{ tipo: 'fama', cantidad: 1 }] },
+          victoria: { texto: 'Has ganado', efectos: [{ tipo: 'fama', cantidad: 1, motivo: 'Por ganar la pelea' }] },
           huida: { texto: 'Has huido' },
         },
       },

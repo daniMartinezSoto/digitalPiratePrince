@@ -37,6 +37,10 @@ saldrá de aquí. **Al añadir un recurso de otra persona, apuntarlo aquí en el
   juego. **Origen sin identificar: pendiente de comprobar** (búsqueda inversa con Google Lens o TinEye) antes de
   publicar. Si no se encuentra, cambiarla por una de origen conocido.
 
+- `public/eventos/botella.png`, `esconditeRocas.png`, `escorbuto-pandemia.jpg`, `monstruo.png`, `tormenta.png`
+  (eventos de la botella, el escondite, el escorbuto y la pandemia, el monstruo marino y la tormenta; 26-27 nov).
+  **Origen: pendiente de apuntar** (el autor) antes de publicar.
+
 ### Iconos de las condiciones (estados)
 - **game-icons.net** — <https://game-icons.net/>, iconos de **Lorc**, **Delapouite**, **Skoll** y **Caro Asercion**.
 - Licencia: **CC BY 3.0** — <https://creativecommons.org/licenses/by/3.0/>. Se pueden usar gratis, también en un juego
@@ -69,6 +73,7 @@ saldrá de aquí. **Al añadir un recurso de otra persona, apuntarlo aquí en el
 | `pielPiedra.svg` | Piel de piedra | Rock golem | Delapouite |
 | `tormenta.svg` | Tormenta | Lightning storm | Lorc |
 | `velas.svg` | Velas nuevas | Sail | Delapouite |
+| `carta.svg` | Mensajes de la botella (y su marca en el mapa) | **pendiente de apuntar** | **pendiente** |
 | `vinculoNativo.svg` | Vínculo nativo | Tribal shield | Delapouite |
 
 ## Tipografías

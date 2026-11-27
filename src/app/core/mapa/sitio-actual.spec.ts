@@ -144,7 +144,7 @@ describe('el sitio sale del mapa', () => {
           { ...c(6, 2), tipo: 'audiencia_vetada' }, // un puerto: no es una aldea ofendida
         ],
       });
-      expect(casillasMarcadas(e)).toEqual({ bloqueadas: [c(7, 0)], ofendidas: [c(18, 7)] });
+      expect(casillasMarcadas(e)).toEqual({ bloqueadas: [c(7, 0)], ofendidas: [c(18, 7)], conDibujo: [] });
     });
   });
 });

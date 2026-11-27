@@ -29,7 +29,8 @@ export function lineasDeAmanecer(resultado: ResultadoInicioTurno, nombres: Nombr
   const lineas = ['Amanece.'];
   for (const parte of resultado.parte) {
     const tirada = parte.tirada ? ` · ${describirTirada(parte.tirada)}` : '';
-    lineas.push(`  ${nombreDeCondicion(parte.condicion)}${tirada}`);
+    const texto = parte.texto !== undefined ? ` · ${parte.texto}` : '';
+    lineas.push(`  ${nombreDeCondicion(parte.condicion)}${tirada}${texto}`);
     lineas.push(...parte.cambios.map(c => '    ' + describirCambio(c, nombres)));
   }
   lineas.push(...resultado.eventos.map(e => `  Evento pendiente: ${nombreDeEvento(e)}`));

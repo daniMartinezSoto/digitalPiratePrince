@@ -92,6 +92,12 @@ export interface MarcoEvento {
   // La cantidad del evento (el soborno del guardia), si algún paso la ha tirado. Dura lo que dure el evento.
   cantidad?: number;
 
+  // El nombre del seguidor que ha encontrado un "siTiene" (el barbero de la pandemia, E020). Los textos
+  // lo usan con {seguidor}. Dura lo que dure el evento.
+  seguidor?: string;
+  // Y su tipo ("bruja_vudu"), para "perder_seguidor" con "seguidor": "{seguidor}".
+  tipoSeguidor?: string;
+
   // Lo leído en pasos anteriores que todavía se enseña encima del actual (al pasar de un paso a otro del
   // mismo evento no hace falta "Continuar"). Se borra en cuanto el jugador pulsa un botón.
   anteriores?: Lectura[];

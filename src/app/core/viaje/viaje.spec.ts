@@ -204,7 +204,20 @@ describe('viajar por el mapa', () => {
   it('los eventos señalados en la casilla saltan al entrar', () => {
     const base = estadoCon();
     const conTesoro: Estado = { ...base, mundo: { ...base.mundo, marcas: [{ col: 6, fila: 1, tipo: 'evento', evento: 'cofre' }] } };
-    expect(viajar(conTesoro, c(6, 1), new Dados(1)).eventos[0]).toBe('cofre');
+    const r = viajar(conTesoro, c(6, 1), new Dados(1));
+    expect(r.eventos[0]).toBe('cofre');
+    // y la marca se va: solo salta una vez (E035, 27-nov)
+    expect(r.estado.mundo.marcas.some(m => m.tipo === 'evento')).toBe(false);
+  });
+
+  it('una cita (mensaje de la botella): al entrar salta su evento y se quitan la marca y la condición', () => {
+    const base = estadoCon({ condiciones: [{ id: 'mensaje_del_nativo' }] });
+    const conCita: Estado = { ...base, mundo: { ...base.mundo, marcas: [{ col: 6, fila: 1, tipo: 'evento', evento: 'nativo_de_la_botella', condicion: 'mensaje_del_nativo', icono: 'iconosCondiciones/carta.svg' }] } };
+    const r = viajar(conCita, c(6, 1), new Dados(1));
+    expect(r.eventos[0]).toBe('nativo_de_la_botella');
+    expect(r.estado.mundo.marcas).toEqual([]);
+    expect(r.estado.jugador.condiciones).toEqual([]);
+    expect(r.cambios).toContainEqual({ tipo: 'condicion_quitada', condicion: 'mensaje_del_nativo' });
   });
 
   it('con tormenta no se puede viajar', () => {

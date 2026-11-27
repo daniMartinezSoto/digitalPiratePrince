@@ -5,7 +5,10 @@ import type { TipoRecurso } from '../tablas/efecto';
 //   contable:       el contable gana 1d6 de oro más cada vez que gana oro.
 //   objeto_magico:  +1 de fama al conseguir un objeto mágico.
 //   objeto_famoso:  la fama de un objeto que la da mientras lo llevas (el loro): se gana y se pierde con él.
-export type MotivoDeRecurso = 'contable' | 'objeto_magico' | 'objeto_famoso';
+// Por qué ha cambiado un recurso, cuando lo decide el propio juego (no un texto del contenido):
+//   contable: +1d6 al ganar oro · objeto_magico: +1 de fama por conseguir uno · objeto_famoso: la fama que da
+//   mientras lo llevas (el loro) · tesoro_enterrado: +1 de fama por enterrar · campeon_de_pulsos: +1 de fama.
+export type MotivoDeRecurso = 'contable' | 'objeto_magico' | 'objeto_famoso' | 'tesoro_enterrado' | 'campeon_de_pulsos';
 
 /**
  * Un cambio REAL que ha hecho aplicarEfectos: el "chivato" para avisar al jugador.
@@ -15,21 +18,27 @@ export type MotivoDeRecurso = 'contable' | 'objeto_magico' | 'objeto_famoso';
  */
 export type Cambio =
   // Un recurso o característica del jugador. motivo: por qué, si no es el efecto en sí.
-  | { tipo: 'recurso'; recurso: TipoRecurso; antes: number; despues: number; motivo?: MotivoDeRecurso }
+  // porque: el "motivo" del efecto (el texto del contenido: "Por derrotar a la criatura de tu barco").
+  // objeto: el objeto del que viene (motivo objeto_magico u objeto_famoso), para decir cuál.
+  | { tipo: 'recurso'; recurso: TipoRecurso; antes: number; despues: number; motivo?: MotivoDeRecurso; porque?: string; objeto?: string }
   // La resistencia (vida) de un seguidor.
   | { tipo: 'resistencia_seguidor'; seguidor: string; antes: number; despues: number }
-  | { tipo: 'seguidor_muerto'; seguidor: string }
+  // nombre: el del seguidor que se va (muere, se marcha o se despide). Va en el propio cambio porque, una vez
+  // fuera del grupo, la partida ya no lo recuerda y la ventana del evento no tendría de dónde sacarlo.
+  | { tipo: 'seguidor_muerto'; seguidor: string; nombre?: string }
   // Un seguidor se va por su cuenta (hambre). No es lo mismo que morir.
   // motivo carisma_perdido: al perder el carisma (amuleto maldito) llevaba más seguidores de los
   // que puede, y uno al azar le abandona ("Al perder tu carisma, uno de tus seguidores te abandona").
-  | { tipo: 'seguidor_se_marcha'; seguidor: string; motivo?: 'carisma_perdido' }
+  | { tipo: 'seguidor_se_marcha'; seguidor: string; nombre?: string; motivo?: 'carisma_perdido' }
   // Un seguidor nuevo entra en el grupo (seguidor = su id en la partida, p. ej. "forzudo_1").
   | { tipo: 'seguidor_se_une'; seguidor: string }
   // Iba a unirse uno de ese tipo del catálogo, pero no ha entrado: el grupo está lleno
   // (y no se ha despedido a nadie) o una condición prohíbe nuevos seguidores.
   | { tipo: 'seguidor_no_se_une'; tipoSeguidor: string; motivo: 'grupo_lleno' | 'prohibido' }
   // El jugador despide a un seguidor para hacer sitio a otro.
-  | { tipo: 'seguidor_despedido'; seguidor: string }
+  | { tipo: 'seguidor_despedido'; seguidor: string; nombre?: string }
+  // Una condición con cita (el mensaje de la botella) ha marcado su casilla en el mapa.
+  | { tipo: 'cita_marcada'; condicion: string; col: number; fila: number }
   | { tipo: 'objeto_ganado'; objeto: string }
   | { tipo: 'objeto_no_cabe'; objeto: string }
   | { tipo: 'objeto_perdido'; objeto: string }

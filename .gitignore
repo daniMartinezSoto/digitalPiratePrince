@@ -48,3 +48,6 @@ Thumbs.db
 /docs/ContextoMapa/iconos/
 /docs/ContextoMapa/mapa.html
 /public/barco/Ship.png
+
+# Salida de ng test que se guarda para que Claude la lea
+test-salida.txt

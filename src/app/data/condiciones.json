@@ -23,7 +23,8 @@
     "nombre": "Pistas sobre la criatura",
     "descripcion": "Sabes cómo enfrentarte a la criatura del barco: +1 en la tirada diaria de \"El mal está a bordo\".",
     "categoria": "otra",
-    "modificadores": { "el_mal": 1 }
+    "modificadores": { "el_mal": 1 },
+    "seVaCon": "el_mal"
   },
   {
     "id": "escorbuto",
@@ -48,7 +49,10 @@
     "descripcion": "Una tormenta azota el barco. No puedes viajar hasta que amaine.",
     "categoria": "clima",
     "prohibe": ["viajar"],
-    "cadaTurno": { "tabla": "tormenta_continua" }
+    "cadaTurno": {
+      "tabla": "tormenta_continua",
+      "primerDia": { "texto": "La tormenta ruge con toda su fuerza: hoy no hay forma de zarpar." }
+    }
   },
   {
     "id": "lluvias",
@@ -218,5 +222,29 @@
     "descripcion": "Tu fiesta a bordo fue sonada. Al llegar a un puerto, 2d6 marineros querrán unirse a tu tripulación.",
     "categoria": "otra",
     "alLlegar": { "lugar": "puerto", "evento": "marineros_en_el_puerto" }
+  },
+  {
+    "id": "mensaje_del_nativo",
+    "imagen": "iconosCondiciones/carta.svg",
+    "nombre": "Mensaje del nativo",
+    "descripcion": "Un joven nativo pide ayuda en un mensaje: quiere dejar su tribu y vivir aventuras. Te espera en la aldea marcada en el mapa.",
+    "categoria": "otra",
+    "cita": { "lugar": "aldea", "evento": "nativo_de_la_botella" }
+  },
+  {
+    "id": "mensaje_del_naufrago",
+    "imagen": "iconosCondiciones/carta.svg",
+    "nombre": "Mensaje del náufrago",
+    "descripcion": "Un náufrago pide que lo rescaten. Está en el naufragio marcado en el mapa.",
+    "categoria": "otra",
+    "cita": { "lugar": "naufragio", "evento": "naufrago_de_la_botella" }
+  },
+  {
+    "id": "carta_de_la_hija_del_gobernador",
+    "imagen": "iconosCondiciones/carta.svg",
+    "nombre": "Carta de la hija del gobernador",
+    "descripcion": "La hija de un gobernador te ha escrito: quiere conocerte. Te espera en el puerto marcado en el mapa.",
+    "categoria": "otra",
+    "cita": { "lugar": "puerto", "evento": "carta_de_la_hija" }
   }
 ]

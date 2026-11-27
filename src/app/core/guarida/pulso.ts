@@ -62,7 +62,7 @@ export function echarUnPulso(estado: Estado, sitio: Sitio, apuesta: Apuesta, dad
   const gana = resultadoChequeo.superado;
   const efectos: Efecto[] = [{ tipo: 'oro', cantidad: gana ? apostado : -apostado }];
   if (gana && rival === 'campeon') {
-    efectos.push({ tipo: 'fama', cantidad: 1 });
+    efectos.push({ tipo: 'fama', cantidad: 1, motivoDelJuego: 'campeon_de_pulsos' });
   }
   const resultado = aplicarEfectos(estado, efectos, dados);
   const actual = gana && rival === 'campeon' ? conMarca(resultado.estado, 'campeon_vencido', sitio.hex) : resultado.estado;

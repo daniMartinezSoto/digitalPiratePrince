@@ -51,7 +51,8 @@
             "efectos": [
               {
                 "tipo": "fama",
-                "cantidad": 1
+                "cantidad": 1,
+                "motivo": "Por conseguir un objeto mágico"
               }
             ],
             "evento": "amuleto_maldito"

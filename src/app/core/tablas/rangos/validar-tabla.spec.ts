@@ -19,6 +19,27 @@ describe('validarTabla', () => {
     expect(validarTabla(tablaBuena())).toEqual([]);
   });
 
+  describe('el motivo de la fama (27-nov: el jugador siempre sabe por qué gana fama)', () => {
+    const conFama = (efecto: Record<string, unknown>) => {
+      const tabla = tablaBuena();
+      tabla.filas[1].efectos = [efecto as never];
+      return validarTabla(tabla).join(' ');
+    };
+    it('la fama que se gana necesita motivo', () => {
+      expect(conFama({ tipo: 'fama', cantidad: 1 })).toContain('necesita "motivo"');
+      expect(conFama({ tipo: 'fama', cantidad: '1d6' })).toContain('necesita "motivo"');
+      expect(conFama({ tipo: 'fama', cantidad: 1, motivo: 'Por algo' })).toBe('');
+    });
+    it('la que se pierde, no hace falta (pero puede llevarlo)', () => {
+      expect(conFama({ tipo: 'fama', cantidad: -1 })).toBe('');
+      expect(conFama({ tipo: 'fama', cantidad: -1, motivo: 'Por algo' })).toBe('');
+    });
+    it('el motivo solo en la fama, y con texto', () => {
+      expect(conFama({ tipo: 'oro', cantidad: 5, motivo: 'Por algo' })).toContain('solo se escribe en la fama');
+      expect(conFama({ tipo: 'fama', cantidad: 1, motivo: '  ' })).toContain('debe ser un texto');
+    });
+  });
+
   it('no importa el orden en que estén escritas las filas', () => {
     const tabla = tablaBuena();
     tabla.filas.reverse();

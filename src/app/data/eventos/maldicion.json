@@ -21,7 +21,8 @@
               },
               {
                 "tipo": "fama",
-                "cantidad": 2
+                "cantidad": 2,
+                "motivo": "Porque la maldición hace crecer tu leyenda"
               }
             ]
           },
@@ -43,7 +44,8 @@
             "efectos": [
               {
                 "tipo": "fama",
-                "cantidad": -1
+                "cantidad": -1,
+                "motivo": "Por el maleficio de pesadilla: tu tripulación ya no se fía de ti"
               },
               {
                 "tipo": "tripulacion",

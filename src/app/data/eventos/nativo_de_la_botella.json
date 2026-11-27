@@ -1,0 +1,17 @@
+{
+  "id": "nativo_de_la_botella",
+  "titulo": "El nativo del mensaje",
+  "pasos": {
+    "inicio": {
+      "texto": "Un joven nativo sale a tu encuentro a las afueras de la aldea: es quien escribió el mensaje de la botella. Haber acudido a su llamada se comentará en todos los puertos.",
+      "efectos": [
+        {
+          "tipo": "fama",
+          "cantidad": 1,
+          "motivo": "Por acudir a la llamada del nativo"
+        }
+      ],
+      "evento": "joven_guerrero"
+    }
+  }
+}

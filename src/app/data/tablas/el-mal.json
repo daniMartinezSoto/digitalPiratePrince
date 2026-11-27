@@ -20,7 +20,7 @@
       "efectos": [
         { "tipo": "quitar_condicion", "condicion": "el_mal" },
         { "tipo": "quitar_condicion", "condicion": "pistas_criatura" },
-        { "tipo": "fama", "cantidad": 1 },
+        { "tipo": "fama", "cantidad": 1, "motivo": "Por derrotar a la criatura de tu barco" },
         { "tipo": "tripulacion", "cantidad": "-1d6" }
       ]
     },
@@ -29,7 +29,7 @@
       "efectos": [
         { "tipo": "quitar_condicion", "condicion": "el_mal" },
         { "tipo": "quitar_condicion", "condicion": "pistas_criatura" },
-        { "tipo": "fama", "cantidad": 1 }
+        { "tipo": "fama", "cantidad": 1, "motivo": "Por expulsar a la criatura de tu barco" }
       ],
       "evento": "amuleto_maldito",
       "libro": "E027"

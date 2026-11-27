@@ -198,7 +198,7 @@ describe('al quitarse el amuleto, todo vuelve a lo normal', () => {
     expect(seQueda).toHaveLength(2);
     expect(cambios).toEqual([
       { tipo: 'condicion_quitada', condicion: 'amuleto_maldito' },
-      { tipo: 'seguidor_se_marcha', seguidor: seVa, motivo: 'carisma_perdido' },
+      expect.objectContaining({ tipo: 'seguidor_se_marcha', seguidor: seVa, motivo: 'carisma_perdido' }),
     ]);
   });
 

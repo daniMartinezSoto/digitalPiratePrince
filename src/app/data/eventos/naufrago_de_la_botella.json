@@ -1,0 +1,51 @@
+{
+  "id": "naufrago_de_la_botella",
+  "titulo": "El náufrago del mensaje",
+  "pasos": {
+    "inicio": {
+      "texto": "Entre los restos del naufragio encuentras al autor del mensaje, flaco y quemado por el sol, pero vivo. Lo has salvado, y la historia correrá de puerto en puerto. Te jura que te acompañará siempre.",
+      "efectos": [
+        {
+          "tipo": "fama",
+          "cantidad": 1,
+          "motivo": "Por rescatar al náufrago"
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Que te acompañe como seguidor",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "al_azar",
+              "inseparable": true
+            }
+          ]
+        },
+        {
+          "texto": "Hacerle sitio despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "al_azar",
+              "inseparable": true
+            }
+          ]
+        },
+        {
+          "texto": "Que se una a la tripulación",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

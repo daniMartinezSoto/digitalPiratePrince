@@ -17,6 +17,16 @@ import rocas from '../../data/eventos/rocas.json';
 import objeto from '../../data/eventos/objeto.json';
 import sirenas from '../../data/eventos/sirenas.json';
 import polizon from '../../data/eventos/polizon.json';
+import pandemia from '../../data/eventos/pandemia.json';
+import monstruo from '../../data/eventos/monstruo.json';
+import escondite from '../../data/eventos/escondite.json';
+import botella from '../../data/eventos/botella.json';
+import nativoDeLaBotella from '../../data/eventos/nativo_de_la_botella.json';
+import naufragoDeLaBotella from '../../data/eventos/naufrago_de_la_botella.json';
+import cartaDeLaHija from '../../data/eventos/carta_de_la_hija.json';
+import elMal from '../../data/eventos/el_mal.json';
+import escorbuto from '../../data/eventos/escorbuto.json';
+import tormenta from '../../data/eventos/tormenta.json';
 import jovenGuerrero from '../../data/eventos/joven_guerrero.json';
 import escorbutoCurado from '../../data/eventos/escorbuto_curado.json';
 import marinerosEnElPuerto from '../../data/eventos/marineros_en_el_puerto.json';
@@ -38,6 +48,11 @@ export const EVENTOS: readonly Evento[] = [
   cofre as Evento, tesoro as Evento, tesoroMagico as Evento, trampa as Evento, maldicion as Evento, amuletoMaldito as Evento,
   // Sprint 12, bloque 2 (mar con tablas)
   danoEnLaBodega as Evento, fiesta as Evento, imprevisto as Evento, rocas as Evento, objeto as Evento, sirenas as Evento, polizon as Evento,
+  pandemia as Evento, monstruo as Evento, escondite as Evento, botella as Evento,
+  // Las citas de los mensajes de la botella (E035): saltan al entrar en la casilla marcada (27-nov).
+  nativoDeLaBotella as Evento, naufragoDeLaBotella as Evento, cartaDeLaHija as Evento,
+  // Los que ponen una condición (si ya la tienes, empeora: −1d6 de tripulación; 27-nov)
+  elMal as Evento, escorbuto as Evento, tormenta as Evento,
   // Seguidores que llegan: siempre se pregunta y se puede despedir a uno (26-nov)
   jovenGuerrero as Evento,
   // Avisos al llegar: las condiciones que se quitan al llegar lo cuentan con su propio evento (26-nov).

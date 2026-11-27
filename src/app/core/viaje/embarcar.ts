@@ -9,6 +9,7 @@ import { casillaEn, type Coordenada } from '../mapa/mapa';
 import { casillaBloqueada, rasgoEn, sitioEn } from '../mapa/sitio-actual';
 import { esAgua } from '../turno/lugar';
 import { llegar } from './llegar';
+import { saltarMarcasDeEvento } from './marcas-de-evento';
 
 // DESEMBARCAR Y EMBARCAR (Sprint 9, paso 6; reglas cerradas por el autor el 20-nov).
 //   - NO gasta la acción ni lanza eventos de viaje (no es viajar).
@@ -85,14 +86,18 @@ export function desembarcar(estado: Estado, destino: Coordenada, dados: Dados): 
   const sitio = sitioEn(movido, casilla, false);
   const llegada = llegar(movido, { lugar: sitio.lugar, rasgo: sitio.rasgo, puertoPrincipal: sitio.puertoPrincipal }, dados);
   const eventos = [...llegada.eventos];
+  const cambios = [...llegada.cambios];
+  let trasLlegar = llegada.estado;
   if (!llegada.estado.mundo.finPartida) {
-    for (const marca of llegada.estado.mundo.marcas) {
-      if (marca.tipo === 'evento' && marca.evento && mismaCasilla(marca, casilla)) eventos.push(marca.evento);
-    }
+    // Los eventos señalados en la casilla (la marca se va al saltar: la cita de un mensaje...).
+    const marcadas = saltarMarcasDeEvento(trasLlegar, casilla, dados);
+    trasLlegar = marcadas.estado;
+    eventos.push(...marcadas.eventos);
+    cambios.push(...marcadas.cambios);
     if (sitio.guaridaSinExplorar) eventos.push('guarida_pirata');
   }
-  const final = { ...llegada.estado, mundo: { ...llegada.estado.mundo, estadoDados: dados.obtenerEstado() } };
-  return { estado: final, cambios: llegada.cambios, eventos, puertoNuevo: llegada.puertoNuevo };
+  const final = { ...trasLlegar, mundo: { ...trasLlegar.mundo, estadoDados: dados.obtenerEstado() } };
+  return { estado: final, cambios, eventos, puertoNuevo: llegada.puertoNuevo };
 }
 
 export function embarcar(estado: Estado): ResultadoEmbarque {

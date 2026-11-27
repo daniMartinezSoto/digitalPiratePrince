@@ -13,4 +13,8 @@ export interface CondicionActiva {
   // y su maldición, las que le tocaron en los dados. Funcionan mientras dure la condición y
   // se van con ella: si un monasterio te quita el amuleto, pierdes lo malo Y lo bueno.
   partes?: string[];
+
+  // true = todavía no ha pasado su primer amanecer. Solo en las condiciones con "cadaTurno.primerDia" (la
+  // tormenta): ese amanecer no tiran su tabla. Se borra al usarse.
+  primerDia?: boolean;
 }

@@ -1,0 +1,37 @@
+{
+  "id": "escorbuto",
+  "titulo": "Escorbuto",
+  "libro": "E033",
+  "imagen": "eventos/escorbuto-pandemia.jpg",
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "escorbuto",
+        "si": {
+          "paso": "empeora"
+        },
+        "no": {
+          "paso": "llega"
+        }
+      }
+    },
+    "llega": {
+      "texto": "Durante la travesía, la falta de alimentos frescos empieza a pasar factura: la tripulación muestra síntomas de escorbuto. Si logras llegar a tierra, podréis abasteceros de fruta y verdura fresca y se acabarán las muertes.\n\nCada día que pases sin tocar tierra, tirarás en su tabla.",
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "escorbuto"
+        }
+      ]
+    },
+    "empeora": {
+      "texto": "El escorbuto de tu barco empeora: hoy mueren varios tripulantes.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": "-1d6"
+        }
+      ]
+    }
+  }
+}

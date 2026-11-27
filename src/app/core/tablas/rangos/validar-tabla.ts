@@ -172,6 +172,16 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
           ? []
           : [`${donde}: "inseparable" debe ser true o false.`]),
       ];
+    case 'perder_seguidor': {
+      // Aquí no vale "al_azar": se marcha uno de un tipo concreto. En un evento vale también "{seguidor}":
+      // el que ha encontrado el "siTiene" (lo resuelve el motor de eventos).
+      const id = e['seguidor'];
+      const errores = soloEstosCampos(e, ['seguidor'], donde);
+      if (typeof id !== 'string' || (id !== '{seguidor}' && !TIPOS_SEGUIDOR.some(t => t.id === id))) {
+        errores.push(`${donde}: "perder_seguidor" necesita en "seguidor" el id de un tipo del catálogo (p. ej. "barbero_cirujano").`);
+      }
+      return errores;
+    }
     default:
       return validarEfectoDeRecurso(e, donde);
   }
@@ -179,7 +189,7 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
 
 /** Oro, comida, tripulacion, vida, fama, fuerza, ingenio y vidaMax. */
 function validarEfectoDeRecurso(e: Record<string, unknown> & { tipo: string }, donde: string): string[] {
-  const errores: string[] = [...soloEstosCampos(e, ['operacion', 'cantidad', 'destino', 'siNoHay'], donde)];
+  const errores: string[] = [...soloEstosCampos(e, ['operacion', 'cantidad', 'destino', 'siNoHay', 'motivo'], donde)];
   const operacion = typeof e['operacion'] === 'string' ? e['operacion'] : e['operacion'] === undefined ? 'sumar' : '?';
   const esCaracteristica = CARACTERISTICAS_TEXTO.includes(e.tipo);
 
@@ -220,8 +230,28 @@ function validarEfectoDeRecurso(e: Record<string, unknown> & { tipo: string }, d
   }
 
   errores.push(...validarSiNoHay(e['siNoHay'], destino, donde));
+  errores.push(...validarMotivo(e, operacion, donde));
 
   return errores;
+}
+
+/**
+ * "motivo": solo en la fama, y OBLIGATORIO cuando suma (decidido por el autor el 27-nov: siempre que se gana
+ * fama, el jugador tiene que saber por qué). Al restar, opcional.
+ */
+function validarMotivo(e: Record<string, unknown> & { tipo: string }, operacion: string, donde: string): string[] {
+  const motivo = e['motivo'];
+  if (e.tipo !== 'fama') {
+    return motivo === undefined ? [] : [`${donde}: "motivo" solo se escribe en la fama.`];
+  }
+  if (motivo !== undefined && (typeof motivo !== 'string' || motivo.trim() === '')) {
+    return [`${donde}: el "motivo" de la fama debe ser un texto ("Por derrotar a...").`];
+  }
+  const resta = operacion === 'sumar' && esNegativa(e['cantidad']);
+  if (motivo === undefined && !resta) {
+    return [`${donde}: toda fama que se gana necesita "motivo" (por qué la gana el jugador: "Por derrotar a la criatura de tu barco").`];
+  }
+  return [];
 }
 
 /** "siNoHay": solo con "seguidor_azar"; una lista de efectos normales (sin otro "siNoHay" dentro). */

@@ -151,7 +151,7 @@ describe('aplicarEfectos: se une un seguidor', () => {
       expect(ids).not.toContain('viejo_2');
       expect(ids[ids.length - 1]).toBe('forzudo_1');
       expect(cambios).toEqual([
-        { tipo: 'seguidor_despedido', seguidor: 'viejo_2' },
+        expect.objectContaining({ tipo: 'seguidor_despedido', seguidor: 'viejo_2' }),
         { tipo: 'seguidor_se_une', seguidor: 'forzudo_1' },
       ]);
     });

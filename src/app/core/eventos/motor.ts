@@ -14,7 +14,7 @@ import type { Estado } from '../estado/estado';
 import type { Lectura, MarcoEvento, Siguiente } from '../estado/pila-eventos';
 import { resolverEfecto } from '../tablas/rangos/resolver-tabla';
 import type { EfectoDefinicion } from '../tablas/efecto';
-import { grupoLleno, seguidoresDespedibles } from '../seguidores/consultas';
+import { grupoLleno, seguidorDeTipo, seguidoresDespedibles } from '../seguidores/consultas';
 import { EVENTOS } from './cargar-eventos';
 import { ENCUENTROS } from '../encuentros/cargar-encuentros';
 import type { Encuentro } from '../encuentros/encuentro';
@@ -25,7 +25,7 @@ import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldito';
 import { desviar } from '../viaje/mover';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -182,7 +182,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
     // Solo se para aquí un evento lanzado por el juego cuando llevas la mano de mono.
     // La cantidad todavía no se ha tirado (se tira al empezar de verdad).
     const inicio = evento.pasos[PASO_INICIAL];
-    return { ...base, modo: 'empezar', texto: conCantidad(inicio.texto, undefined), manoDeMono: usosDe(estado, OBJETO_EVITAR_EVENTO) };
+    return { ...base, modo: 'empezar', texto: conHuecos(inicio.texto, undefined), manoDeMono: usosDe(estado, OBJETO_EVITAR_EVENTO) };
   }
 
   if (estado.mundo.finPartida) {
@@ -191,7 +191,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
   }
 
   const paso = pasoDe(evento, marco.paso);
-  const texto = conCantidad(paso.texto, marco.cantidad);
+  const texto = conHuecos(paso.texto, marco);
   if (marco.esperando) {
     return { ...base, modo: 'en_combate', texto };
   }
@@ -209,7 +209,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
   }
   if (paso.opciones) {
     const opciones = paso.opciones;
-    return { ...base, modo: 'opciones', texto, opciones: indicesVisibles(estado, opciones).map(i => opcionVisible(estado, opciones[i], eventos, marco.cantidad)) };
+    return { ...base, modo: 'opciones', texto, opciones: indicesVisibles(estado, opciones).map(i => opcionVisible(estado, opciones[i], eventos, marco)) };
   }
   if (paso.tirada) {
     const rango = rangoDeTirada(paso.tirada.dado);
@@ -308,7 +308,7 @@ export function elegirOpcion(estado: Estado, indice: number, dados: Dados, event
   const real = indicesVisibles(t.estado, paso.opciones)[indice];
   const opcion = real === undefined ? undefined : paso.opciones[real];
   if (!opcion || real === undefined) throw new Error(`elegirOpcion: no hay opción ${indice}`);
-  const visible = opcionVisible(t.estado, opcion, eventos, marco.cantidad);
+  const visible = opcionVisible(t.estado, opcion, eventos, marco);
   if (!visible.disponible) throw new Error(`elegirOpcion: la opción "${opcion.texto}" no se puede elegir (${visible.motivo})`);
   if (opcion.hacerSitio) {
     marco.despidiendo = real;
@@ -389,9 +389,10 @@ function modificadorDeTirada(estado: Estado, tirada: TiradaDeEvento): number {
   return (tirada.modificador ?? 0) + (tirada.idTirada !== undefined ? calcularModificador(estado.jugador, tirada.idTirada) : 0);
 }
 
-/** ¿Lleva este objeto en el inventario o tiene esta condición? ("saltarSiTiene" y "siTiene".) */
+/** ¿Lleva este objeto, tiene esta condición o lleva un seguidor de este tipo? ("saltarSiTiene" y "siTiene".) */
 function llevaOTiene(estado: Estado, id: string): boolean {
-  return tieneCondicion(estado.jugador, id) || estado.jugador.inventario.some(o => o.id === id);
+  const jugador = estado.jugador;
+  return tieneCondicion(jugador, id) || jugador.inventario.some(o => o.id === id) || seguidorDeTipo(jugador, [id]) !== undefined;
 }
 
 /**
@@ -695,17 +696,24 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   const paso = pasoDe(buscarEvento(t.eventos, marco.evento), nombre);
   // La cantidad del evento se tira al entrar en el paso que la define (antes de sus efectos y su texto).
   if (paso.cantidad !== undefined) marco.cantidad = dados.tirar(paso.cantidad).total;
+  // "siTiene" con un tipo de seguidor: se recuerda a quién ha encontrado, para los textos con {seguidor}.
+  const idsSiTiene = paso.siTiene ? [paso.siTiene.id].flat() : [];
+  const encontrado = seguidorDeTipo(t.estado.jugador, idsSiTiene);
+  if (encontrado) {
+    marco.seguidor = encontrado.nombre;
+    marco.tipoSeguidor = encontrado.tipo;
+  }
   const { cambios, llamarAntes } = aplicarConAmuleto(t, paso, dados, paso.muerte);
-  const texto = conCantidad(paso.texto, marco.cantidad);
+  const texto = conHuecos(paso.texto, marco);
 
   if (paso.segun || paso.siTiene) {
     // Según dónde estés, o según si llevas algo: se sigue solo por la rama que toque (la que no está
     // escrita = termina). Se lee el texto del paso y el de la rama, juntos.
     const rama: Rama = paso.segun
       ? paso.segun[dondeEstas(t.estado)] ?? {}
-      : (llevaOTiene(t.estado, paso.siTiene!.id) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
+      : (idsSiTiene.some(id => llevaOTiene(t.estado, id)) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
     const deLaRama = aplicarConAmuleto(t, rama, dados, rama.muerte ?? paso.muerte);
-    const textos = [texto, conCantidad(rama.texto, marco.cantidad)].filter((x): x is string => x !== undefined);
+    const textos = [texto, conHuecos(rama.texto, marco)].filter((x): x is string => x !== undefined);
     marco.lectura = { ...(textos.length > 0 ? { texto: textos.join('\n\n') } : {}), cambios: [...cambios, ...deLaRama.cambios] };
     marco.siguiente = conLlamadas([...llamarAntes, ...deLaRama.llamarAntes], siguienteDe(rama));
     return;
@@ -779,9 +787,16 @@ function dondeEstas(estado: Estado): 'barco' | 'puerto' | 'otro' {
 }
 
 /** Cambia {cantidad} por la cantidad del evento (o por "unas cuantas" si todavía no se ha tirado). */
-function conCantidad(texto: string | undefined, cantidad: number | undefined): string | undefined {
+/** Lo que rellena los huecos de los textos: {cantidad} y {seguidor}. Lo guarda el marco del evento. */
+type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor'>;
+
+/** Rellena los huecos de un texto: {cantidad} (el soborno del guardia) y {seguidor} (el barbero de la pandemia). */
+function conHuecos(texto: string | undefined, huecos: Huecos | undefined): string | undefined {
   if (texto === undefined) return undefined;
-  return texto.split(`{${CANTIDAD_DEL_EVENTO}}`).join(cantidad !== undefined ? String(cantidad) : 'unas cuantas');
+  const cantidad = huecos?.cantidad;
+  return texto
+    .split(`{${CANTIDAD_DEL_EVENTO}}`).join(cantidad !== undefined ? String(cantidad) : 'unas cuantas')
+    .split(SEGUIDOR_DEL_EVENTO).join(huecos?.seguidor ?? 'tu seguidor');
 }
 
 /**
@@ -802,9 +817,9 @@ function llegarARama(
   const marco = cima(t);
   // "salvaSi": si llevas un seguidor de esos tipos, te libra de la fila (solo se leen los dos textos).
   const salva = (rama as FilaDeEvento).salvaSi;
-  const salvador = salva ? t.estado.jugador.seguidores.find(s => salva.seguidores.includes(s.tipo)) : undefined;
+  const salvador = salva ? seguidorDeTipo(t.estado.jugador, salva.seguidores) : undefined;
   if (salva && salvador) {
-    const textos = [conCantidad(rama.texto, marco.cantidad), salva.texto.split('{seguidor}').join(salvador.nombre)]
+    const textos = [conHuecos(rama.texto, marco), salva.texto.split('{seguidor}').join(salvador.nombre)]
       .filter((x): x is string => x !== undefined);
     marco.lectura = { ...extra, texto: textos.join('\n\n'), cambios: [...(extra.cambios ?? [])] };
     marco.siguiente = conLlamadas(antes, { tipo: 'fin' });
@@ -812,7 +827,7 @@ function llegarARama(
   }
   const aplicado = aplicarConAmuleto(t, rama, dados, rama.muerte, extra.tirada?.dados);
   const cambios = [...(extra.cambios ?? []), ...aplicado.cambios];
-  const texto = conCantidad(rama.texto, marco.cantidad);
+  const texto = conHuecos(rama.texto, marco);
   marco.lectura = { ...extra, ...(texto !== undefined ? { texto } : {}), cambios };
   marco.siguiente = conLlamadas([...antes, ...aplicado.llamarAntes], forzado ?? siguienteDe(rama));
 }
@@ -837,7 +852,7 @@ function aplicar(t: Trabajo, efectos: readonly EfectoDefinicion[] | undefined, d
   if (!efectos || efectos.length === 0) return [];
   const marco = cima(t);
   const cantidad = marco?.cantidad;
-  const resueltos = efectos.map(e => resolverEfecto(conCantidadEnEfecto(e, cantidad), dados));
+  const resueltos = efectos.map(e => resolverEfecto(conSeguidorEnEfecto(conCantidadEnEfecto(e, cantidad), marco?.tipoSeguidor), dados));
   const aplicado = aplicarEfectos(t.estado, resueltos, dados);
   t.estado = aplicado.estado;
   if (t.estado.mundo.finPartida && marco) {
@@ -849,6 +864,13 @@ function aplicar(t: Trabajo, efectos: readonly EfectoDefinicion[] | undefined, d
 }
 
 /** "cantidad": "cantidad" / "-cantidad" → el número de la cantidad del evento (en positivo o en negativo). */
+/** "perder_seguidor" con "seguidor": "{seguidor}" → el tipo del seguidor que encontró el "siTiene" (E020). */
+function conSeguidorEnEfecto(efecto: EfectoDefinicion, tipoSeguidor: string | undefined): EfectoDefinicion {
+  if (efecto.tipo !== 'perder_seguidor' || efecto.seguidor !== SEGUIDOR_DEL_EVENTO) return efecto;
+  if (tipoSeguidor === undefined) throw new Error('Motor de eventos: "perder_seguidor" usa {seguidor}, pero ningún "siTiene" ha encontrado un seguidor');
+  return { ...efecto, seguidor: tipoSeguidor };
+}
+
 function conCantidadEnEfecto(efecto: EfectoDefinicion, cantidad: number | undefined): EfectoDefinicion {
   if (!('cantidad' in efecto) || typeof efecto.cantidad !== 'string') return efecto;
   const signo = efecto.cantidad === CANTIDAD_DEL_EVENTO ? 1 : efecto.cantidad === `-${CANTIDAD_DEL_EVENTO}` ? -1 : 0;
@@ -971,15 +993,15 @@ function indicesVisibles(estado: Estado, opciones: readonly Opcion[]): number[] 
   return opciones.flatMap((o, i) => (o.hacerSitio && !tocaHacerSitio ? [] : [i]));
 }
 
-function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly Evento[], cantidad: number | undefined): OpcionVisible {
-  const opcion = { ...opcionOriginal, texto: conCantidad(opcionOriginal.texto, cantidad) ?? opcionOriginal.texto };
+function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly Evento[], huecos: Huecos | undefined): OpcionVisible {
+  const opcion = { ...opcionOriginal, texto: conHuecos(opcionOriginal.texto, huecos) ?? opcionOriginal.texto };
   const sinObjeto = opcion.requiere?.sinObjeto;
   if (sinObjeto !== undefined && estado.jugador.inventario.some(o => o.id === sinObjeto)) {
     return { texto: opcion.texto, disponible: false, motivo: 'ya_lo_tienes' };
   }
   const oro = opcion.requiere?.oro;
   if (oro !== undefined) {
-    const necesario = oro === CANTIDAD_DEL_EVENTO ? (cantidad ?? 0) : oro;
+    const necesario = oro === CANTIDAD_DEL_EVENTO ? (huecos?.cantidad ?? 0) : oro;
     if (estado.jugador.oro < necesario) return { texto: opcion.texto, disponible: false, motivo: 'sin_oro' };
   }
   const puedeSubir = opcion.requiere?.puedeSubir;

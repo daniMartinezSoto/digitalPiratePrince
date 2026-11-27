@@ -84,6 +84,13 @@ export interface PosicionesEnElMapa {
 export interface MarcasDelMapa {
   bloqueadas: Coordenada[];
   ofendidas: Coordenada[];
+  // Dibujos pequeños en una esquina de la casilla (la carta de una cita, E035), con el texto que sale al hacer clic.
+  conDibujo?: DibujoEnCasilla[];
+}
+
+export interface DibujoEnCasilla extends Coordenada {
+  icono: string; // ruta en public/ (p. ej. "iconosCondiciones/carta.svg")
+  texto: string;
 }
 
 export interface ControlDelMapa {
@@ -964,8 +971,33 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     ctx.restore();
   }
 
-  /* Rocas en las casillas bloqueadas y una X roja (como trazada a mano) en las aldeas ofendidas. */
+  // Los dibujos de las marcas (la carta de una cita): se cargan la primera vez que hacen falta.
+  const DIBUJOS: Record<string, HTMLImageElement> = {};
+  const DIBUJOS_ROTOS = new Set<string>(); // si falta el archivo, no se intenta dibujar (daría error)
+  function dibujo(ruta: string): HTMLImageElement {
+    if (!DIBUJOS[ruta]) {
+      const im = new Image();
+      im.onerror = () => {
+        DIBUJOS_ROTOS.add(ruta);
+        console.warn('Falta el dibujo de la marca', ruta);
+      };
+      im.src = ruta;
+      DIBUJOS[ruta] = im;
+    }
+    return DIBUJOS[ruta];
+  }
+
+  /* Rocas en las casillas bloqueadas, una X roja (como trazada a mano) en las aldeas ofendidas y, en la
+     esquina de arriba a la derecha y pequeños (para que se siga viendo el puerto o la aldea), los dibujos
+     de las marcas de evento: la carta de una cita (pedido por el autor el 27-nov). */
   function drawMarcasDelMapa(L: number) {
+    for (const d of marcasDelMapa.conDibujo ?? []) {
+      const t = at(d.col, d.fila);
+      const im = dibujo(d.icono);
+      if (!t || !im.complete || DIBUJOS_ROTOS.has(d.icono)) continue;
+      const lado = L * 0.62;
+      ctx.drawImage(im, LX(t.wx) + L * 0.32 - lado / 2, LY(t.wz) - L * 0.42 - lado / 2, lado, lado);
+    }
     for (const c of marcasDelMapa.bloqueadas) {
       const t = at(c.col, c.fila);
       if (t) icon(ctx, ICONO_BLOQUEADA, LX(t.wx), LY(t.wz) - L * 0.05, L * 1.5, false);
@@ -1246,6 +1278,7 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     if (t.eventosDeBarco) detalles.push('zona de eventos de barco');
     if (marcasDelMapa.bloqueadas.some(c => c.col === t.c && c.fila === t.r)) detalles.push('bloqueada');
     if (marcasDelMapa.ofendidas.some(c => c.col === t.c && c.fila === t.r)) detalles.push('aquí no te quieren');
+    for (const d of marcasDelMapa.conDibujo ?? []) if (d.col === t.c && d.fila === t.r) detalles.push(d.texto);
     if (opciones.modo === 'partida') {
       // la partida decide: si es una casilla elegible, se avisa (y quien usa el mapa viaja)
       const elegible = destinos.includes(t);

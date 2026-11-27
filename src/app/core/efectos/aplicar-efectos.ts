@@ -11,6 +11,7 @@ import type { Estado } from '../estado/estado';
 import type { FinPartida } from '../estado/fin-partida';
 import type { Jugador } from '../estado/jugador';
 import type { Seguidor } from '../estado/seguidor';
+import { casillasParaCita } from '../mapa/citas';
 import { capacidadInventarioActual, espaciosOcupados } from '../objetos/consultas';
 import { crearSeguidor } from '../seguidores/crear-seguidor';
 import { LISTAS_DE_NOMBRES } from '../seguidores/nombres';
@@ -139,13 +140,15 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       ajustarALosTopes(jugador, dados, catalogos.condiciones, cambios);
       return;
     case 'poner_condicion':
-      ponerCondicion(jugador, efecto.condicion, efecto.turnos, efecto.partes, catalogos.condiciones, cambios);
+      if (ponerCondicion(jugador, efecto.condicion, efecto.turnos, efecto.partes, catalogos.condiciones, cambios)) {
+        ponerCita(estado, efecto.condicion, dados, catalogos.condiciones, cambios);
+      }
       return;
     case 'quitar_condicion':
       if ('condicion' in efecto) {
-        quitarCondicion(jugador, jugador.condiciones.findIndex(c => c.id === efecto.condicion), cambios);
+        quitarCondicion(estado, jugador.condiciones.findIndex(c => c.id === efecto.condicion), catalogos.condiciones, cambios);
       } else {
-        quitarUnaDeCategoria(jugador, efecto.categoria, catalogos.condiciones, cambios);
+        quitarUnaDeCategoria(estado, efecto.categoria, catalogos.condiciones, cambios);
       }
       ajustarALosTopes(jugador, dados, catalogos.condiciones, cambios);
       return;
@@ -159,6 +162,9 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       return;
     case 'ganar_seguidor':
       ganarSeguidor(jugador, efecto, dados, catalogos, cambios);
+      return;
+    case 'perder_seguidor':
+      perderSeguidor(jugador, efecto.seguidor, cambios);
       return;
     case 'ganar_partida':
       terminarPartida(estado, { resultado: 'victoria', motivo: 'evento' }, cambios);
@@ -217,7 +223,7 @@ function retirarSeguidoresMuertos(estado: Estado, cambios: Cambio[]): void {
   const jugador = estado.jugador;
   const muertos = jugador.seguidores.filter(s => s.resistencia <= 0);
   for (const muerto of muertos) {
-    cambios.push({ tipo: 'seguidor_muerto', seguidor: muerto.id });
+    cambios.push({ tipo: 'seguidor_muerto', seguidor: muerto.id, nombre: muerto.nombre });
   }
   jugador.seguidores = jugador.seguidores.filter(s => s.resistencia > 0);
 
@@ -260,7 +266,8 @@ function cambiarRecursoDelJugador(jugador: Jugador, efecto: EfectoDeRecurso, con
   const tipo = efecto.tipo;
   const { maximo } = limitesDe(jugador, tipo, condiciones);
 
-  apuntarRecurso(jugador, tipo, nuevoValor(jugador[tipo], efecto, maximo), condiciones, cambios);
+  const detalle = { ...(efecto.motivo !== undefined ? { porque: efecto.motivo } : {}) };
+  apuntarRecurso(jugador, tipo, nuevoValor(jugador[tipo], efecto, maximo), condiciones, cambios, efecto.motivoDelJuego, detalle);
 
   // Si baja la vida máxima por debajo de la vida actual, la vida baja con ella.
   if (tipo === 'vidaMax') {
@@ -276,13 +283,14 @@ function apuntarRecurso(
   condiciones: readonly Condicion[],
   cambios: Cambio[],
   motivo?: MotivoDeRecurso,
+  detalle: { porque?: string; objeto?: string } = {},
 ): void {
   const { minimo, maximo } = limitesDe(jugador, tipo, condiciones);
   const antes = jugador[tipo];
   const despues = recortar(valor, minimo, maximo);
   jugador[tipo] = despues;
   if (despues !== antes) {
-    cambios.push(motivo ? { tipo: 'recurso', recurso: tipo, antes, despues, motivo } : { tipo: 'recurso', recurso: tipo, antes, despues });
+    cambios.push({ tipo: 'recurso', recurso: tipo, antes, despues, ...(motivo ? { motivo } : {}), ...detalle });
   }
 }
 
@@ -381,11 +389,11 @@ function ganarObjeto(
 
   // Conseguir un objeto mágico da +1 de fama.
   if (ficha.magico) {
-    apuntarRecurso(jugador, 'fama', jugador.fama + 1, catalogos.condiciones, cambios, 'objeto_magico');
+    apuntarRecurso(jugador, 'fama', jugador.fama + 1, catalogos.condiciones, cambios, 'objeto_magico', { objeto: ficha.id });
   }
   // La fama que da mientras lo llevas (el loro parlante).
   if (ficha.fama) {
-    apuntarRecurso(jugador, 'fama', jugador.fama + ficha.fama, catalogos.condiciones, cambios, 'objeto_famoso');
+    apuntarRecurso(jugador, 'fama', jugador.fama + ficha.fama, catalogos.condiciones, cambios, 'objeto_famoso', { objeto: ficha.id });
   }
 }
 
@@ -393,7 +401,7 @@ function ganarObjeto(
 function famaAlSoltar(jugador: Jugador, idObjeto: string | undefined, catalogos: CatalogosEfectos, cambios: Cambio[]): void {
   const fama = idObjeto === undefined ? undefined : buscarFicha(catalogos.objetos, idObjeto, 'objeto').fama;
   if (fama) {
-    apuntarRecurso(jugador, 'fama', jugador.fama - fama, catalogos.condiciones, cambios, 'objeto_famoso');
+    apuntarRecurso(jugador, 'fama', jugador.fama - fama, catalogos.condiciones, cambios, 'objeto_famoso', { objeto: idObjeto });
   }
 }
 
@@ -460,8 +468,8 @@ function ponerCondicion(
   partes: readonly string[] | undefined,
   condiciones: readonly Condicion[],
   cambios: Cambio[],
-): void {
-  buscarFicha(condiciones, idCondicion, 'condición'); // comprueba que existe
+): boolean {
+  const ficha = buscarFicha(condiciones, idCondicion, 'condición'); // comprueba que existe
   for (const parte of partes ?? []) {
     buscarFicha(condiciones, parte, 'condición'); // y las que lleva dentro, también
   }
@@ -473,6 +481,8 @@ function ponerCondicion(
       id: idCondicion,
       ...(turnos === undefined ? {} : { turnosRestantes: turnos }),
       ...(partes === undefined ? {} : { partes: [...partes] }),
+      // Su primer amanecer no tirará la tabla (la tormenta: ver cadaTurno.primerDia).
+      ...(ficha.cadaTurno?.primerDia ? { primerDia: true } : {}),
     });
     cambios.push({
       tipo: 'condicion_puesta',
@@ -480,14 +490,14 @@ function ponerCondicion(
       ...(turnos === undefined ? {} : { turnos }),
       ...(partes === undefined ? {} : { partes: [...partes] }),
     });
-    return;
+    return true;
   }
 
   // Si la nueva lleva cosas dentro (un segundo amuleto maldito), no entra: se queda con el suyo
   // y se avisa, porque la bendición y la maldición del nuevo se pierden.
   if (partes !== undefined) {
     cambios.push({ tipo: 'condicion_no_puesta', condicion: idCondicion, motivo: 'ya_la_tiene' });
-    return;
+    return false;
   }
 
   // Ya la tiene: no se duplica, se queda la que dure más (sin turnos = dura para siempre).
@@ -498,19 +508,44 @@ function ponerCondicion(
       yaActiva.turnosRestantes = turnos;
     }
   }
+  return false;
+}
+
+/**
+ * Si la condición recién puesta lleva cita (el mensaje de la botella, E035), elige al azar una casilla de
+ * ese tipo y pone allí una marca de evento con el dibujo de la condición. Siempre debe haber alguna: el
+ * mapa sin casillas de ese tipo es un error del mapa (decidido por el autor: siempre hay naufragios).
+ */
+function ponerCita(estado: Estado, idCondicion: string, dados: Dados, condiciones: readonly Condicion[], cambios: Cambio[]): void {
+  const ficha = buscarFicha(condiciones, idCondicion, 'condición');
+  if (!ficha.cita) return;
+  const casillas = casillasParaCita(estado, ficha.cita.lugar);
+  if (casillas.length === 0) {
+    throw new Error(`aplicarEfectos: la cita de "${idCondicion}" necesita alguna casilla de tipo "${ficha.cita.lugar}" en el mapa, y no hay ninguna libre`);
+  }
+  const { col, fila } = casillas[dados.entero(0, casillas.length - 1)];
+  estado.mundo.marcas.push({ col, fila, tipo: 'evento', evento: ficha.cita.evento, condicion: idCondicion, ...(ficha.imagen ? { icono: ficha.imagen } : {}) });
+  cambios.push({ tipo: 'cita_marcada', condicion: idCondicion, col, fila });
 }
 
 /** "Quita una maldición": quita UNA de esa categoría, la más antigua. */
-function quitarUnaDeCategoria(jugador: Jugador, categoria: string, condiciones: readonly Condicion[], cambios: Cambio[]): void {
-  const posicion = jugador.condiciones.findIndex(c => buscarFicha(condiciones, c.id, 'condición').categoria === categoria);
-  quitarCondicion(jugador, posicion, cambios);
+function quitarUnaDeCategoria(estado: Estado, categoria: string, condiciones: readonly Condicion[], cambios: Cambio[]): void {
+  const posicion = estado.jugador.condiciones.findIndex(c => buscarFicha(condiciones, c.id, 'condición').categoria === categoria);
+  quitarCondicion(estado, posicion, condiciones, cambios);
 }
 
-/** Quita la condición que está en esa posición de la lista (-1 = no la tiene: no pasa nada). */
-function quitarCondicion(jugador: Jugador, posicion: number, cambios: Cambio[]): void {
-  if (posicion !== -1) {
-    const [quitada] = jugador.condiciones.splice(posicion, 1);
-    cambios.push({ tipo: 'condicion_quitada', condicion: quitada.id });
+/**
+ * Quita la condición que está en esa posición de la lista (-1 = no la tiene: no pasa nada).
+ * Si tenía una cita marcada en el mapa (E035), la marca se va con ella; y las condiciones que "seVaCon"
+ * ella, también (las pistas sobre la criatura se van con el mal a bordo).
+ */
+function quitarCondicion(estado: Estado, posicion: number, condiciones: readonly Condicion[], cambios: Cambio[]): void {
+  if (posicion === -1) return;
+  const [quitada] = estado.jugador.condiciones.splice(posicion, 1);
+  estado.mundo.marcas = estado.mundo.marcas.filter(m => m.condicion !== quitada.id);
+  cambios.push({ tipo: 'condicion_quitada', condicion: quitada.id });
+  for (const ficha of condiciones.filter(c => c.seVaCon === quitada.id)) {
+    quitarCondicion(estado, estado.jugador.condiciones.findIndex(c => c.id === ficha.id), condiciones, cambios);
   }
 }
 
@@ -534,7 +569,7 @@ function ajustarALosTopes(jugador: Jugador, dados: Dados, condiciones: readonly 
     }
     const seMarcha = candidatos[dados.entero(0, candidatos.length - 1)];
     jugador.seguidores = jugador.seguidores.filter(s => s !== seMarcha);
-    cambios.push({ tipo: 'seguidor_se_marcha', seguidor: seMarcha.id, motivo: 'carisma_perdido' });
+    cambios.push({ tipo: 'seguidor_se_marcha', seguidor: seMarcha.id, nombre: seMarcha.nombre, motivo: 'carisma_perdido' });
   }
 }
 
@@ -588,6 +623,19 @@ function ganarSeguidor(jugador: Jugador, efecto: EfectoGanarSeguidor, dados: Dad
   cambios.push({ tipo: 'seguidor_se_une', seguidor: nuevo.id });
 }
 
+/**
+ * Se marcha un seguidor de ese TIPO (el primero que haya). Los inseparables y el vital no se van nunca.
+ * Si no hay ninguno que pueda irse, no pasa nada. La pandemia (E020): obligas al barbero a curar y se va.
+ */
+function perderSeguidor(jugador: Jugador, tipo: string, cambios: Cambio[]): void {
+  const posicion = jugador.seguidores.findIndex(s => s.tipo === tipo && !s.inseparable && !s.vital);
+  if (posicion === -1) {
+    return;
+  }
+  const [seVa] = jugador.seguidores.splice(posicion, 1);
+  cambios.push({ tipo: 'seguidor_se_marcha', seguidor: seVa.id, nombre: seVa.nombre });
+}
+
 /** El jugador despide a ese seguidor (por su id en la partida) para hacer sitio. */
 function despedirSeguidor(jugador: Jugador, idSeguidor: string, cambios: Cambio[]): void {
   const posicion = jugador.seguidores.findIndex(s => s.id === idSeguidor);
@@ -597,8 +645,8 @@ function despedirSeguidor(jugador: Jugador, idSeguidor: string, cambios: Cambio[
   if (jugador.seguidores[posicion].inseparable) {
     throw new Error(`aplicarEfectos: no se puede despedir a "${idSeguidor}": es inseparable`);
   }
-  jugador.seguidores.splice(posicion, 1);
-  cambios.push({ tipo: 'seguidor_despedido', seguidor: idSeguidor });
+  const [despedido] = jugador.seguidores.splice(posicion, 1);
+  cambios.push({ tipo: 'seguidor_despedido', seguidor: idSeguidor, nombre: despedido.nombre });
 }
 
 // ---------------------------------------------------------------------------

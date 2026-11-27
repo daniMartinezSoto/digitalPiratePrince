@@ -42,7 +42,10 @@ export interface MesaDeDados {
 export type AccionEnCurso = VisitaMercado | MarinerosDisponibles | SeguidorEnEspera | MesaDeDados;
 
 // MARCAS: cosas que quedan en una casilla concreta del mapa.
-//   evento:           al entrar en esa casilla salta ese evento (un tesoro señalado en un mapa...). Lleva "evento".
+//   evento:           al entrar en esa casilla salta ese evento y la marca DESAPARECE (un tesoro señalado en un
+//                     mapa, la cita de un mensaje en una botella...). Lleva "evento"; puede llevar "icono" (se
+//                     dibuja en el mapa) y "condicion" (la condición que la puso: se quita con la marca, y si la
+//                     condición se quita por otro lado, la marca también se va). E035, 27-nov.
 //   tesoro_enterrado: el jugador enterró aquí un tesoro (no se puede enterrar otro ni desenterrarlo).
 //   amigos:           "haces amigos" al buscar información: +1 la próxima vez que busques información
 //                     (o des un discurso) aquí. Se quita al usarla.
@@ -90,6 +93,8 @@ export interface Marca {
   fila: number;
   tipo: TipoDeMarca;
   evento?: string; // solo en las marcas de tipo "evento"
+  icono?: string; // solo en las de tipo "evento": el dibujo que se ve en el mapa (ruta en public/)
+  condicion?: string; // solo en las de tipo "evento": la condición a la que va unida (el mensaje de la botella)
   dia?: number; // solo en las que caducan: el día en que se puso (audiencia_aplazada)
   rasgo?: RasgoDelMapa | 'ninguno'; // solo en las de tipo "rasgo_cambiado": el rasgo nuevo de la casilla
 }

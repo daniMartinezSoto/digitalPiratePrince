@@ -6,6 +6,8 @@ import { Injectable, signal } from '@angular/core';
 // solo si pasa algo (pasas hambre, duermes genial, te echan de la aldea, actúa una condición).
 // Viajar y embarcar, nunca. El registro sigue apuntándolo todo igual.
 // Con el ratón encima no se va (para leer con calma); al hacer clic, se va ya.
+// Excepción (pedida por el autor el 27-nov): el AMANECER lleva "Continuar" y no se va solo, porque con
+// varias condiciones (el mal a bordo, la tormenta...) no daba tiempo a leerlo.
 // Esto no es estado de la partida: al recargar, se pierde.
 
 export interface Resultado {
@@ -13,6 +15,8 @@ export interface Resultado {
   id: string;
   titulo: string;
   lineas: string[];
+  // true = no se va sola: se queda hasta pulsar "Continuar" (o hacer clic en ella).
+  continuar?: boolean;
 }
 
 // Cuánto se queda: lo mismo todas, lo que dura la de pescar (decidido por el autor el 26-nov).
@@ -27,7 +31,8 @@ export class ResultadoEnVentana {
 
   ensenar(resultado: Resultado): void {
     this.actual.set(resultado);
-    this.irseEn(MILISEGUNDOS);
+    if (resultado.continuar) this.parar();
+    else this.irseEn(MILISEGUNDOS);
   }
 
   cerrar(): void {
@@ -42,7 +47,8 @@ export class ResultadoEnVentana {
 
   /** Ratón fuera: se va en un momento. */
   soltar(): void {
-    if (this.actual()) this.irseEn(MILISEGUNDOS_AL_SALIR);
+    const actual = this.actual();
+    if (actual && !actual.continuar) this.irseEn(MILISEGUNDOS_AL_SALIR);
   }
 
   private irseEn(milisegundos: number): void {

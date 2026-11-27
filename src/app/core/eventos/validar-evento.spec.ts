@@ -1,3 +1,6 @@
+import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
+import { CONDICIONES } from '../catalogos/cargar-condiciones';
+import { OBJETOS } from '../catalogos/cargar-objetos';
 import type { Evento } from './evento';
 import { eventosALosQueSalta, eventosQueFaltan, validarEvento, validarEventos } from './validar-evento';
 
@@ -149,7 +152,11 @@ describe('validarEvento', () => {
     it('"siTiene": un objeto o una condición que existen y al menos una rama', () => {
       expect(erroresDe(evento({ inicio: { siTiene: { id: 'lira_de_las_sirenas', si: { texto: 'x' } } } }))).toBe('');
       expect(erroresDe(evento({ inicio: { siTiene: { id: 'escorbuto', no: { texto: 'x' } } } }))).toBe('');
-      expect(erroresDe(evento({ inicio: { siTiene: { id: 'lira_de_mentira', si: { texto: 'x' } } } }))).toContain('no es ningún objeto ni ninguna condición');
+      expect(erroresDe(evento({ inicio: { siTiene: { id: 'lira_de_mentira', si: { texto: 'x' } } } }))).toContain('no es ningún objeto, ni condición, ni tipo de seguidor');
+      // Una lista: "si llevas cualquiera de ellos" (la pandemia: barbero-cirujano o bruja vudú).
+      expect(erroresDe(evento({ inicio: { siTiene: { id: ['barbero_cirujano', 'bruja_vudu'], si: { texto: 'x' } } } }))).toBe('');
+      expect(erroresDe(evento({ inicio: { siTiene: { id: ['barbero_cirujano', 'brujo'], si: { texto: 'x' } } } }))).toContain('"brujo" no es ningún objeto');
+      expect(erroresDe(evento({ inicio: { siTiene: { id: [], si: { texto: 'x' } } } }))).toContain('"siTiene" debe ser');
       expect(erroresDe(evento({ inicio: { siTiene: { id: 'lira_de_las_sirenas' } } }))).toContain('"siTiene" debe ser');
     });
 
@@ -330,5 +337,13 @@ describe('validarEvento: botones, pausa y mensajes de muerte (22-nov)', () => {
     expect(erroresDe(evento({ inicio: { texto: 'x', muerte: '' } }))).toContain('"muerte" debe ser el mensaje');
     expect(erroresDe(evento({ inicio: { texto: 'x' } }, { muerte: 3 }))).toContain('"muerte" debe ser el mensaje si mueres en el evento');
     expect(erroresDe(evento({ inicio: { texto: 'x', muerte: 'Mueres.' } }, { muerte: 'Mueres en el evento.' }))).toBe('');
+  });
+});
+
+describe('"siTiene" no puede confundirse', () => {
+  // siTiene mira a la vez objetos, condiciones y tipos de seguidor (E020): ningún id puede repetirse entre ellos.
+  it('ningún tipo de seguidor se llama igual que un objeto o una condición', () => {
+    const objetosYCondiciones = new Set([...OBJETOS.map(o => o.id), ...CONDICIONES.map(c => c.id)]);
+    expect(TIPOS_SEGUIDOR.map(t => t.id).filter(id => objetosYCondiciones.has(id))).toEqual([]);
   });
 });

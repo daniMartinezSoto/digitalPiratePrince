@@ -9,7 +9,7 @@ function fragata(): Barco {
     dano: 4,
     resistencia: 4,
     abordaje: [{ enemigo: 'agente_de_la_marina', resistencia: 8 }, { enemigo: 'guardia_de_la_marina', cantidad: 2 }],
-    recompensa: [{ tipo: 'fama', cantidad: 1 }, { tipo: 'oro', cantidad: '2d6x10' }],
+    recompensa: [{ tipo: 'fama', cantidad: 1, motivo: 'Por derrotar al barco de prueba' }, { tipo: 'oro', cantidad: '2d6x10' }],
     eventosAlGanar: ['cofre'],
     botinAbordaje: { efectos: [{ tipo: 'oro', cantidad: '1d6x10' }], probabilidadTesoro: 25 },
     libro: 'E008',
