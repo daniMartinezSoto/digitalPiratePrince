@@ -1,5 +1,5 @@
 import { cerrarCombate, iniciarCombate } from '../combate/combate';
-import { cerrarCombateNaval, iniciarCombateNaval } from '../combate-naval/combate-naval';
+import { cerrarCombateNaval, EVENTO_FIESTA, iniciarCombateNaval } from '../combate-naval/combate-naval';
 import { chequeo } from '../chequeos/chequeo';
 import { AJUSTES } from '../ajustes/ajustes';
 import { estaProhibido, fuerzaActual, ingenioActual } from '../condiciones/consultas';
@@ -7,6 +7,7 @@ import { tieneCondicion } from '../condiciones/condiciones-vigentes';
 import { calcularModificador } from '../modificadores/calcular-modificador';
 import type { Dados } from '../dados/dados';
 import { rangoDeTirada } from '../dados/tirada';
+import { gastarTrampaOculta } from '../dados/trampa-oculta';
 import { aplicarEfectos } from '../efectos/aplicar-efectos';
 import type { Cambio } from '../efectos/cambio';
 import type { ResultadoCombate } from '../estado/combate';
@@ -25,7 +26,7 @@ import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldito';
 import { desviar } from '../viaje/mover';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_BANDERA, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -98,7 +99,7 @@ export interface OpcionVisible {
   // Por qué no se puede elegir: ya llevas ese objeto, el grupo está lleno, algo prohíbe nuevos
   // seguidores (hedor nauseabundo), ya estás al máximo, ese evento (de una sola vez) ya ocurrió o no
   // tienes oro suficiente.
-  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro';
+  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama';
 }
 
 /**
@@ -278,9 +279,9 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
 export function lanzarEventos(estado: Estado, ids: readonly string[], dados: Dados, eventos: readonly Evento[] = EVENTOS): ResultadoMotor {
   comprobarQueSigueLaPartida(estado, 'lanzarEventos');
   const t = trabajo(estado, eventos);
-  const nuevos = filtrarEventos(t, ids);
-  for (const id of [...nuevos].reverse()) {
-    apilar(t, { evento: id, paso: PASO_INICIAL, porEmpezar: true, raiz: true, lectura: null, siguiente: null });
+  const nuevos = juntarRepetidos(t, filtrarEventos(t, ids));
+  for (const { id, veces } of [...nuevos].reverse()) {
+    apilar(t, { evento: id, paso: PASO_INICIAL, porEmpezar: true, raiz: true, lectura: null, siguiente: null, ...(veces > 1 ? { veces } : {}) });
   }
   return avanzar(t, dados);
 }
@@ -389,8 +390,12 @@ function modificadorDeTirada(estado: Estado, tirada: TiradaDeEvento): number {
   return (tirada.modificador ?? 0) + (tirada.idTirada !== undefined ? calcularModificador(estado.jugador, tirada.idTirada) : 0);
 }
 
-/** ¿Lleva este objeto, tiene esta condición o lleva un seguidor de este tipo? ("saltarSiTiene" y "siTiene".) */
+/**
+ * ¿Lleva este objeto, tiene esta condición o lleva un seguidor de este tipo? ("saltarSiTiene" y "siTiene".)
+ * "bandera:<nombre>" = ¿está puesta esa bandera de la partida? (E008: la fama de liberar esclavos, una vez).
+ */
 function llevaOTiene(estado: Estado, id: string): boolean {
+  if (id.startsWith(PREFIJO_BANDERA)) return estado.mundo.banderas[id.slice(PREFIJO_BANDERA.length)] !== undefined;
   const jugador = estado.jugador;
   return tieneCondicion(jugador, id) || jugador.inventario.some(o => o.id === id) || seguidorDeTipo(jugador, [id]) !== undefined;
 }
@@ -489,7 +494,9 @@ export function empezarCombateDelEvento(estado: Estado, dados: Dados, eventos: r
  * Cuando el combate que lanzó el evento ha terminado: lo cierra (cerrarCombate o cerrarCombateNaval:
  * recompensas, etc.) y sigue por la salida que toque (victoria, huida o derrota). Si el combate
  * lanza sus propios eventos (la maldición del chamán, los cofres de un barco, el daño en la bodega
- * al huir), se juegan antes de seguir.
+ * al huir), se juegan antes de seguir. La FIESTA en tu honor tras ganar un combate naval no: va al
+ * final, cuando el evento ha terminado del todo (decidido por el autor el 29-nov: en el barco de esclavos salía antes
+ * de elegir qué hacer con los esclavos).
  */
 export function cerrarCombateDelEvento(estado: Estado, dados: Dados, eventos: readonly Evento[] = EVENTOS): ResultadoMotor {
   comprobarQueSigueLaPartida(estado, 'cerrarCombateDelEvento');
@@ -526,8 +533,23 @@ export function cerrarCombateDelEvento(estado: Estado, dados: Dados, eventos: re
   // La salida que toca según cómo acabó (en un combate naval no hay "derrota": perderlo es perder la partida).
   const salidas: { victoria?: Rama; huida?: Rama; derrota?: Rama } = paso.combate ?? paso.combateNaval ?? {};
   const rama: Rama = salidas[resultado] ?? {};
-  llegarARama(t, rama, dados, { combate: resultado, cambios: cambiosDelCierre }, undefined, eventosDelCombate);
+  const fiesta = eventosDelCombate.includes(EVENTO_FIESTA);
+  llegarARama(t, rama, dados, { combate: resultado, cambios: cambiosDelCierre }, undefined, eventosDelCombate.filter(id => id !== EVENTO_FIESTA));
+  if (fiesta) dejarParaElFinal(t, EVENTO_FIESTA);
   return avanzar(t, dados);
+}
+
+/**
+ * Mete un evento para cuando termine del todo la cadena en curso: justo debajo del evento raíz (el que
+ * lanzó el juego), así sale después de él y antes de los que ya esperaban su turno. La fiesta (29-nov).
+ */
+function dejarParaElFinal(t: Trabajo, id: string): void {
+  let raiz = t.pila.length - 1;
+  while (raiz > 0 && !t.pila[raiz].raiz) raiz--;
+  if (t.pila.length >= PROFUNDIDAD_MAXIMA) {
+    throw new Error(`Motor de eventos: más de ${PROFUNDIDAD_MAXIMA} eventos encadenados (¿un bucle entre eventos?)`);
+  }
+  t.pila.splice(Math.max(raiz, 0), 0, { evento: id, paso: PASO_INICIAL, porEmpezar: true, raiz: true, lectura: null, siguiente: null });
 }
 
 /** Pulsa "Continuar": sigue por donde toque tras leer el resultado. */
@@ -733,7 +755,9 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
 
 /** La tirada oculta: los dados (con los bonificadores) deciden la fila, pero no se enseñan. */
 function tirarAOcultas(t: Trabajo, tirada: TiradaDeEvento, dados: Dados): void {
-  const natural = dados.tirar(tirada.dado).total;
+  // La trampa de la pantalla de pruebas (fijar la próxima tirada), si la hay y cabe en el dado.
+  const rango = rangoDeTirada(tirada.dado);
+  const natural = gastarTrampaOculta(dados, rango.min, rango.max) ?? dados.tirar(tirada.dado).total;
   const total = natural + modificadorDeTirada(t.estado, tirada);
   if (tirada.guardarCantidad !== undefined) cima(t).cantidad = total * tirada.guardarCantidad;
   const fila: FilaDeEvento = total < 1 && tirada.siSaleMenosDe1
@@ -758,7 +782,10 @@ function aplicarConAmuleto(
   muerte?: string,
   dadosDeLaTirada?: readonly number[],
 ): { cambios: Cambio[]; llamarAntes: string[] } {
-  const cambios = aplicar(t, rama.efectos, dados, muerte);
+  // Un evento que juntó varias salidas iguales ("juntarRepetidos"): sus efectos, una vez por cada una.
+  const veces = cima(t).veces ?? 1;
+  const efectos = veces > 1 && rama.efectos ? Array.from({ length: veces }, () => rama.efectos!).flat() : rama.efectos;
+  const cambios = aplicar(t, efectos, dados, muerte);
   // "desviar": moverse en línea recta; lo que salte al llegar se juega antes de seguir.
   const alLlegar: string[] = [];
   if (rama.desviar && !t.estado.mundo.finPartida) {
@@ -950,6 +977,17 @@ function filtrarEventos(t: Trabajo, ids: readonly string[]): string[] {
   return quedan;
 }
 
+/** Los eventos con "juntarRepetidos" que salen seguidos se quedan en uno, con cuántas veces (29-nov). */
+function juntarRepetidos(t: Trabajo, ids: readonly string[]): { id: string; veces: number }[] {
+  const juntos: { id: string; veces: number }[] = [];
+  for (const id of ids) {
+    const anterior = juntos[juntos.length - 1];
+    if (anterior?.id === id && t.eventos.find(e => e.id === id)?.juntarRepetidos) anterior.veces++;
+    else juntos.push({ id, veces: 1 });
+  }
+  return juntos;
+}
+
 /** Un evento de una sola vez que ya está en la pila esperando su turno tampoco se repite. */
 function yaEnLaPilaDeUnaVez(t: Trabajo, id: string): boolean {
   const evento = t.eventos.find(e => e.id === id);
@@ -1004,6 +1042,8 @@ function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly
     const necesario = oro === CANTIDAD_DEL_EVENTO ? (huecos?.cantidad ?? 0) : oro;
     if (estado.jugador.oro < necesario) return { texto: opcion.texto, disponible: false, motivo: 'sin_oro' };
   }
+  const famaMaxima = opcion.requiere?.famaMaxima;
+  if (famaMaxima !== undefined && estado.jugador.fama > famaMaxima) return { texto: opcion.texto, disponible: false, motivo: 'demasiada_fama' };
   const puedeSubir = opcion.requiere?.puedeSubir;
   if (puedeSubir !== undefined) {
     const actual = puedeSubir === 'fuerza' ? fuerzaActual(estado.jugador) : ingenioActual(estado.jugador);

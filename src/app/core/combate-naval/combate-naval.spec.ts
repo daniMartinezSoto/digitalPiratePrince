@@ -65,11 +65,11 @@ describe('iniciarCombateNaval', () => {
   });
 
   it('no se puede empezar con otro combate en marcha, naval o normal, ni con la partida terminada', () => {
-    expect(() => iniciarCombateNaval(contra('barco_negrero'), 'fragata_de_la_marina', dadosTrucados([]))).toThrow(/ya hay un combate en curso/);
+    expect(() => iniciarCombateNaval(contra('barco_de_esclavos'), 'fragata_de_la_marina', dadosTrucados([]))).toThrow(/ya hay un combate en curso/);
     const conJaguar = iniciarCombate(partida(), [{ enemigo: 'jaguar' }], dadosTrucados([]));
-    expect(() => iniciarCombateNaval(conJaguar, 'barco_negrero', dadosTrucados([]))).toThrow(/ya hay un combate en curso/);
+    expect(() => iniciarCombateNaval(conJaguar, 'barco_de_esclavos', dadosTrucados([]))).toThrow(/ya hay un combate en curso/);
     const acabada: Estado = { ...partida(), mundo: { ...partida().mundo, finPartida: { resultado: 'derrota', motivo: 'vida' } } };
-    expect(() => iniciarCombateNaval(acabada, 'barco_negrero', dadosTrucados([]))).toThrow(/la partida ya ha terminado/);
+    expect(() => iniciarCombateNaval(acabada, 'barco_de_esclavos', dadosTrucados([]))).toThrow(/la partida ya ha terminado/);
   });
 });
 
@@ -194,8 +194,10 @@ describe('cerrarCombateNaval', () => {
   });
 
   it('la fiesta va detrás de los demás eventos del barco', () => {
-    const fantasma = terminado('barco_fantasma', 'victoria');
-    expect(cerrarCombateNaval(fantasma, dadosTrucados([1])).eventos).toEqual(['amuleto_fantasmal', 'fiesta']);
+    // El barco pirata tira su daño (1d6) al empezar: aquí sale un 3.
+    const inicio = iniciarCombateNaval(partida(), 'barco_pirata_neutral', dadosTrucados([3]));
+    const pirata = { ...inicio, mundo: { ...inicio.mundo, combateNaval: { ...inicio.mundo.combateNaval!, resistencia: 0, resultado: 'victoria' as const } } };
+    expect(cerrarCombateNaval(pirata, dadosTrucados([1, 1])).eventos).toEqual(['cofre', 'fiesta']);
   });
 
   it('huyendo o perdiendo no hay fiesta (ni se tira)', () => {
@@ -217,18 +219,18 @@ describe('cerrarCombateNaval', () => {
 
   it('avisa si no hay combate naval o si todavía no ha terminado', () => {
     expect(() => cerrarCombateNaval(partida(), dadosTrucados([]))).toThrow(/no hay ningún combate naval/);
-    expect(() => cerrarCombateNaval(contra('barco_negrero'), dadosTrucados([]))).toThrow(/todavía no ha terminado/);
+    expect(() => cerrarCombateNaval(contra('barco_de_esclavos'), dadosTrucados([]))).toThrow(/todavía no ha terminado/);
   });
 });
 
 describe('mientras hay un combate naval, todo lo demás espera', () => {
   it('hayCombate lo detecta', () => {
     expect(hayCombate(partida())).toBe(false);
-    expect(hayCombate(contra('barco_negrero'))).toBe(true);
+    expect(hayCombate(contra('barco_de_esclavos'))).toBe(true);
   });
 
   it('las acciones salen desactivadas con el motivo "combate_en_curso" y no se puede actuar', () => {
-    const estado = contra('barco_negrero');
+    const estado = contra('barco_de_esclavos');
     const acciones = accionesDisponibles(estado, { lugar: 'barco', juntoAlAgua: true });
 
     expect(acciones.every(a => !a.disponible && a.motivo === 'combate_en_curso')).toBe(true);
@@ -236,7 +238,7 @@ describe('mientras hay un combate naval, todo lo demás espera', () => {
   });
 
   it('no se puede comer hasta terminarlo', () => {
-    const estado = contra('barco_negrero');
+    const estado = contra('barco_de_esclavos');
     const enLaComida: Estado = { ...estado, mundo: { ...estado.mundo, fase: 'comida' } };
 
     expect(() => comer(enLaComida, 'reservas', 'barco', dadosTrucados([]))).toThrow(/hay un combate en curso/);
@@ -261,7 +263,7 @@ describe('mejoras del barco (condiciones de la categoría "mejora")', () => {
 
   it('casco reforzado: si el barco hace daño, siempre pierdes al menos 1; con daño 0, nada', () => {
     const conCasco = { condiciones: [{ id: 'casco_reforzado' }] };
-    const debil = { ...contra('barco_negrero', conCasco) };
+    const debil = { ...contra('barco_de_esclavos', conCasco) };
     const deUno: Estado = { ...debil, mundo: { ...debil.mundo, combateNaval: { ...debil.mundo.combateNaval!, dano: 1 } } };
 
     expect(disparar(deUno, dadosTrucados([1, 6])).duelo).toMatchObject({ reduccionCasco: 0, tripulacionPerdida: 1 });

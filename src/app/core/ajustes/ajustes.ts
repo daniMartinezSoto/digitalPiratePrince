@@ -65,10 +65,12 @@ export interface Ajustes {
   curaAlReposar: number;
 
   /**
-   * Porcentaje (0-100) de que pase algo mientras se usa la acción "Reposar" en el barco o a la intemperie
-   * (dejas el mando de lado...). En puertos, aldeas y monasterios no hay riesgo.
+   * Porcentaje (0-100) de que pase algo mientras se usa la acción "Reposar", según dónde
+   * (claves: los terrenos alta_mar, costa, playa, jungla, jungla_profunda). Si pasa algo, no se cura.
+   * Decidido por el autor (27-nov): alta mar 25 y costa 20; jungla profunda 35 y jungla 30 (playa como la jungla).
+   * En puertos, guaridas, aldeas y monasterios no hay riesgo.
    */
-  probabilidadEventoAlReposar: number;
+  probabilidadEventoAlReposar: Record<string, number>;
 
   /** Oro que cuesta comprar UNA reserva de comida en el mercado de un puerto. */
   precioComprarComida: number;

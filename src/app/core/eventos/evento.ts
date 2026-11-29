@@ -106,6 +106,8 @@ export interface Paso extends Rama {
   // o bruja vudú). Si lo encontrado es un seguidor, su nombre queda para los textos con {seguidor}, y
   // "perder_seguidor" con "seguidor": "{seguidor}" hace que se marche justo ese tipo.
   //   "siTiene": { "id": ["barbero_cirujano", "bruja_vudu"], "si": { "paso": "remedio" }, "no": { "paso": "la_enfermedad" } }
+  // "bandera:<nombre>" mira una bandera de la partida (algo que ya pasó). La fama de liberar esclavos, solo
+  // la primera vez (E008, 29-nov): "siTiene": { "id": "bandera:esclavos_liberados", "no": { ...fama y bandera } }
   siTiene?: { id: string | string[]; si?: Rama; no?: Rama };
 
   // Se tira al entrar en el paso y se guarda mientras dure el evento (ver arriba).
@@ -167,9 +169,13 @@ export interface Requisitos {
 
   // Tener al menos este oro: un número fijo o "cantidad" (la cantidad del evento: el soborno del guardia).
   oro?: number | typeof CANTIDAD_DEL_EVENTO;
+
+  // No tener más fama que esta (29-nov). La fragata de la marina (E008): con más de 2 de fama no te deja
+  // saludarla ni ignorarla: esas opciones salen desactivadas ("Tu fama te precede") y solo queda luchar.
+  famaMaxima?: number;
 }
 
-export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro'] as const;
+export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima'] as const;
 
 /** Una tirada del evento: se tira "dado" (más el bonificador) y manda la fila que sale. */
 export interface TiradaDeEvento {
@@ -298,6 +304,11 @@ export interface Evento {
   // de las tiradas de otros eventos.
   unaVez?: boolean;
 
+  // true = si sale varias veces seguidas a la vez, se juega UNA sola vez con sus efectos repetidos (29-nov):
+  // dos barcos piratas derrotados = una ventana de "Recompensa del gobernador" con dos pagos de 1d6×10,
+  // cada uno con su tirada. Para las llegadas de las condiciones acumulables.
+  juntarRepetidos?: boolean;
+
   // Los pasos, por su nombre. Tiene que haber uno llamado "inicio".
   pasos: Record<string, Paso>;
 
@@ -310,3 +321,6 @@ export interface Evento {
 
 /** El paso por el que empieza todo evento. */
 export const PASO_INICIAL = 'inicio';
+
+/** En "siTiene", un id que empieza así mira una bandera de la partida: "bandera:esclavos_liberados". */
+export const PREFIJO_BANDERA = 'bandera:';

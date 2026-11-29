@@ -1,0 +1,17 @@
+{
+  "id": "esclavos_vendidos",
+  "titulo": "Venta de esclavos",
+  "libro": "E008",
+  "juntarRepetidos": true,
+  "pasos": {
+    "inicio": {
+      "texto": "En el puerto, un tratante sube a bordo, cuenta a los esclavos de la bodega y te paga 100 monedas de oro por cada cargamento, sin hacer preguntas.",
+      "efectos": [
+        {
+          "tipo": "oro",
+          "cantidad": 100
+        }
+      ]
+    }
+  }
+}

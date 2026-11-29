@@ -111,4 +111,21 @@ describe('el guardia (E057)', () => {
     expect(vistaDelEvento(r.estado)!.lectura!.texto).toContain('te llevan preso');
     expect(continuarEvento(r.estado, new Dados(1))).toMatchObject({ terminado: true, pendientes: ['arrestado'] });
   });
+
+  it('con patente de corso: puedes enseñársela; hace la vista gorda, pero se la queda (29-nov)', () => {
+    const conPatente = { ...estadoCon(50), jugador: { ...estadoCon(50).jugador, condiciones: [{ id: 'patente_de_corso' }] } };
+    const salido = lanzarEventos(conPatente, ['guardia'], new Dados(1)).estado;
+    const soborno = tirarDadosDelEvento(salido, new Dados(1), { resultadoTrucado: 3 });
+    expect(vistaDelEvento(soborno.estado)!.opciones!.map(o => o.texto)).toEqual([
+      'Enseñarle tu patente de corso (te la quitará)', 'Pagar el soborno (15 monedas de oro)', 'No pagar y enfrentarte a él',
+    ]);
+    const r = elegirOpcion(soborno.estado, 0, new Dados(1));
+    expect(r.estado.jugador.condiciones).toEqual([]);
+    expect(r.estado.jugador.oro).toBe(50);
+  });
+
+  it('sin patente, no sale esa opción', () => {
+    const soborno = tirarDadosDelEvento(lanzarEventos(estadoCon(50), ['guardia'], new Dados(1)).estado, new Dados(1), { resultadoTrucado: 3 });
+    expect(vistaDelEvento(soborno.estado)!.opciones!.map(o => o.texto)).toEqual(['Pagar el soborno (15 monedas de oro)', 'No pagar y enfrentarte a él']);
+  });
 });

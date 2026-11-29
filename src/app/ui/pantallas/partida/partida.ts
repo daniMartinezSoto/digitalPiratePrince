@@ -25,6 +25,7 @@ import { condicionesQueImpidenViajar, destinosDeViaje } from '../../../core/viaj
 import { casillasDeEmbarque } from '../../../core/viaje/embarcar';
 import { MapaDelJuego } from '../../componentes/mapa/mapa';
 import { Navegar } from '../../servicios/navegar';
+import { MovimientoEnElMapa } from '../../servicios/movimiento-en-el-mapa';
 import { VentanaDeEvento } from '../../componentes/ventana-de-evento/ventana-de-evento';
 import { VentanaDeCombate } from '../../componentes/ventana-de-combate/ventana-de-combate';
 import { hayEventoEnCurso } from '../../../core/eventos/motor';
@@ -76,6 +77,8 @@ export class PantallaPartida {
 
   // --- El mapa (Sprint 9, paso 8) ---
   private readonly navegar = inject(Navegar);
+  /** Mientras el barco o el monigote se mueven, no sale la ventana de eventos. */
+  protected readonly movimiento = inject(MovimientoEnElMapa);
   /** El mapa tal como está ahora (con las casillas cambiadas por los eventos). */
   protected readonly mapa = computed(() => {
     const estado = this.store.estado();
@@ -181,8 +184,13 @@ export class PantallaPartida {
     return condiciones.filter(c => !c.tienePartes);
   }
 
+  /** Una entrada por cada vez que se lleva la condición (las acumulables: dos barcos derrotados, dos iconos). */
+  protected vecesDe(c: { veces?: number }): number[] {
+    return Array.from({ length: c.veces ?? 1 }, (_, i) => i);
+  }
+
   /** Lo que sale al pasar el ratón: "Hedor nauseabundo: No puedes tener más seguidores (Amuleto maldito)". */
-  protected tituloDeCondicion(c: { nombre: string; descripcion: string; dentroDe?: string }): string {
-    return `${c.nombre}: ${c.descripcion}${c.dentroDe ? ` (${c.dentroDe})` : ''}`;
+  protected tituloDeCondicion(c: { nombre: string; descripcion: string; dentroDe?: string; veces?: number }): string {
+    return `${c.nombre}${c.veces ? ` ×${c.veces}` : ''}: ${c.descripcion}${c.dentroDe ? ` (${c.dentroDe})` : ''}`;
   }
 }

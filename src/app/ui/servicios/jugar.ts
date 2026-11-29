@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import type { Dados } from '../../core/dados/dados';
 import type { Estado } from '../../core/estado/estado';
+import { ponerTrampaOculta, quitarTrampaOculta } from '../../core/dados/trampa-oculta';
 import { conSusEventos } from '../../core/eventos/con-sus-eventos';
 import { hayEventoEnCurso, vistaDelEvento } from '../../core/eventos/motor';
 import { JuegoStore } from '../../store/juego.store';
@@ -8,6 +9,7 @@ import { nombresDeSeguidores } from '../textos/lineas-del-registro';
 import { describirCambio, type NombresDeSeguidores } from '../textos/textos';
 import { Registro } from './registro';
 import { ResultadoEnVentana } from './resultado-en-ventana';
+import { TrampasDeEventos } from './trampas-de-eventos';
 
 // JUGAR (pantalla de pruebas): lo que hace cada botón que cambia la partida. Pide la regla al store
 // (store.ejecutar) y apunta en el registro lo que ha pasado. Si la regla da error, lo apunta como
@@ -32,6 +34,7 @@ export class Jugar {
   private readonly store = inject(JuegoStore);
   private readonly registro = inject(Registro);
   private readonly resultados = inject(ResultadoEnVentana);
+  private readonly trampas = inject(TrampasDeEventos);
 
   hacer<R extends { estado: Estado }>(
     regla: (estado: Estado, dados: Dados) => R,
@@ -43,11 +46,21 @@ export class Jugar {
     const antes = this.store.estado();
     const dia = antes?.mundo.dia ?? 0;
     const habiaEvento = !!antes && hayEventoEnCurso(antes);
+    // Trampa de prueba (29-nov): si hay un número fijado, lo usa la primera tirada OCULTA que salga
+    // con este botón (qué barco aparece, la resaca...). Si se usa, la trampa se borra.
+    const trampa = this.trampas.proximaTirada();
+    let trampaUsada = false;
     try {
       const resultado = this.store.ejecutar((estado, dados) => {
-        const r = regla(estado, dados);
-        return tieneEventos(r) ? conSusEventos(r, dados) : r;
+        if (trampa !== null) ponerTrampaOculta(dados, trampa);
+        try {
+          const r = regla(estado, dados);
+          return tieneEventos(r) ? conSusEventos(r, dados) : r;
+        } finally {
+          trampaUsada = quitarTrampaOculta(dados);
+        }
       });
+      if (trampaUsada) this.trampas.proximaTirada.set(null);
       const nombres = nombresDeSeguidores(antes, resultado.estado);
       // En el registro, como "pendiente" solo salen los eventos que de verdad no están programados.
       const paraLineas = tieneEventos(resultado) && 'pendientes' in resultado ? { ...resultado, eventos: resultado.pendientes } : resultado;

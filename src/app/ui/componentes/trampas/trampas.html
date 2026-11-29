@@ -2,6 +2,7 @@
   <summary>Trampas de prueba (no existirán en el juego)</summary>
   <p>
     <button type="button" (click)="aplicar('−10 tripulación', [{ tipo: 'tripulacion', cantidad: -10 }])">−10 tripulación</button>
+    <button type="button" (click)="aplicar('+10 tripulación', [{ tipo: 'tripulacion', cantidad: 10 }])">+10 tripulación</button>
     <button type="button" (click)="aplicar('+100 oro', [{ tipo: 'oro', cantidad: 100 }])">+100 oro</button>
     <button type="button" (click)="aplicar('comida a 0', [{ tipo: 'comida', operacion: 'todo' }])">Comida a 0</button>
     <button type="button" (click)="aplicar('+5 comida', [{ tipo: 'comida', cantidad: 5 }])">+5 comida</button>
@@ -44,6 +45,6 @@
       · fijada: <strong>{{ numero }}</strong>
       <button type="button" (click)="trampasDeEventos.proximaTirada.set(null)">Quitar</button>
     }
-    <br /><small>Vale para el próximo "Tirar dados" o "Hacer el chequeo" de un evento (en un chequeo, del 1 al 6). Es el total de los dados, sin el bonificador.</small>
+    <br /><small>Vale para el próximo "Tirar dados" o "Hacer el chequeo" de un evento (en un chequeo, del 1 al 6), o para la próxima tirada oculta (qué barco sale en "Barco a la vista"). Es el total de los dados, sin el bonificador.</small>
   </p>
 </details>

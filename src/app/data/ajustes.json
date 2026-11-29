@@ -1,6 +1,6 @@
 {
   "probabilidadEventoAlViajar": 50,
-  "comidaMaxima": 12,
+  "comidaMaxima": 20,
   "precioTaberna": 4,
   "precioPosada": 5,
   "precioMonasterio": 7,
@@ -15,7 +15,7 @@
   "reduccionEventoNocturnoTienda": 10,
   "probabilidadDormirGenial": 50,
   "curaAlReposar": 2,
-  "probabilidadEventoAlReposar": 20,
+  "probabilidadEventoAlReposar": { "alta_mar": 25, "costa": 20, "playa": 30, "jungla": 30, "jungla_profunda": 35 },
   "maximoSeguidores": 2,
   "precioComprarComida": 5,
   "precioVenderComida": 2,

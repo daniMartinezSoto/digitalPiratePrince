@@ -64,6 +64,12 @@ export class Luchar {
    * de un evento no lo usan: lo que pasa después lo cuenta la ventana del evento.
    */
   readonly cierre = signal<{ resultado: ResultadoCombate; lineas: string[] } | null>(null);
+  /**
+   * El abordaje de un combate naval se juega en la ventana del combate normal (29-nov). Al acabar, su
+   * tarjeta final lleva "Volver al combate naval": esto la aparta y vuelve la ventana del naval, que es
+   * la que cierra el combate y cobra el barco. Se olvida cuando ya no hay combate.
+   */
+  readonly abordajeVisto = signal(false);
 
   constructor() {
     // Sin combate (se ha cerrado, también el abordaje desde el combate naval), guion e historial se vacían.
@@ -74,6 +80,7 @@ export class Luchar {
         untracked(() => {
           this.ultimaRonda.set(null);
           this.historial.set([]);
+          this.abordajeVisto.set(false);
         });
       }
     });
@@ -99,6 +106,12 @@ export class Luchar {
 
   usar(posicion: number, objeto: string): void {
     this.ronda(`Usar ${nombreDeObjeto(objeto)}`, (e, d) => usarObjetoEnCombate(e, posicion, d));
+  }
+
+  /** Fin del abordaje: se aparta la ventana del combate normal y vuelve la del combate naval (para cerrarlo). */
+  volverAlCombateNaval(): void {
+    this.mesa.recoger();
+    this.abordajeVisto.set(true);
   }
 
   /** "Cerrar el combate": cobra las recompensas; si lo lanzó un evento, el evento sigue por donde toque. */

@@ -44,7 +44,7 @@ describe('ajustes', () => {
   });
 
   it('las probabilidades de dormir genial y de evento al reposar son porcentajes entre 0 y 100', () => {
-    for (const porcentaje of [AJUSTES.probabilidadDormirGenial, AJUSTES.probabilidadEventoAlReposar]) {
+    for (const porcentaje of [AJUSTES.probabilidadDormirGenial, ...Object.values(AJUSTES.probabilidadEventoAlReposar)]) {
       expect(porcentaje).toBeGreaterThanOrEqual(0);
       expect(porcentaje).toBeLessThanOrEqual(100);
     }

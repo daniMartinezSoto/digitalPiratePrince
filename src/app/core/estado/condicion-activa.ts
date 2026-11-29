@@ -17,4 +17,8 @@ export interface CondicionActiva {
   // true = todavía no ha pasado su primer amanecer. Solo en las condiciones con "cadaTurno.primerDia" (la
   // tormenta): ese amanecer no tiran su tabla. Se borra al usarse.
   primerDia?: boolean;
+
+  // Cuántas lleva, solo en las condiciones "acumulables" y a partir de 2 (sin él = 1). Dos cargamentos de
+  // esclavos para vender (E008): { id: "esclavos_en_la_bodega", veces: 2 }.
+  veces?: number;
 }

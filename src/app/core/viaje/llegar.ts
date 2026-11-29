@@ -69,8 +69,11 @@ export function llegar(
     const alLlegar = condiciones.find(c => c.id === activa.id)?.alLlegar;
     if (alLlegar && lugares.includes(alLlegar.lugar)) {
       efectos.push({ tipo: 'quitar_condicion', condicion: activa.id });
-      efectos.push(...(alLlegar.efectos ?? []).map(e => resolverEfecto(e, dados)));
-      if (alLlegar.evento) eventos.push(alLlegar.evento);
+      // Las acumulables, una vez por cada una (dos cargamentos de esclavos = dos ventas).
+      for (let vez = 0; vez < (activa.veces ?? 1); vez++) {
+        efectos.push(...(alLlegar.efectos ?? []).map(e => resolverEfecto(e, dados)));
+        if (alLlegar.evento) eventos.push(alLlegar.evento);
+      }
     }
   }
   const tras = efectos.length > 0 ? aplicarEfectos(estado, efectos, dados, { objetos: OBJETOS, condiciones }) : { estado, cambios: [] };

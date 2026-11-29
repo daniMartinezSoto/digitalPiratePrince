@@ -53,7 +53,7 @@ export interface Barco {
   // Lo que da al derrotarlo, a cañonazos o abordándolo (lo del libro: oro, fama...).
   recompensa?: EfectoDefinicion[];
 
-  // Eventos que saltan al derrotarlo ("cofre", el "amuleto_fantasmal"...). Un id puede repetirse
+  // Eventos que saltan al derrotarlo ("cofre"...). Un id puede repetirse
   // (el galeón da dos cofres). Mientras un evento no exista, saldrá como pendiente.
   eventosAlGanar?: string[];
 

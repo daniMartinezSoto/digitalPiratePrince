@@ -46,7 +46,7 @@
     <ul>
       @for (condicion of h.condiciones; track condicion.id) {
         <li>
-          {{ condicion.nombre }} · {{ condicion.dentroDe ?? condicion.categoria }}
+          {{ condicion.nombre }}@if (condicion.veces) { ×{{ condicion.veces }} } · {{ condicion.dentroDe ?? condicion.categoria }}
           @if (condicion.descripcion) { ({{ condicion.descripcion }}) }
           @if (condicion.turnosRestantes !== undefined) { · {{ condicion.turnosRestantes }} turnos }
           @if (condicion.origen === 'otorgada') { · [otorgada] }

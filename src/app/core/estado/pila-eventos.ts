@@ -59,6 +59,10 @@ export interface MarcoEvento {
   // true = aún no ha empezado (espera su turno). Al llegarle, se entra en su paso "inicio".
   porEmpezar?: boolean;
 
+  // Cuántas veces se juntaron en este marco (eventos con "juntarRepetidos", a partir de 2): sus efectos se
+  // aplican tantas veces. Dos barcos piratas derrotados = dos pagos en la misma ventana (29-nov).
+  veces?: number;
+
   // true = lo lanzó el juego (viajar, una acción, la noche...), no otro evento. Solo estos se
   // pueden evitar con la mano de mono (decidido por el autor: los encadenados, no).
   raiz?: boolean;

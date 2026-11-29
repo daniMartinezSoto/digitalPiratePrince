@@ -65,6 +65,9 @@ export interface OpcionesDelPintor {
   alElegirCasilla?: (casilla: Coordenada) => void;
   /** Modo partida: se ha tocado una de las casillas amarillas (embarcar o desembarcar). */
   alElegirEmbarque?: (casilla: Coordenada) => void;
+  /** Modo partida (27-nov): el barco y el monigote han terminado de moverse tras "colocar" (o no había
+   *  nada que mover). La pantalla espera a este aviso para sacar los eventos. */
+  alTerminarMovimiento?: () => void;
 }
 
 /** El dibujo del monigote: el PNG (con fondo transparente, de pie) y el grosor de su borde blanco. */
@@ -784,6 +787,11 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
   }
   const toLayer = (sx: number, sy: number) => [((sx - view.x) / view.z) * DPR * Q, ((sy - view.y) / view.z) * DPR * Q];
   let last = 0;
+  /** true mientras el barco o el monigote van de camino a donde los ha puesto "colocar". */
+  let seMueve = false;
+  function hayMovimiento(): boolean {
+    return ship.path.length > 0 || (!!walker && (walker.andando || walker.path.length > 0));
+  }
   function frame(ts: number) {
     if (destruido) return;
     const dt = Math.min(0.05, (ts - (last || ts)) / 1000);
@@ -810,6 +818,11 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     }
     // monigote: anda a saltitos (el balanceo)
     if (walker) moverAndarin(walker, dt);
+    // ¿se acaban de quedar quietos los dos? Entonces ya pueden salir los eventos (27-nov).
+    if (seMueve && !hayMovimiento()) {
+      seMueve = false;
+      opciones.alTerminarMovimiento?.();
+    }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     const k = view.z / Q;
@@ -1457,6 +1470,9 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     colocar: p => {
       posiciones = p;
       if (map) aplicarPosiciones(p);
+      // Si no hay nada que animar (o el mapa aún no está), se avisa ya; si no, avisa frame() al pararse.
+      seMueve = !!map && hayMovimiento();
+      if (!seMueve) opciones.alTerminarMovimiento?.();
     },
     cambiarDestinos: lista => {
       destinosPendientes = lista;

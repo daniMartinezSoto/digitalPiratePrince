@@ -129,7 +129,11 @@
                 }
               </ul>
             }
-            <button type="button" class="principal" (click)="luchar.cerrar()">Cerrar el combate</button>
+            @if (esAbordaje()) {
+              <button type="button" class="principal" (click)="luchar.volverAlCombateNaval()">Volver al combate naval</button>
+            } @else {
+              <button type="button" class="principal" (click)="luchar.cerrar()">Cerrar el combate</button>
+            }
           </div>
         } @else if (opciones(); as o) {
           @if (o.seis; as seis) {

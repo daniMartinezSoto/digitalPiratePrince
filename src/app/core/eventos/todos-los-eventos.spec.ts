@@ -1,6 +1,7 @@
 import { AJUSTES } from '../ajustes/ajustes';
 import { fuerzaActual, ingenioActual, vidaMaxActual } from '../condiciones/consultas';
 import { Dados } from '../dados/dados';
+import { ponerTrampaOculta, quitarTrampaOculta } from '../dados/trampa-oculta';
 import type { Estado } from '../estado/estado';
 import type { Seguidor } from '../estado/seguidor';
 import { guardarPartida } from '../guardado/guardar-partida';
@@ -52,7 +53,7 @@ interface Situacion {
   donde: Donde;
   oro: number;
   vidaUno: boolean;
-  objetos: boolean; // la mano de mono, el amuleto del destino, la lira, un barbero-cirujano (la pandemia, E020) y el mal
+  objetos: boolean; // la mano de mono, el amuleto del destino, la lira, un barbero-cirujano (la pandemia, E020), el mal, el amuleto maldito (el barco fantasma, E008) y la patente de corso (la fragata, E008)
   //                    a bordo y el escorbuto ya puestos (si te vuelven a salir, empeoran: E018, E033)
 }
 
@@ -78,7 +79,7 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       vida: s.vidaUno ? 1 : estado.jugador.vida,
       inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
       seguidores: s.objetos ? [BARBERO] : [],
-      condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }] : estado.jugador.condiciones,
+      condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }] : estado.jugador.condiciones,
     },
     mundo: { ...estado.mundo, fase: 'accion', posicion },
   };
@@ -185,7 +186,19 @@ function jugarUnaVez(id: string, situacion: Situacion, semilla: number): Set<str
   const pasos = new Set<string>();
   const apuntar = (estado: Estado) => estado.mundo.pilaEventos.forEach(m => pasos.add(`${m.evento} › ${m.paso}`));
 
-  let r = lanzarEventos(estadoEn(situacion, semilla), [id], dados);
+  // Las tiradas OCULTAS también salen por igual (29-nov): sin esto, el barco fantasma (un 2 en 2d6)
+  // saldría 1 vez de cada 36 y sus pasos casi nunca se jugarían. Si el número no cabe en el dado
+  // (un 9 en 1d6), esa tirada la deciden los dados de verdad.
+  const conOcultasAlAzar = (boton: () => ResultadoMotor): ResultadoMotor => {
+    ponerTrampaOculta(dados, azar.entero(1, 12));
+    try {
+      return boton();
+    } finally {
+      quitarTrampaOculta(dados);
+    }
+  };
+
+  let r = conOcultasAlAzar(() => lanzarEventos(estadoEn(situacion, semilla), [id], dados));
   for (let paso = 0; ; paso++) {
     const estado = comprobar(r.estado, `${donde}, botón ${paso}`);
     apuntar(estado);
@@ -207,7 +220,7 @@ function jugarUnaVez(id: string, situacion: Situacion, semilla: number): Set<str
     expect(r.terminado, `${donde}: el motor dice "terminado" con eventos en la pila`).toBe(false);
     if (paso >= PASOS_MAXIMOS) throw new Error(`${donde}: tras ${PASOS_MAXIMOS} botones el evento no termina (¿un bucle?)`);
 
-    r = pulsarAlAzar(estado, dados, azar, `${donde}, botón ${paso}`);
+    r = conOcultasAlAzar(() => pulsarAlAzar(estado, dados, azar, `${donde}, botón ${paso}`));
   }
 }
 
@@ -226,7 +239,22 @@ describe('todos los eventos, probados solos', () => {
   }
 
   it('todos los pasos de todos los eventos se han jugado alguna vez', () => {
-    const sinJugar = EVENTOS.flatMap(e => Object.keys(e.pasos).map(p => `${e.id} › ${p}`)).filter(p => !vistos.has(p));
+    // Un paso que solo decide por dónde seguir ("siTiene", "segun" o una tirada oculta, sin nada que pulsar) no se queda nunca
+    // esperando, así que no se le ve en la pila: cuenta como jugado si se ha llegado a alguno de sus pasos
+    // de destino (29-nov: la fragata de E008, según lleves o no la patente de corso).
+    const deDestinos = (e: (typeof EVENTOS)[number], nombre: string): string[] => {
+      const paso = e.pasos[nombre];
+      // Las tiradas ocultas tampoco esperan: se tiran solas (si es neutral u hostil, el barco pirata).
+      if (paso.tirada?.oculta) return paso.tirada.filas.flatMap(f => (f.paso ? [`${e.id} › ${f.paso}`] : []));
+      if (paso.opciones || paso.tirada || paso.chequeo || paso.combate || paso.combateNaval) return [];
+      const ramas = [paso.siTiene?.si, paso.siTiene?.no, paso.segun?.barco, paso.segun?.puerto, paso.segun?.otro];
+      return ramas.flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));
+    };
+    const sinJugar = EVENTOS.flatMap(e =>
+      Object.keys(e.pasos)
+        .filter(p => !vistos.has(`${e.id} › ${p}`) && !deDestinos(e, p).some(d => vistos.has(d)))
+        .map(p => `${e.id} › ${p}`),
+    );
     expect(sinJugar, 'pasos a los que nunca se ha llegado (¿inalcanzables, o falta una situación en este test?)').toEqual([]);
   });
 });

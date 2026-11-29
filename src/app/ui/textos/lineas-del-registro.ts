@@ -45,7 +45,8 @@ export function lineasDeAmanecer(resultado: ResultadoInicioTurno, nombres: Nombr
 
 export function lineasDeAccion(nombreDeLaAccion: string, resultado: ResultadoAccion, nombres: NombresDeSeguidores): string[] {
   const tirada = resultado.tirada ? ` · ${describirTirada(resultado.tirada)}` : '';
-  return [`${nombreDeLaAccion}${tirada}`, ...cambiosYEventos(resultado.cambios, resultado.eventos, nombres)];
+  const mensaje = resultado.mensaje ? [`  ${resultado.mensaje}`] : [];
+  return [`${nombreDeLaAccion}${tirada}`, ...mensaje, ...cambiosYEventos(resultado.cambios, resultado.eventos, nombres)];
 }
 
 export function lineasDeComida(nombreDeLaEleccion: string, resultado: ResultadoComida, nombres: NombresDeSeguidores): string[] {

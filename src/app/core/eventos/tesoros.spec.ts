@@ -127,6 +127,15 @@ describe('el amuleto maldito (E027)', () => {
     const esperadas = [AMULETO_MALDITO.bendiciones[b - 1], AMULETO_MALDITO.maldiciones[m - 1]].flatMap(x => (x.condicion ? [x.condicion] : []));
     expect(amuleto.partes).toEqual(esperadas);
   });
+
+  it('si ya llevas uno, el nuevo se deshace: ni tirada ni cambios (29-nov)', () => {
+    const conAmuleto = estadoCon({ condiciones: [{ id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }] });
+    const r = lanzarEventos(conAmuleto, ['amuleto_maldito'], new Dados(1));
+    const vista = vistaDelEvento(r.estado)!;
+    expect(vista.modo).not.toBe('tirada');
+    expect(vista.texto).toContain('se deshace');
+    expect(r.estado.jugador).toEqual(conAmuleto.jugador);
+  });
 });
 
 describe('el 2 del tesoro mágico: "pensabas que era mágico, pero no"', () => {

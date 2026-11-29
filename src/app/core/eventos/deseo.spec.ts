@@ -138,7 +138,7 @@ describe('el deseo (E041)', () => {
   });
 
   it('9. protección: la comida no pasa de su máximo (AJUSTES.comidaMaxima)', () => {
-    expect(pedirDeseo(8).estado.jugador.comida).toBe(AJUSTES.comidaMaxima);
+    expect(pedirDeseo(8, estadoCon({ comida: AJUSTES.comidaMaxima - 3 })).estado.jugador.comida).toBe(AJUSTES.comidaMaxima);
   });
 
   it('tras elegir se ve lo que ha cambiado y, al continuar, el evento termina', () => {

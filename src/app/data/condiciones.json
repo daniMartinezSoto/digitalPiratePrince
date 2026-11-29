@@ -66,7 +66,7 @@
     "id": "vinculo_nativo",
     "imagen": "iconosCondiciones/vinculoNativo.svg",
     "nombre": "Vínculo nativo",
-    "descripcion": "Las aldeas nativas te tratan como a uno de los suyos: aceptan tu oro a cambio de comida.",
+    "descripcion": "Las aldeas nativas te tratan como a uno de los suyos: te venden comida a cambio de oro, te dejan dormir bajo techo gratis y puedes reposar en ellas sin peligro.",
     "categoria": "otra"
   },
   {
@@ -246,5 +246,28 @@
     "descripcion": "La hija de un gobernador te ha escrito: quiere conocerte. Te espera en el puerto marcado en el mapa.",
     "categoria": "otra",
     "cita": { "lugar": "puerto", "evento": "carta_de_la_hija" }
+  },
+  {
+    "id": "esclavos_en_la_bodega",
+    "nombre": "Esclavos en la bodega",
+    "descripcion": "Llevas esclavos para vender. Al llegar a un puerto te pagarán 100 monedas de oro por cada cargamento.",
+    "categoria": "otra",
+    "acumulable": true,
+    "alLlegar": { "lugar": "puerto", "evento": "esclavos_vendidos" }
+  },
+  {
+    "id": "patente_de_corso",
+    "nombre": "Patente de corso",
+    "descripcion": "+1d6x10 de oro al llegar a un puerto después de derrotar a un barco pirata. También otorga ciertos beneficios con las autoridades.",
+    "categoria": "otra"
+  },
+  {
+    "id": "barco_pirata_derrotado",
+    "imagen": "iconosCondiciones/barcoDerrotado.svg",
+    "nombre": "Barco pirata derrotado",
+    "descripcion": "Con tu patente de corso, el gobernador te pagará 1d6x10 de oro por cada barco pirata derrotado cuando llegues a un puerto.",
+    "categoria": "otra",
+    "acumulable": true,
+    "alLlegar": { "lugar": "puerto", "evento": "recompensa_del_gobernador" }
   }
 ]

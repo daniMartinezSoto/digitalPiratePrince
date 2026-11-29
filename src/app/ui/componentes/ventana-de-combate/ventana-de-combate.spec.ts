@@ -148,14 +148,22 @@ describe('la ventana de combate', () => {
     expect(ventana(harness)).toBeTruthy();
   });
 
-  it('el abordaje de un combate naval no sale en la ventana (se juega en el panel del naval)', async () => {
+  it('el abordaje de un combate naval se juega en la ventana; al acabar, "Volver al combate naval" (29-nov)', async () => {
     const store = prepararJuego();
     store.nuevaPartida('Marta', 'mujer', 555);
     store.ejecutar((e, d) => ({ estado: abordar(iniciarCombateNaval(e, 'chalupa_de_pescadores', d), d) }));
     const harness = await abrir('/partida');
     expect(store.estado()!.mundo.combate).not.toBeNull();
+    expect(ventana(harness)).toBeTruthy();
+    expect(harness.routeNativeElement!.textContent).not.toContain('Cerrar el combate naval');
+
+    // Termina el abordaje: la tarjeta final no cierra el combate, vuelve a la ventana del naval.
+    store.ejecutar(e => ({ estado: { ...e, mundo: { ...e.mundo, combate: { ...e.mundo.combate!, resultado: 'victoria' as const } } } }));
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+    await pulsarYEsperar(harness, 'Volver al combate naval');
     expect(ventana(harness)).toBeNull();
-    expect(harness.routeNativeElement!.textContent).toContain('Abordaje');
+    expect(harness.routeNativeElement!.textContent).toContain('Cerrar el combate naval');
   });
 });
 

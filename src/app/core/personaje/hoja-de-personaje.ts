@@ -38,7 +38,7 @@ export interface HojaDePersonaje {
   }[];
   // dentroDe: el nombre de la condición que la lleva dentro ("Amuleto maldito"), solo en las partes.
   // descripcion: lo que implica ("Pierdes 1 PV por día sin comer..."), de la ficha del catálogo.
-  condiciones: { id: string; nombre: string; descripcion: string; categoria: string; imagen?: string; turnosRestantes?: number; origen: string; dentroDe?: string; tienePartes: boolean }[];
+  condiciones: { id: string; nombre: string; descripcion: string; categoria: string; imagen?: string; turnosRestantes?: number; veces?: number; origen: string; dentroDe?: string; tienePartes: boolean }[];
 }
 
 // nombreFemenino: "La maldita", "La hermana"... (se usa con el retrato de mujer).
@@ -90,6 +90,7 @@ export function hojaDePersonaje(jugador: Jugador): HojaDePersonaje {
       vital: s.vital === true,
     })),
     condiciones: condicionesVigentes(jugador).map(c => {
+      const veces = (id: string) => jugador.condiciones.find(a => a.id === id)?.veces;
       const ficha = CONDICIONES.find(f => f.id === c.id);
       return {
         id: c.id,
@@ -98,6 +99,8 @@ export function hojaDePersonaje(jugador: Jugador): HojaDePersonaje {
         categoria: ficha?.categoria ?? 'otra',
         ...(ficha?.imagen === undefined ? {} : { imagen: ficha.imagen }),
         ...(c.turnosRestantes === undefined ? {} : { turnosRestantes: c.turnosRestantes }),
+        // Las acumulables (29-nov): cuántas lleva, a partir de 2 ("Barco pirata derrotado" ×2).
+        ...(veces(c.id) === undefined ? {} : { veces: veces(c.id) }),
         origen: c.origen,
         ...(c.dentroDe === undefined ? {} : { dentroDe: CONDICIONES.find(f => f.id === c.dentroDe)?.nombre ?? c.dentroDe }),
         // Lleva otras dentro (el amuleto maldito): la barra enseña sus partes, no a ella.

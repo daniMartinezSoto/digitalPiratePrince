@@ -544,7 +544,7 @@ describe('motor de eventos', () => {
       expect(() => cerrarCombateDelEvento(lanzar(estadoCon(), ['sencillo']).estado, new Dados(1), EVENTOS_DE_PRUEBA)).toThrow(/no está esperando/);
     });
 
-    it('combate naval: al ganar, la recompensa del barco y sus eventos (pendientes) tras leer el resultado', () => {
+    it('combate naval: al ganar, la recompensa del barco tras leer el resultado (el fantasma ya no lanza eventos)', () => {
       const enCombate = empezarCombateDelEvento(lanzar(estadoCon(), ['naval']).estado, new Dados(1), EVENTOS_DE_PRUEBA).estado;
       expect(enCombate.mundo.combateNaval).not.toBeNull();
       const terminado = { ...enCombate, mundo: { ...enCombate.mundo, combateNaval: { ...enCombate.mundo.combateNaval!, resultado: 'victoria' as const } } };
@@ -554,7 +554,7 @@ describe('motor de eventos', () => {
       expect(r.estado.jugador.fama).toBe(1);
 
       r = continuar(r);
-      expect(r.pendientes).toEqual(['amuleto_fantasmal']);
+      expect(r.pendientes).toEqual([]);
       expect(r.terminado).toBe(true);
     });
 

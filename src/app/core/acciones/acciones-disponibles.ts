@@ -11,6 +11,7 @@ import { motivoParaNoEnterrar } from './enterrar-tesoro';
 import { motivoParaNoExplorar } from './explorar';
 import { motivoParaNoMendigar } from './mendigar';
 import { motivoParaNoReparar } from './reparar';
+import { sePuedeReposar } from './reposar';
 import { esPuerto } from '../turno/lugar';
 import type { IdAccion, Sitio } from './accion';
 import { hayCombate } from '../combate/hay-combate';
@@ -45,6 +46,7 @@ import { hayEventoEnCurso } from '../eventos/una-vez';
 //   no_es_momento: no es la fase de acción (o la partida ha terminado): ninguna acción se puede.
 //   accion_a_medias: ya hay una acción empezada (mercado, mesa de dados...): primero hay que terminarla.
 //   debes_salir:   estás en una aldea ofendida (te echaron u ofendiste al jefe): solo puedes viajar (Sprint 9).
+//   sin_vinculo_nativo: reposar en una aldea, sin vínculo nativo (27-nov).
 export type MotivoNoDisponible =
   | 'sin_agua'
   | 'solo_salvaje'
@@ -73,7 +75,8 @@ export type MotivoNoDisponible =
   | 'combate_en_curso'
   | 'evento_en_curso'
   | 'accion_a_medias'
-  | 'debes_salir';
+  | 'debes_salir'
+  | 'sin_vinculo_nativo';
 
 /** Una acción tal como la enseña la interfaz: si no está disponible, sale desactivada con su motivo. */
 export interface AccionDisponible {
@@ -130,7 +133,8 @@ function accionesSegunElSitio(estado: Estado, sitio: Sitio): AccionDisponible[] 
   return [
     sePuedePescar(sitio) ? { accion: 'pescar', disponible: true } : { accion: 'pescar', disponible: false, motivo: 'sin_agua' },
     sePuedeCazar(sitio) ? { accion: 'cazar', disponible: true } : { accion: 'cazar', disponible: false, motivo: 'solo_salvaje' },
-    { accion: 'reposar', disponible: true }, // reposar se puede en cualquier sitio
+    // reposar se puede en cualquier sitio, salvo en una aldea sin vínculo nativo
+    sePuedeReposar(estado.jugador, sitio.lugar) ? { accion: 'reposar', disponible: true } : { accion: 'reposar', disponible: false, motivo: 'sin_vinculo_nativo' },
     enPuerto ? { accion: 'ir_al_mercado', disponible: true } : { accion: 'ir_al_mercado', disponible: false, motivo: 'solo_puerto' },
     enPuerto ? { accion: 'dar_discurso', disponible: true } : { accion: 'dar_discurso', disponible: false, motivo: 'solo_puerto' },
     enPuerto ? disponibleONo('contratar_marineros', motivoParaNoContratarMarineros(estado)) : noEnPuerto('contratar_marineros'),

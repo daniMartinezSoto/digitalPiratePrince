@@ -158,6 +158,7 @@ export const NOMBRE_DE_RECURSO: Record<TipoRecurso, string> = {
 const TEXTO_DE_MOTIVO: Record<MotivoNoDisponible, string> = {
   sin_agua: 'Hay que estar a bordo o junto al agua',
   solo_salvaje: 'Solo en tierra salvaje',
+  sin_vinculo_nativo: 'En una aldea, solo con vínculo nativo',
   solo_puerto: 'Solo en puertos y guaridas',
   prohibido: 'No puedes',
   tripulacion_al_maximo: 'Ya tienes toda la tripulación',
@@ -342,7 +343,8 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
       const partes = cambio.partes?.length
         ? ` [${cambio.partes.map(p => `${nombreDeCondicion(p)} (${CONDICIONES.find(c => c.id === p)?.descripcion ?? ''})`).join(' + ')}]`
         : '';
-      return `Ahora tienes: ${nombreDeCondicion(cambio.condicion)}${turnos}${partes}`;
+      const veces = cambio.veces === undefined ? '' : ` ×${cambio.veces}`;
+      return `Ahora tienes: ${nombreDeCondicion(cambio.condicion)}${veces}${turnos}${partes}`;
     }
     case 'cita_marcada':
       return `${nombreDeCondicion(cambio.condicion)}: la cita está marcada en el mapa (casilla ${cambio.col},${cambio.fila})`;

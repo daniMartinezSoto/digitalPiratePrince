@@ -201,8 +201,8 @@ describe('abordar', () => {
     const conTesoro = cerrarCombateNaval(abordajeTerminado('barco_fantasma', 'victoria'), dadosTrucados([50, 100]));
     const sinTesoro = cerrarCombateNaval(abordajeTerminado('barco_fantasma', 'victoria'), dadosTrucados([51, 100]));
 
-    expect(conTesoro.eventos).toEqual(['amuleto_fantasmal', 'tesoro']);
-    expect(sinTesoro.eventos).toEqual(['amuleto_fantasmal']);
+    expect(conTesoro.eventos).toEqual(['tesoro']);
+    expect(sinTesoro.eventos).toEqual([]);
     expect(conTesoro.resumen.famaGanada).toBe(1);
     expect(conTesoro.resumen.oroGanado).toBe(0);
   });
@@ -215,7 +215,7 @@ describe('abordar', () => {
     const cierre = cerrarCombateNaval(final, dadosTrucados([100]));
 
     expect(cierre.resumen.forma).toBe('hundido');
-    expect(cierre.eventos).toEqual(['amuleto_fantasmal']);
+    expect(cierre.eventos).toEqual([]);
   });
 
   it('si caes en el abordaje, pierdes la partida: derrota, sin recompensas ni eventos', () => {

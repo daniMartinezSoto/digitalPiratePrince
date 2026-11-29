@@ -70,6 +70,9 @@ function validarCondicion(condicion: Condicion): string[] {
   if (c['seVaCon'] !== undefined && (typeof c['seVaCon'] !== 'string' || !FORMATO_ID.test(c['seVaCon']))) {
     errores.push(`${nombre}: "seVaCon" debe ser el id de otra condición.`);
   }
+  if (c['acumulable'] !== undefined && c['acumulable'] !== true) {
+    errores.push(`${nombre}: "acumulable" solo puede ser true (si no se acumula, no se pone).`);
+  }
 
   return errores;
 }

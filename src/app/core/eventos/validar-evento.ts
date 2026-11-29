@@ -8,7 +8,7 @@ import { rangoDeTirada } from '../dados/tirada';
 import { validarEfecto } from '../tablas/rangos/validar-tabla';
 import { DIRECCIONES } from '../mapa/hexagonos';
 import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, REQUISITOS, type Evento } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_BANDERA, REQUISITOS, type Evento } from './evento';
 
 // REVISOR DE EVENTOS (Sprint 10, paso 1). Revisa lo que se escribe en data/eventos/ y devuelve
 // los errores en castellano, todos a la vez. Lista vacía = está bien. No lanza errores.
@@ -29,7 +29,7 @@ import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, REQUISITOS, type Evento } from './ev
 const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 const FORMATO_LIBRO = /^E\d{3}$/;
 
-const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'pasos', 'libro', 'muerte'];
+const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'juntarRepetidos', 'pasos', 'libro', 'muerte'];
 const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'llamar', 'muerte', 'pausa'];
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
@@ -78,6 +78,9 @@ export function validarEvento(evento: Evento): string[] {
   }
   if (e['imagen'] !== undefined && !esTexto(e['imagen'])) {
     errores.push(`${nombre}: la imagen debe ser la ruta del dibujo (un texto).`);
+  }
+  if (e['juntarRepetidos'] !== undefined && e['juntarRepetidos'] !== true) {
+    errores.push(`${nombre}: "juntarRepetidos" solo puede ser true (si no, no se pone).`);
   }
   if (e['unaVez'] !== undefined && typeof e['unaVez'] !== 'boolean') {
     errores.push(`${nombre}: "unaVez" debe ser true o false.`);
@@ -223,8 +226,10 @@ function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): st
   }
   const errores: string[] = [...camposQueSobran(siTiene, ['id', 'si', 'no'], donde)];
   for (const id of ids) {
-    if (!OBJETOS.some(o => o.id === id) && !CONDICIONES.some(c => c.id === id) && !TIPOS_SEGUIDOR.some(t => t.id === id)) {
-      errores.push(`${donde}: "${id}" no es ningún objeto, ni condición, ni tipo de seguidor.`);
+    if (id.startsWith(PREFIJO_BANDERA)) {
+      if (!/^[a-z0-9_]+$/.test(id.slice(PREFIJO_BANDERA.length))) errores.push(`${donde}: "${id}" debe ser "bandera:" y el nombre de la bandera en minúsculas con guiones bajos.`);
+    } else if (!OBJETOS.some(o => o.id === id) && !CONDICIONES.some(c => c.id === id) && !TIPOS_SEGUIDOR.some(t => t.id === id)) {
+      errores.push(`${donde}: "${id}" no es ningún objeto, ni condición, ni tipo de seguidor (ni "bandera:<nombre>").`);
     }
   }
   errores.push(...validarSalida(siTiene['si'], `${donde}, si`, contexto, false));
@@ -359,6 +364,8 @@ function validarRequisitos(requiere: unknown, donde: string, contexto: Contexto)
       errores.push(`${donde}: el objeto "${String(valor)}" de "sinObjeto" no existe en el catálogo de objetos (data/objetos.json).`);
     } else if (clave === 'puedeSubir' && valor !== 'fuerza' && valor !== 'ingenio') {
       errores.push(`${donde}: "puedeSubir" debe ser "fuerza" o "ingenio".`);
+    } else if (clave === 'famaMaxima' && (!Number.isInteger(valor) || (valor as number) < 0)) {
+      errores.push(`${donde}: "famaMaxima" debe ser un número entero de 0 o más.`);
     } else if (clave === 'puedeGanarSeguidor' && valor !== true) {
       errores.push(`${donde}: "puedeGanarSeguidor" solo puede ser true (si no hace falta, no lo pongas).`);
     } else if (clave === 'oro') {

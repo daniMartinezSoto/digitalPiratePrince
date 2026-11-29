@@ -1,0 +1,17 @@
+{
+  "id": "recompensa_del_gobernador",
+  "titulo": "Recompensa del gobernador",
+  "libro": "E008",
+  "juntarRepetidos": true,
+  "pasos": {
+    "inicio": {
+      "texto": "Un emisario del gobernador te espera en el muelle: la corona paga bien a quien limpia sus aguas de piratas. Te entrega una recompensa por cada barco pirata derrotado.",
+      "efectos": [
+        {
+          "tipo": "oro",
+          "cantidad": "1d6x10"
+        }
+      ]
+    }
+  }
+}

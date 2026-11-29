@@ -4,6 +4,17 @@
   "libro": "E027",
   "pasos": {
     "inicio": {
+      "siTiene": {
+        "id": "amuleto_maldito",
+        "si": {
+          "texto": "Ya llevas un amuleto maldito colgado del cuello. Este otro se deshace en tus manos en cuanto lo tocas."
+        },
+        "no": {
+          "paso": "recibir"
+        }
+      }
+    },
+    "recibir": {
       "texto": "Has conseguido un amuleto aparentemente inofensivo. Cuando lo coges, un fulgor misterioso empieza a brillar en su interior. Ya no puedes quitártelo: te dará una bendición y una maldición.",
       "tirada": {
         "dado": "2d6",

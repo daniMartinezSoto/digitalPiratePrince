@@ -13,7 +13,7 @@ import type { Sitio } from './accion';
 import { accionesDisponibles, sePuedeCazar, sePuedePescar } from './acciones-disponibles';
 import { cazar } from './cazar';
 import { pescar } from './pescar';
-import { curaAlReposar, listaDeEventosAlReposar, reposar } from './reposar';
+import { curaAlReposar, listaDeEventosAlReposar, probabilidadDeEventoAlReposar, reposar, TEXTO_REPOSO_INTERRUMPIDO, TEXTO_REPOSO_TRANQUILO } from './reposar';
 
 // Una partida en la fase de acción, con los valores del jugador que queramos.
 function estadoCon(cambios: Partial<Jugador> = {}): Estado {
@@ -349,12 +349,31 @@ describe('reposar (la acción de pasar el día recuperándose)', () => {
       return eventos;
     }
 
-    it('a bordo: salta un evento más o menos el porcentaje de AJUSTES.probabilidadEventoAlReposar', () => {
+    it('a bordo (sin terreno = alta mar): salta un evento más o menos el porcentaje de alta mar', () => {
       const veces = eventosEn(A_BORDO).length;
-      const esperadas = AJUSTES.probabilidadEventoAlReposar * 10;
+      const esperadas = AJUSTES.probabilidadEventoAlReposar['alta_mar'] * 10;
 
       expect(veces).toBeGreaterThan(esperadas - 70);
       expect(veces).toBeLessThan(esperadas + 70);
+    });
+
+    it('el riesgo según el terreno: alta mar 25, costa 20, playa y jungla 30, jungla profunda 35', () => {
+      expect(probabilidadDeEventoAlReposar('barco', 'alta_mar')).toBe(25);
+      expect(probabilidadDeEventoAlReposar('barco', 'costa')).toBe(20);
+      expect(probabilidadDeEventoAlReposar('barco')).toBe(25);
+      expect(probabilidadDeEventoAlReposar('intemperie', 'playa')).toBe(30);
+      expect(probabilidadDeEventoAlReposar('intemperie', 'jungla')).toBe(30);
+      expect(probabilidadDeEventoAlReposar('intemperie', 'jungla_profunda')).toBe(35);
+      expect(probabilidadDeEventoAlReposar('intemperie')).toBe(30);
+      for (const lugar of ['puerto', 'guarida', 'aldea', 'monasterio'] as const) {
+        expect(probabilidadDeEventoAlReposar(lugar)).toBe(0);
+      }
+    });
+
+    it('en la jungla profunda salta más que en la jungla', () => {
+      const enJungla = eventosEn({ lugar: 'intemperie', terreno: 'jungla' } as Sitio).length;
+      const enProfunda = eventosEn({ lugar: 'intemperie', terreno: 'jungla_profunda' } as Sitio).length;
+      expect(enProfunda).toBeGreaterThan(enJungla);
     });
 
     it('a bordo: los eventos salen de la lista "descuido a bordo"', () => {
@@ -375,11 +394,28 @@ describe('reposar (la acción de pasar el día recuperándose)', () => {
       }
     });
 
-    it('en un puerto, una aldea o un monasterio no pasa nada: se reposa tranquilo', () => {
-      for (const lugar of ['puerto', 'aldea', 'monasterio'] as const) {
+    it('en un puerto, una guarida o un monasterio no pasa nada: se reposa tranquilo', () => {
+      for (const lugar of ['puerto', 'guarida', 'monasterio'] as const) {
         expect(eventosEn({ lugar })).toEqual([]);
         expect(listaDeEventosAlReposar(lugar)).toBeNull();
       }
+    });
+
+    it('en una aldea, con vínculo nativo se reposa tranquilo', () => {
+      const nativo = estadoCon({ sobrenombre: 'el_nativo' });
+      for (let semilla = 1; semilla <= 50; semilla++) {
+        const r = reposar(nativo, { lugar: 'aldea' }, new Dados(semilla));
+        expect(r.eventos).toEqual([]);
+        expect(r.estado.jugador.vida).toBe(10 + AJUSTES.curaAlReposar);
+      }
+    });
+
+    it('en una aldea, sin vínculo nativo no se puede: es un error y sale desactivada', () => {
+      expect(() => reposar(estadoCon(), { lugar: 'aldea' }, new Dados(1))).toThrow();
+      const enLaAldea = accionesDisponibles(estadoCon(), { lugar: 'aldea' }).find(a => a.accion === 'reposar');
+      expect(enLaAldea).toEqual({ accion: 'reposar', disponible: false, motivo: 'sin_vinculo_nativo' });
+      const conVinculo = accionesDisponibles(estadoCon({ sobrenombre: 'el_nativo' }), { lugar: 'aldea' }).find(a => a.accion === 'reposar');
+      expect(conVinculo).toEqual({ accion: 'reposar', disponible: true });
     });
 
     it('en un sitio seguro no se gasta ningún dado', () => {
@@ -389,10 +425,25 @@ describe('reposar (la acción de pasar el día recuperándose)', () => {
       expect(dados.obtenerEstado()).toBe(estadoInicial);
     });
 
-    it('aunque salte un evento, la curación se aplica igual', () => {
+    it('si salta un evento NO se cura (no ha podido descansar); si no salta, sí', () => {
+      let conEvento = 0;
+      let sinEvento = 0;
       for (let semilla = 1; semilla <= 200; semilla++) {
-        expect(reposar(estadoCon(), A_BORDO, new Dados(semilla)).estado.jugador.vida).toBe(10 + AJUSTES.curaAlReposar);
+        const r = reposar(estadoCon(), A_BORDO, new Dados(semilla));
+        if (r.eventos.length > 0) {
+          conEvento++;
+          expect(r.estado.jugador.vida).toBe(10);
+          expect(r.cambios).toEqual([]);
+          expect(r.mensaje).toBe(TEXTO_REPOSO_INTERRUMPIDO);
+        } else {
+          sinEvento++;
+          expect(r.estado.jugador.vida).toBe(10 + AJUSTES.curaAlReposar);
+          expect(r.mensaje).toBe(TEXTO_REPOSO_TRANQUILO);
+        }
+        expect(r.estado.mundo.fase).toBe('comida');
       }
+      expect(conEvento).toBeGreaterThan(0);
+      expect(sinEvento).toBeGreaterThan(0);
     });
 
     it('como mucho salta un evento cada vez que se reposa', () => {

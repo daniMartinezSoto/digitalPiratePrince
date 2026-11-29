@@ -51,7 +51,8 @@ export type Cambio =
   // Lo ha vendido en el mercado (el oro que le dan viene en un cambio de recurso aparte).
   | { tipo: 'objeto_vendido'; objeto: string }
   // partes: las condiciones que lleva dentro (las dos mitades del amuleto maldito).
-  | { tipo: 'condicion_puesta'; condicion: string; turnos?: number; partes?: string[] }
+  // veces: si es acumulable y ya la tenía, cuántas lleva ahora (2, 3...).
+  | { tipo: 'condicion_puesta'; condicion: string; turnos?: number; partes?: string[]; veces?: number }
   | { tipo: 'condicion_quitada'; condicion: string }
   // No se ha puesto porque ya la tenía y la nueva traía cosas dentro que se pierden: un segundo
   // amuleto maldito no entra ("No puedes recibir otro amuleto maldito: ya llevas uno").

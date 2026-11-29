@@ -94,11 +94,17 @@ export class VentanaDeCombate {
   protected readonly lineas = signal<LineaDeAtaque[]>([]);
   private observador: ResizeObserver | null = null;
 
-  /** El combate normal (no el abordaje de un combate naval, que va en su panel). */
+  /**
+   * El combate normal, y también el abordaje de un combate naval (29-nov: es el mismo combate). Cuando el
+   * abordaje acaba y se pulsa "Volver al combate naval", se aparta: el naval lo cierra en su ventana.
+   */
   protected readonly combate = computed(() => {
     const estado = this.store.estado();
-    return estado && !estado.mundo.combateNaval ? estado.mundo.combate : null;
+    if (!estado) return null;
+    return !estado.mundo.combateNaval || !this.luchar.abordajeVisto() ? estado.mundo.combate : null;
   });
+  /** true = es el abordaje de un combate naval (al acabar no se cierra aquí: se vuelve al naval). */
+  protected readonly esAbordaje = computed(() => !!this.store.estado()?.mundo.combateNaval);
 
   /** Las cartas: mientras se anima, las de ANTES de la ronda con las barras del mensaje por el que va. */
   protected readonly cartas = computed(() => {

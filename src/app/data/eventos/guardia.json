@@ -14,9 +14,20 @@
           {
             "min": 1,
             "max": 6,
-            "paso": "soborno"
+            "paso": "mira_la_patente"
           }
         ]
+      }
+    },
+    "mira_la_patente": {
+      "siTiene": {
+        "id": "patente_de_corso",
+        "si": {
+          "paso": "soborno_con_patente"
+        },
+        "no": {
+          "paso": "soborno"
+        }
       }
     },
     "soborno": {
@@ -32,6 +43,35 @@
         {
           "texto": "No pagar y enfrentarte a él",
           "paso": "pelea"
+        }
+      ]
+    },
+    "soborno_con_patente": {
+      "texto": "Aceptará un soborno de {cantidad} monedas de oro para dejarte en paz.",
+      "opciones": [
+        {
+          "texto": "Enseñarle tu patente de corso (te la quitará)",
+          "paso": "patente"
+        },
+        {
+          "texto": "Pagar el soborno ({cantidad} monedas de oro)",
+          "requiere": {
+            "oro": "cantidad"
+          },
+          "paso": "pagado"
+        },
+        {
+          "texto": "No pagar y enfrentarte a él",
+          "paso": "pelea"
+        }
+      ]
+    },
+    "patente": {
+      "texto": "El guardia examina tu patente de corso con mucha atención, hace la vista gorda... y se la guarda en el bolsillo. «Esto me lo quedo. Y ahora, largo.»",
+      "efectos": [
+        {
+          "tipo": "quitar_condicion",
+          "condicion": "patente_de_corso"
         }
       ]
     },

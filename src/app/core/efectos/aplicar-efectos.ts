@@ -493,6 +493,13 @@ function ponerCondicion(
     return true;
   }
 
+  // Acumulable (29-nov): sube la cuenta. Los esclavos de un segundo barco de esclavos: "Esclavos en la bodega ×2".
+  if (ficha.acumulable) {
+    yaActiva.veces = (yaActiva.veces ?? 1) + 1;
+    cambios.push({ tipo: 'condicion_puesta', condicion: idCondicion, veces: yaActiva.veces });
+    return false;
+  }
+
   // Si la nueva lleva cosas dentro (un segundo amuleto maldito), no entra: se queda con el suyo
   // y se avisa, porque la bendición y la maldición del nuevo se pierden.
   if (partes !== undefined) {

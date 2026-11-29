@@ -20,6 +20,15 @@ describe('hojaDePersonaje (la hoja lista para enseñar)', () => {
     expect(hojaDePersonaje(estado.jugador).fuerza).toBe(fuerzaActual(estado.jugador));
   });
 
+  it('las condiciones acumulables dicen cuántas lleva ("veces"), y las normales no (29-nov)', () => {
+    const { estado } = crearPartida(123, 'Marta');
+    const jugador = { ...estado.jugador, condiciones: [{ id: 'barco_pirata_derrotado', veces: 3 }, { id: 'escorbuto' }] };
+    const condiciones = hojaDePersonaje(jugador).condiciones;
+    expect(condiciones.find(c => c.id === 'barco_pirata_derrotado')?.veces).toBe(3);
+    expect(condiciones.find(c => c.id === 'barco_pirata_derrotado')?.imagen).toBe('iconosCondiciones/barcoDerrotado.svg');
+    expect(condiciones.find(c => c.id === 'escorbuto')?.veces).toBeUndefined();
+  });
+
   it('"el maldito" enseña su amuleto y sus partes como condiciones con nombre', () => {
     const { estado } = crearPartida(7, 'Marta');
     const condiciones = hojaDePersonaje(estado.jugador).condiciones;

@@ -7,26 +7,25 @@
     "libro": "E008"
   },
   {
-    "id": "barco_negrero", "nombre": "Barco negrero",
+    "id": "barco_de_esclavos", "nombre": "Barco de esclavos",
     "dano": 2, "resistencia": 4,
-    "abordaje": [{ "enemigo": "esclavista", "cantidad": 2 }],
-    "eventosAlGanar": ["esclavos_del_negrero"],
+    "abordaje": [{ "enemigo": "maton_esclavista" }, { "enemigo": "jefe_esclavista" }],
+    "recompensa": [{ "tipo": "oro", "cantidad": "1d6x10" }],
     "botinAbordaje": { "efectos": [{ "tipo": "oro", "cantidad": "1d6x10" }] },
     "libro": "E008"
   },
   {
     "id": "barco_fantasma", "nombre": "Barco fantasma",
     "dano": 3, "resistencia": 4,
-    "abordaje": [{ "enemigo": "pirata_esqueleto", "cantidad": 3 }],
+    "abordaje": [{ "enemigo": "pirata_esqueleto", "cantidad": 3, "resistencia": 5 }],
     "recompensa": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por derrotar al barco fantasma" }],
-    "eventosAlGanar": ["amuleto_fantasmal"],
     "botinAbordaje": { "probabilidadTesoro": 50 },
     "libro": "E008"
   },
   {
     "id": "mercante_protegido", "nombre": "Barco mercante protegido",
     "dano": 2, "resistencia": 6,
-    "abordaje": [{ "enemigo": "guardia", "cantidad": 2 }],
+    "abordaje": [{ "enemigo": "guardia" }, { "enemigo": "capitan_mercante" }],
     "recompensa": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por derrotar al mercante protegido" }, { "tipo": "oro", "cantidad": "2d6x10" }],
     "botinAbordaje": { "efectos": [{ "tipo": "oro", "cantidad": "1d6x10" }] },
     "libro": "E008"
@@ -43,7 +42,7 @@
   {
     "id": "barco_pirata_neutral", "nombre": "Barco pirata",
     "dano": "1d6", "resistencia": 5,
-    "abordaje": [{ "enemigo": "pirata", "cantidad": "1d3+1" }],
+    "abordaje": [{ "enemigo": "pirata", "cantidad": 2 }, { "enemigo": "pirata", "ataque": 2 }],
     "recompensa": [{ "tipo": "oro", "cantidad": "1d6x10" }],
     "eventosAlGanar": ["cofre"],
     "botinAbordaje": { "efectos": [{ "tipo": "oro", "cantidad": "1d6x10" }], "probabilidadTesoro": 25 },
@@ -52,7 +51,7 @@
   {
     "id": "barco_pirata_hostil", "nombre": "Barco pirata hostil",
     "dano": "1d6", "resistencia": 5,
-    "abordaje": [{ "enemigo": "pirata", "cantidad": "1d3+1" }],
+    "abordaje": [{ "enemigo": "pirata", "cantidad": 2, "resistencia": 4 }, { "enemigo": "capitan_pirata" }],
     "recompensa": [{ "tipo": "oro", "cantidad": "1d6x10" }, { "tipo": "fama", "cantidad": 1, "motivo": "Por derrotar a un barco pirata hostil" }],
     "eventosAlGanar": ["cofre"],
     "botinAbordaje": { "efectos": [{ "tipo": "oro", "cantidad": "1d6x10" }], "probabilidadTesoro": 25 },

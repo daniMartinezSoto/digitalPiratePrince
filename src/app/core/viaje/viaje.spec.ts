@@ -51,6 +51,14 @@ describe('llegar', () => {
     expect(enTierra.cambios).toContainEqual({ tipo: 'condicion_quitada', condicion: 'escorbuto' });
   });
 
+  it('las condiciones acumulables dan su llegada una vez por cada una: dos cargamentos de esclavos, dos ventas (29-nov)', () => {
+    const conDos = estadoCon({ condiciones: [{ id: 'esclavos_en_la_bodega', veces: 2 }] });
+    const enPuerto = llegar(conDos, { lugar: 'puerto' }, new Dados(1));
+    expect(enPuerto.eventos).toEqual(['esclavos_vendidos', 'esclavos_vendidos']);
+    expect(enPuerto.estado.jugador.condiciones).toEqual([]);
+    expect(llegar(estadoCon({ condiciones: [{ id: 'esclavos_en_la_bodega' }] }), { lugar: 'puerto' }, new Dados(1)).eventos).toEqual(['esclavos_vendidos']);
+  });
+
   it('un puerto principal queda apuntado una sola vez', () => {
     const primera = llegar(estadoCon(), { lugar: 'puerto', puertoPrincipal: 'tortuga' }, new Dados(1));
     expect(primera.estado.mundo.puertosVisitados).toEqual(['tortuga']);

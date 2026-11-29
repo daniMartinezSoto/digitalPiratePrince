@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { hayEventoEnCurso } from '../../../core/eventos/motor';
 import { JuegoStore } from '../../../store/juego.store';
+import { Luchar } from '../../servicios/luchar';
 import { CombateNaval } from '../combate-naval/combate-naval';
 import { Marineros } from '../marineros/marineros';
 import { Mercado } from '../mercado/mercado';
@@ -35,13 +36,15 @@ const IMAGEN: Partial<Record<QueHay, string>> = {};
 })
 export class VentanaDeAccion {
   private readonly store = inject(JuegoStore);
+  private readonly luchar = inject(Luchar);
 
   /** Qué hay que resolver ahora en la ventana (null = nada). */
   protected readonly queHay = computed<QueHay | null>(() => {
     const estado = this.store.estado();
     if (!estado || estado.mundo.finPartida) return null;
     // El combate naval sale aunque lo haya lanzado un evento (la ventana del evento espera escondida).
-    if (estado.mundo.combateNaval) return 'naval';
+    // Durante el abordaje se aparta: se juega en la ventana del combate normal hasta "Volver al combate naval".
+    if (estado.mundo.combateNaval) return estado.mundo.combate && !this.luchar.abordajeVisto() ? null : 'naval';
     const accion = estado.mundo.accionEnCurso;
     if (!accion || estado.mundo.fase !== 'accion' || hayEventoEnCurso(estado)) return null;
     return accion.tipo;

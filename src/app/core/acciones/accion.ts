@@ -61,6 +61,7 @@ export interface ResultadoAccion {
   cambios: Cambio[];        // cambios reales (comida ganada, vida perdida...)
   tirada?: TiradaDeAccion;  // si la acción tira en una tabla
   eventos: string[];        // ids de eventos pendientes (hasta que exista el motor de eventos)
+  mensaje?: string;         // una frase para el jugador que cuenta qué ha pasado (reposar: tranquilo o interrumpido)
 }
 
 /**

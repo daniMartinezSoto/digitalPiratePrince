@@ -30,6 +30,9 @@ import tormenta from '../../data/eventos/tormenta.json';
 import jovenGuerrero from '../../data/eventos/joven_guerrero.json';
 import escorbutoCurado from '../../data/eventos/escorbuto_curado.json';
 import marinerosEnElPuerto from '../../data/eventos/marineros_en_el_puerto.json';
+import barco from '../../data/eventos/barco.json';
+import esclavosVendidos from '../../data/eventos/esclavos_vendidos.json';
+import recompensaDelGobernador from '../../data/eventos/recompensa_del_gobernador.json';
 
 // Los JSON llegan sin tipos. Aquí, y solo aquí, le decimos que son eventos.
 // El test del cargador comprueba con el revisor que de verdad lo sean.
@@ -57,6 +60,8 @@ export const EVENTOS: readonly Evento[] = [
   jovenGuerrero as Evento,
   // Avisos al llegar: las condiciones que se quitan al llegar lo cuentan con su propio evento (26-nov).
   escorbutoCurado as Evento, marinerosEnElPuerto as Evento,
+  // Sprint 12, bloque 3: el encuentro con un barco (E008), un paso por barco (29-nov)
+  barco as Evento, esclavosVendidos as Evento, recompensaDelGobernador as Evento,
 ];
 
 /** ¿Está programado este evento? (Si no, el juego lo enseña como pendiente.) */

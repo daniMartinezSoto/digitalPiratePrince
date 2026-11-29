@@ -80,12 +80,14 @@ describe('combates de prueba', () => {
     escribir(pantalla, 'select[name=prueba-barco]', 'chalupa_de_pescadores');
     await pulsarYEsperar(harness, 'Empezar combate naval');
     await pulsarYEsperar(harness, 'Abordar'); // con resistencia 1, se puede abordar desde el principio
-    expect(pantalla.textContent).toContain('Abordaje');
-    expect(pantalla.textContent).toContain('¡Al abordaje!');
+    // El abordaje se juega en la ventana del combate normal (29-nov); la del naval se aparta.
+    expect(pantalla.querySelector('.ventana-combate')).toBeTruthy();
+    expect(pantalla.textContent).not.toContain('Cerrar el combate naval');
 
     await atacarHastaElFinal(harness, () => store.estado()!.mundo.combate?.resultado != null || store.estado()!.mundo.finPartida != null);
     if (!store.estado()!.mundo.finPartida) {
       expect(() => boton(pantalla, 'Cerrar el combate')).toThrow(); // el abordaje no se cierra solo
+      await pulsarYEsperar(harness, 'Volver al combate naval');
       await pulsarYEsperar(harness, 'Cerrar el combate naval');
       expect(store.estado()?.mundo.combate).toBeNull();
       expect(store.estado()?.mundo.combateNaval).toBeNull();

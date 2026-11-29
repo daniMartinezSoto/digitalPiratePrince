@@ -8,16 +8,20 @@ import { JuegoStore } from '../../store/juego.store';
 import { lineasDeAccion } from '../textos/lineas-del-registro';
 import { describirCasilla, haciaDonde } from '../textos/textos-del-mapa';
 import { Jugar } from './jugar';
+import { MovimientoEnElMapa } from './movimiento-en-el-mapa';
 
 // NAVEGAR (pantalla de pruebas, Sprint 9): moverse por el mapa, igual desde los botones que tocando
 // el mapa. Pide las reglas al store (a través de Jugar) y apunta en el registro.
 //   - eligiendoViaje: el jugador ha pulsado "Viajar…" (decidido por el autor el 21-nov: las casillas
 //     de viajar solo se marcan en el mapa, en rojo, cuando se elige viajar).
 //   - Embarcar y desembarcar: sus casillas salen en amarillo en el mapa cuando se puede.
+//   - 27-nov: si la posición cambia, avisa a MovimientoEnElMapa para que el evento que toque salga
+//     cuando el barco o el monigote hayan terminado de moverse.
 @Injectable({ providedIn: 'root' })
 export class Navegar {
   private readonly store = inject(JuegoStore);
   private readonly jugar = inject(Jugar);
+  private readonly movimiento = inject(MovimientoEnElMapa);
 
   readonly eligiendoViaje = signal(false);
 
@@ -38,7 +42,7 @@ export class Navegar {
   viajar(destino: Coordenada): void {
     const texto = this.textoDelViaje(destino);
     this.eligiendoViaje.set(false);
-    this.jugar.hacer(
+    this.conMovimiento(() => this.jugar.hacer(
       (e, d) => viajar(e, destino, d),
       (r, n) => {
         const lineas = lineasDeAccion(texto.replace(/^Viajar/, 'Viajas'), r, n);
@@ -48,18 +52,18 @@ export class Navegar {
         }
         return lineas;
       },
-    );
+    ));
   }
 
   embarcar(): void {
     this.eligiendoViaje.set(false);
-    this.jugar.hacer(e => embarcar(e), (r, n) => lineasDeAccion('Subes al barco', r, n));
+    this.conMovimiento(() => this.jugar.hacer(e => embarcar(e), (r, n) => lineasDeAccion('Subes al barco', r, n)));
   }
 
   desembarcar(destino: Coordenada): void {
     const texto = this.textoDelDesembarco(destino);
     this.eligiendoViaje.set(false);
-    this.jugar.hacer((e, d) => desembarcar(e, destino, d), (r, n) => lineasDeAccion(texto, r, n));
+    this.conMovimiento(() => this.jugar.hacer((e, d) => desembarcar(e, destino, d), (r, n) => lineasDeAccion(texto, r, n)));
   }
 
   /** Tocar una casilla amarilla del mapa: si vas a bordo, bajas allí; si no, subes al barco. */
@@ -69,4 +73,17 @@ export class Navegar {
     if (vasABordo(estado)) this.desembarcar(casilla);
     else this.embarcar();
   }
+
+  /** Hace el movimiento y, si el barco o el jugador han cambiado de casilla, avisa de que hay que esperar al mapa. */
+  private conMovimiento(mover: () => unknown): void {
+    const antes = this.store.estado();
+    mover();
+    const despues = this.store.estado();
+    if (antes && despues && posicionesDistintas(antes.mundo, despues.mundo)) this.movimiento.empieza();
+  }
+}
+
+function posicionesDistintas(a: { posicion: Coordenada; posicionBarco: Coordenada }, b: { posicion: Coordenada; posicionBarco: Coordenada }): boolean {
+  const distinta = (x: Coordenada, y: Coordenada) => x.col !== y.col || x.fila !== y.fila;
+  return distinta(a.posicion, b.posicion) || distinta(a.posicionBarco, b.posicionBarco);
 }

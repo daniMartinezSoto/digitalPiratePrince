@@ -116,4 +116,9 @@ export interface Condicion {
   // Se va sola cuando se quita esa otra condición, por lo que sea (las pistas sobre la criatura se van con
   // "el mal está a bordo", también al rezar; decidido por el autor el 27-nov: no quiere condiciones sueltas).
   seVaCon?: string;
+
+  // true = se ACUMULA (29-nov): si ya la tienes y te la vuelven a poner, no se ignora, sube la cuenta
+  // ("veces" en la condición activa). Al llegar ("alLlegar"), sus efectos y su evento van una vez por
+  // cada una: dos cargamentos de esclavos (E008) = dos ventas de 100. Sin ponerlo = no se repite nunca.
+  acumulable?: boolean;
 }

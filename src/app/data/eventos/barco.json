@@ -1,0 +1,810 @@
+{
+  "id": "barco",
+  "titulo": "Barco a la vista",
+  "libro": "E008",
+  "pasos": {
+    "inicio": {
+      "texto": "En la distancia, vislumbras un barco que se aproxima lentamente. Su bandera aún no se distingue y no sabes qué intenciones trae.",
+      "tirada": {
+        "dado": "2d6",
+        "boton": "¿Qué barco será?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 2,
+            "max": 2,
+            "paso": "fantasma"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "paso": "esclavos"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "paso": "mercante"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "paso": "pit"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "bob"
+          },
+          {
+            "min": 7,
+            "max": 7,
+            "paso": "chalupa"
+          },
+          {
+            "min": 8,
+            "max": 8,
+            "paso": "fragata"
+          },
+          {
+            "min": 9,
+            "max": 11,
+            "paso": "pirata"
+          },
+          {
+            "min": 12,
+            "max": 12,
+            "paso": "galeon"
+          }
+        ]
+      }
+    },
+    "fantasma": {
+      "texto": "Una densa niebla empieza a envolver tu barco y la tripulación apenas ve más allá de la borda. De pronto, a través de la bruma, aparece una silueta inquietante: un barco fantasma que se desliza en silencio sobre las olas.",
+      "opciones": [
+        {
+          "texto": "Enfrentarte al barco fantasma",
+          "paso": "fantasma_combate"
+        },
+        {
+          "texto": "Virar y alejarte entre la niebla",
+          "paso": "fantasma_ignorar"
+        }
+      ]
+    },
+    "fantasma_combate": {
+      "combateNaval": {
+        "barco": "barco_fantasma",
+        "boton": "¡Fuego contra el barco fantasma!",
+        "victoria": {
+          "texto": "El barco fantasma se deshace entre la niebla.",
+          "paso": "fantasma_botin"
+        },
+        "huida": {
+          "texto": "Escapáis a toda vela y la niebla se traga al barco fantasma."
+        }
+      }
+    },
+    "fantasma_botin": {
+      "siTiene": {
+        "id": "amuleto_maldito",
+        "si": {
+          "texto": "Entre los restos no queda nada más que valga la pena."
+        },
+        "no": {
+          "texto": "Sobre la cubierta astillada solo queda un amuleto que brilla con una luz fría.",
+          "paso": "fantasma_amuleto"
+        }
+      }
+    },
+    "fantasma_amuleto": {
+      "opciones": [
+        {
+          "texto": "Coger el amuleto",
+          "evento": "amuleto_maldito"
+        },
+        {
+          "texto": "Dejarlo donde está"
+        }
+      ]
+    },
+    "fantasma_ignorar": {
+      "texto": "Viras en redondo y te alejas despacio, sin perder de vista la niebla. Poco a poco, el barco fantasma desaparece.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Os ha seguido algo?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "Pero algo ha subido a bordo con la niebla…",
+            "evento": "el_mal"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "texto": "La niebla se disipa y el mar vuelve a la calma."
+          }
+        ]
+      }
+    },
+    "esclavos": {
+      "texto": "En el horizonte se alza un barco sombrío. Su bandera ondea en silencio. Es un barco de esclavos: en cubierta se distinguen figuras angustiadas, encadenadas unas a otras.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "paso": "esclavos_saludo"
+        },
+        {
+          "texto": "Atacar el barco de esclavos",
+          "paso": "esclavos_combate"
+        },
+        {
+          "texto": "Ignorarlo"
+        }
+      ]
+    },
+    "esclavos_saludo": {
+      "texto": "Izas una bandera de saludo y el barco de esclavos se acerca. Su capitán, el jefe de los esclavistas, te invita a subir a bordo con una sonrisa desdentada: tiene «mercancía» que enseñarte. A su lado, un matón no te quita ojo.",
+      "opciones": [
+        {
+          "texto": "Ver la mercancía",
+          "evento": "mercado_de_esclavos"
+        },
+        {
+          "texto": "Atacarlos por sorpresa",
+          "paso": "esclavos_emboscada"
+        },
+        {
+          "texto": "Despedirte y volver a tu barco"
+        }
+      ]
+    },
+    "esclavos_emboscada": {
+      "texto": "Cuando el jefe de los esclavistas se da la vuelta, desenvainas.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "maton_esclavista"
+          },
+          {
+            "enemigo": "jefe_esclavista"
+          }
+        ],
+        "sorpresa": "nuestra",
+        "puedeHuir": false,
+        "boton": "¡Por sorpresa!",
+        "victoria": {
+          "texto": "Los esclavistas caen y te haces con el barco y con su cofre.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": "1d6x10"
+            }
+          ],
+          "paso": "esclavos_eleccion"
+        }
+      }
+    },
+    "esclavos_combate": {
+      "combateNaval": {
+        "barco": "barco_de_esclavos",
+        "boton": "¡Fuego contra el barco de esclavos!",
+        "victoria": {
+          "texto": "El barco de esclavos es tuyo. En la bodega, decenas de ojos te miran en silencio.",
+          "paso": "esclavos_eleccion"
+        },
+        "huida": {
+          "texto": "Te alejas a toda vela del barco de esclavos."
+        }
+      }
+    },
+    "esclavos_eleccion": {
+      "texto": "¿Qué haces con los esclavos?",
+      "opciones": [
+        {
+          "texto": "Liberarlos",
+          "paso": "esclavos_liberados"
+        },
+        {
+          "texto": "Quedártelos para venderlos en un puerto",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "esclavos_en_la_bodega"
+            }
+          ]
+        }
+      ]
+    },
+    "esclavos_liberados": {
+      "texto": "Rompes las cadenas. Algunos de los liberados se unen a tu tripulación en agradecimiento.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": "3d6"
+        }
+      ],
+      "siTiene": {
+        "id": "bandera:esclavos_liberados",
+        "no": {
+          "texto": "La historia corre de puerto en puerto: el pirata que rompió las cadenas de un barco de esclavos.",
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por liberar a los cautivos de un barco de esclavos"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "esclavos_liberados"
+            }
+          ]
+        }
+      }
+    },
+    "mercante": {
+      "texto": "Avistas un barco mercante escoltado por varios barcos armados. Sus cañones relucen amenazantes y la escolta no os quita ojo. Aun así, desde la cubierta del mercante os hacen señas: estarán encantados de comerciar.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "paso": "mercante_saludo"
+        },
+        {
+          "texto": "Atacar el mercante",
+          "paso": "mercante_combate"
+        },
+        {
+          "texto": "Ignorarlo"
+        }
+      ]
+    },
+    "mercante_saludo": {
+      "texto": "Devuelves el saludo y el mercante se pone a vuestro costado. Su capitán te recibe en cubierta, rodeado de cajas, barriles y fardos: velas, cañones, víveres… y siempre dispuesto a comprar algún tesoro.",
+      "opciones": [
+        {
+          "texto": "Comerciar",
+          "evento": "tienda_del_mercante"
+        },
+        {
+          "texto": "Despedirte y volver a tu barco"
+        }
+      ]
+    },
+    "mercante_combate": {
+      "combateNaval": {
+        "barco": "mercante_protegido",
+        "boton": "¡Fuego contra el mercante!",
+        "victoria": {
+          "texto": "La escolta se dispersa y el mercante arría su bandera. Su carga es tuya."
+        },
+        "huida": {
+          "texto": "La escolta te persigue un buen trecho antes de volver junto al mercante."
+        }
+      }
+    },
+    "pit": {
+      "texto": "¡Estáis de suerte! El barco-taberna de Pit se ha cruzado en vuestro camino. Desde cubierta ya llegan la música, las risas y el olor a ron. Nadie en su sano juicio atacaría el barco de Pit.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "evento": "taberna_clandestina"
+        },
+        {
+          "texto": "Seguir tu rumbo"
+        }
+      ]
+    },
+    "bob": {
+      "texto": "Distingues la inconfundible silueta de un barco-tienda flotante: ¡el emporio de Bob! Sus velas ondean al viento y el letrero pintado en el casco anuncia toda clase de suministros. Bob es tan querido en estos mares que nadie se atrevería a atacarlo.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "evento": "bob_vendedor_ambulante"
+        },
+        {
+          "texto": "Seguir tu rumbo"
+        }
+      ]
+    },
+    "chalupa": {
+      "texto": "Una simple chalupa ocupada por unos cuantos pescadores locales. No llevan riquezas ni armas: solo las herramientas de su oficio y la pesca del día.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "paso": "chalupa_saludo"
+        },
+        {
+          "texto": "Atacar la chalupa",
+          "paso": "chalupa_combate"
+        },
+        {
+          "texto": "Ignorarla"
+        }
+      ]
+    },
+    "chalupa_saludo": {
+      "texto": "Los pescadores te devuelven el saludo y arriman la chalupa. Te venden pescado fresco a 2 monedas de oro la reserva, y alguno de ellos no le haría ascos a enrolarse en un barco como el tuyo.",
+      "opciones": [
+        {
+          "texto": "Comprar 5 reservas de comida (10 de oro)",
+          "requiere": {
+            "oro": 10
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -10
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 5
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Comprar 10 reservas de comida (20 de oro)",
+          "requiere": {
+            "oro": 20
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -20
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 10
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Comprar 15 reservas de comida (30 de oro)",
+          "requiere": {
+            "oro": 30
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 15
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Comprar 20 reservas de comida (40 de oro)",
+          "requiere": {
+            "oro": 40
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -40
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 20
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Contratar a uno de los pescadores como seguidor (30 de oro)",
+          "requiere": {
+            "oro": 30,
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            },
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "pescador"
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Contratar a un pescador despidiendo a alguien (30 de oro)",
+          "requiere": {
+            "oro": 30
+          },
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            },
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "pescador"
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Despedirte y seguir tu rumbo"
+        }
+      ]
+    },
+    "chalupa_mas": {
+      "texto": "¿Algo más?",
+      "opciones": [
+        {
+          "texto": "Comprar 5 reservas de comida (10 de oro)",
+          "requiere": {
+            "oro": 10
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -10
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 5
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Comprar 10 reservas de comida (20 de oro)",
+          "requiere": {
+            "oro": 20
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -20
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 10
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Comprar 15 reservas de comida (30 de oro)",
+          "requiere": {
+            "oro": 30
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 15
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Comprar 20 reservas de comida (40 de oro)",
+          "requiere": {
+            "oro": 40
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -40
+            },
+            {
+              "tipo": "comida",
+              "cantidad": 20
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Contratar a uno de los pescadores como seguidor (30 de oro)",
+          "requiere": {
+            "oro": 30,
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            },
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "pescador"
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Contratar a un pescador despidiendo a alguien (30 de oro)",
+          "requiere": {
+            "oro": 30
+          },
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            },
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "pescador"
+            }
+          ],
+          "paso": "chalupa_mas"
+        },
+        {
+          "texto": "Despedirte y seguir tu rumbo"
+        }
+      ]
+    },
+    "chalupa_combate": {
+      "combateNaval": {
+        "barco": "chalupa_de_pescadores",
+        "boton": "¡Fuego contra la chalupa!",
+        "victoria": {
+          "texto": "La chalupa no llevaba nada de valor. Solo te queda, tal vez, una mancha en la conciencia."
+        },
+        "huida": {
+          "texto": "Huyes de una chalupa de pescadores. Mejor que esto no se sepa en ningún puerto."
+        }
+      }
+    },
+    "fragata": {
+      "texto": "Avistas una imponente fragata de la marina. Su silueta se recorta contra el horizonte, con las velas tensas y los cañones alineados en los costados, listos para disparar.",
+      "siTiene": {
+        "id": "patente_de_corso",
+        "si": {
+          "paso": "fragata_con_patente"
+        },
+        "no": {
+          "paso": "fragata_sin_patente"
+        }
+      }
+    },
+    "fragata_sin_patente": {
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "requiere": {
+            "famaMaxima": 2
+          },
+          "paso": "fragata_saludo"
+        },
+        {
+          "texto": "Atacar la fragata",
+          "paso": "fragata_combate"
+        },
+        {
+          "texto": "Ignorarla",
+          "requiere": {
+            "famaMaxima": 2
+          }
+        }
+      ]
+    },
+    "fragata_con_patente": {
+      "texto": "Llevas tu patente de corso: la marina no tiene nada contra ti.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "paso": "fragata_saludo_aliado"
+        },
+        {
+          "texto": "Atacar la fragata",
+          "paso": "fragata_aviso"
+        },
+        {
+          "texto": "Ignorarla"
+        }
+      ]
+    },
+    "fragata_aviso": {
+      "texto": "Si atacas a la fragata, la marina te retirará la patente de corso.",
+      "opciones": [
+        {
+          "texto": "Atacar igualmente y perder la patente",
+          "efectos": [
+            {
+              "tipo": "quitar_condicion",
+              "condicion": "patente_de_corso"
+            }
+          ],
+          "paso": "fragata_combate"
+        },
+        {
+          "texto": "Mejor no",
+          "paso": "fragata_con_patente"
+        }
+      ]
+    },
+    "fragata_saludo": {
+      "texto": "Izas la bandera de saludo. La fragata se acerca despacio y, en el alcázar, su capitán te estudia con el catalejo.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué pensará de ti el capitán?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "Al capitán no le gusta nada tu aspecto: «¡Zafarrancho de combate!».",
+            "paso": "fragata_combate"
+          },
+          {
+            "min": 3,
+            "max": 5,
+            "texto": "El capitán te devuelve el saludo con desgana y la fragata sigue su rumbo."
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Le caes bien al capitán. Te invita a su camarote y, entre copa y copa, te ofrece una patente de corso: a partir de ahora navegas al servicio de la corona.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "patente_de_corso"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "fragata_saludo_aliado": {
+      "texto": "Izas la bandera de saludo. El capitán de la fragata reconoce tu patente de corso y te saluda como a un aliado de la corona."
+    },
+    "fragata_combate": {
+      "combateNaval": {
+        "barco": "fragata_de_la_marina",
+        "boton": "¡Fuego contra la fragata!",
+        "victoria": {
+          "texto": "La fragata de la marina arría su bandera. Una hazaña que se contará en todas las tabernas."
+        },
+        "huida": {
+          "texto": "Escapas de la fragata a toda vela. La marina no lo olvidará."
+        }
+      }
+    },
+    "pirata": {
+      "texto": "Una bandera negra ondea al viento: un barco pirata se dirige hacia ti.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Amigo o enemigo?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "paso": "pirata_neutral"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "paso": "pirata_hostil"
+          }
+        ]
+      }
+    },
+    "pirata_neutral": {
+      "texto": "Sus cañones siguen tapados y nadie corre por cubierta: no parece que busquen pelea.",
+      "opciones": [
+        {
+          "texto": "Saludar",
+          "paso": "pirata_saludo"
+        },
+        {
+          "texto": "Atacar el barco pirata",
+          "paso": "pirata_neutral_combate"
+        },
+        {
+          "texto": "Ignorarlo"
+        }
+      ]
+    },
+    "pirata_saludo": {
+      "texto": "Izas la bandera de saludo. En el barco pirata, alguien te observa con el catalejo.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Cómo se lo tomarán?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Se lo toman como una provocación: destapan los cañones y viran hacia ti.",
+            "paso": "pirata_neutral_combate"
+          },
+          {
+            "min": 2,
+            "max": 6,
+            "texto": "Te devuelven el saludo y su capitán te invita a subir a bordo.",
+            "paso": "pirata_invitacion"
+          }
+        ]
+      }
+    },
+    "pirata_invitacion": {
+      "opciones": [
+        {
+          "texto": "Reunirte con el capitán",
+          "evento": "audiencia_capitan_pirata"
+        },
+        {
+          "texto": "Despedirte y seguir tu rumbo"
+        }
+      ]
+    },
+    "pirata_neutral_combate": {
+      "combateNaval": {
+        "barco": "barco_pirata_neutral",
+        "boton": "¡A los cañones!",
+        "victoria": {
+          "texto": "El barco pirata arría su bandera negra.",
+          "paso": "pirata_recompensa"
+        },
+        "huida": {
+          "texto": "Te alejas a toda vela del barco pirata."
+        }
+      }
+    },
+    "pirata_hostil": {
+      "texto": "¡Destapan los cañones y viran hacia ti! El barco pirata viene a por todas: no hay forma de evitarlo.",
+      "combateNaval": {
+        "barco": "barco_pirata_hostil",
+        "boton": "¡A los cañones!",
+        "victoria": {
+          "texto": "El barco pirata arría su bandera negra.",
+          "paso": "pirata_recompensa"
+        },
+        "huida": {
+          "texto": "Logras escapar de los piratas a toda vela."
+        }
+      }
+    },
+    "pirata_recompensa": {
+      "siTiene": {
+        "id": "patente_de_corso",
+        "si": {
+          "texto": "Con tu patente de corso, el gobernador te pagará por este barco pirata cuando llegues a un puerto.",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "barco_pirata_derrotado"
+            }
+          ]
+        }
+      }
+    },
+    "galeon": {
+      "texto": "Contemplas un antiguo galeón del tesoro. Su elegante casco dorado y tallado brilla débilmente bajo el sol poniente. Ningún galeón del tesoro se acercaría a un pirata: si lo quieres, tendrás que ir a por él.",
+      "opciones": [
+        {
+          "texto": "Atacar el galeón",
+          "paso": "galeon_combate"
+        },
+        {
+          "texto": "Dejarlo marchar"
+        }
+      ]
+    },
+    "galeon_combate": {
+      "combateNaval": {
+        "barco": "galeon_del_tesoro",
+        "boton": "¡A por el galeón!",
+        "victoria": {
+          "texto": "El galeón del tesoro arría su bandera. Sus bodegas rebosan de oro."
+        },
+        "huida": {
+          "texto": "Los cañones del galeón son demasiado para ti: te retiras a toda vela."
+        }
+      }
+    }
+  }
+}

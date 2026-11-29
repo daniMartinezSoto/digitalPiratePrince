@@ -22,15 +22,15 @@
         <span>
           Condiciones:
           @if (condicionesDeLaBarra(h.condiciones).length === 0) { ninguna }
-          <!-- Con icono (imagen de su ficha), solo el icono; sin icono, su nombre. Al pasar el ratón: nombre y
+          <!-- Con icono (imagen de su ficha), solo el icono (uno por cada vez, si se acumula); sin icono, su nombre. Al pasar el ratón: nombre y
                descripción (y "(Amuleto maldito)" si es una parte). El amuleto en sí no sale: salen sus dos efectos. -->
           @for (condicion of condicionesDeLaBarra(h.condiciones); track condicion.id) {
             @if (condicion.imagen) {
               <span class="condicion" [title]="tituloDeCondicion(condicion)"
-                ><img class="icono-condicion" [src]="condicion.imagen" [alt]="condicion.nombre" />@if (condicion.turnosRestantes !== undefined) {<small>{{ condicion.turnosRestantes }}</small>}</span
+                >@for (vez of vecesDe(condicion); track $index) {<img class="icono-condicion" [src]="condicion.imagen" [alt]="condicion.nombre" />}@if (condicion.turnosRestantes !== undefined) {<small>{{ condicion.turnosRestantes }}</small>}</span
               >
             } @else {
-              <span class="condicion" [title]="tituloDeCondicion(condicion)">{{ condicion.nombre }}@if (condicion.turnosRestantes !== undefined) { ({{ condicion.turnosRestantes }}) }</span>@if (!$last) { , }
+              <span class="condicion" [title]="tituloDeCondicion(condicion)">{{ condicion.nombre }}@if (condicion.veces) { ×{{ condicion.veces }} }@if (condicion.turnosRestantes !== undefined) { ({{ condicion.turnosRestantes }}) }</span>@if (!$last) { , }
             }
           }
         </span>
@@ -75,8 +75,13 @@
           [marcasDelMapa]="marcasDelMapa()"
           (casillaElegida)="viajarA($event)"
           (embarqueElegido)="embarcarODesembarcar($event)"
+          (movimientoTerminado)="movimiento.termina()"
         />
-        <app-ventana-de-evento />
+        <!-- Los eventos esperan a que el barco o el monigote acaben de moverse (27-nov). Los combates
+             no hace falta: siempre empiezan desde un evento. -->
+        @if (!movimiento.enMarcha()) {
+          <app-ventana-de-evento />
+        }
         <app-ventana-de-accion />
         <app-ventana-de-combate />
         <app-ventana-de-resultado />

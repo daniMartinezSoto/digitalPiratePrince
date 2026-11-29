@@ -26,6 +26,7 @@ import {
 //   marcasDelMapa:  casillas bloqueadas (roca) y aldeas ofendidas (X roja).
 //   casillaElegida: se ha tocado una de las casillas de "destinos".
 //   embarqueElegido: se ha tocado una de las casillas de "embarques".
+//   movimientoTerminado: el barco y el monigote han acabado de moverse (para sacar los eventos después).
 // Si "mapa" cambia (una casilla con otro rasgo), se vuelve a pintar el pergamino.
 /**
  * El dibujo del monigote según el retrato del personaje (en public/personaje/) y el grosor de su borde
@@ -55,6 +56,8 @@ export class MapaDelJuego {
   readonly marcasDelMapa = input<MarcasDelMapa>({ bloqueadas: [], ofendidas: [] });
   readonly casillaElegida = output<Coordenada>();
   readonly embarqueElegido = output<Coordenada>();
+  /** El barco y el monigote se han quedado quietos tras moverlos (o no había nada que mover). */
+  readonly movimientoTerminado = output<void>();
 
   private readonly lienzoAgua = viewChild.required<ElementRef<HTMLCanvasElement>>('agua');
   private readonly lienzoTinta = viewChild.required<ElementRef<HTMLCanvasElement>>('tinta');
@@ -87,6 +90,7 @@ export class MapaDelJuego {
           alInformar: info => this.info.set(info),
           alElegirCasilla: casilla => this.casillaElegida.emit(casilla),
           alElegirEmbarque: casilla => this.embarqueElegido.emit(casilla),
+          alTerminarMovimiento: () => this.movimientoTerminado.emit(),
         },
       );
       control.cambiarDestinos(this.destinos());
