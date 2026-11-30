@@ -295,6 +295,84 @@
     "precioVenta": 100
   },
   {
+    "id": "mapa_misterioso",
+    "nombre": "Mapa misterioso",
+    "descripcion": "Un mapa viejo que señala algo. Al usarlo, lo estudias y apuntas en tu mapa adónde lleva (y lo descartas).",
+    "tipo": "activo",
+    "usosMaximos": 1,
+    "cuandoSeUsa": "accion",
+    "alUsarEvento": "mapa_misterioso",
+    "precioVenta": 25
+  },
+  {
+    "id": "trampas_de_caza",
+    "nombre": "Trampas de caza",
+    "descripcion": "Lazos y cepos para cobrar piezas sin perseguirlas: +1 al cazar.",
+    "tipo": "pasivo",
+    "modificadores": {
+      "caza": 1
+    },
+    "precioVenta": 8
+  },
+  {
+    "id": "barril_de_ron_anejo",
+    "nombre": "Barril de ron añejo",
+    "descripcion": "Un barril de ron viejo y traicionero. Al usarlo te lo bebes... y te emborrachas (E077).",
+    "tipo": "activo",
+    "usosMaximos": 1,
+    "cuandoSeUsa": "accion",
+    "alUsarEvento": "borracho",
+    "precioVenta": 12
+  },
+  {
+    "id": "limones_en_salmuera",
+    "nombre": "Limones en salmuera",
+    "descripcion": "Un tarro de limones para la tripulación: al usarlo, cura el escorbuto.",
+    "tipo": "activo",
+    "usosMaximos": 1,
+    "cuandoSeUsa": "accion",
+    "soloConCategoria": "enfermedad",
+    "alUsar": [
+      {
+        "tipo": "quitar_condicion",
+        "condicion": "escorbuto"
+      }
+    ],
+    "precioVenta": 7
+  },
+  {
+    "id": "cartas_de_recomendacion",
+    "nombre": "Cartas de recomendación",
+    "descripcion": "Cartas lacradas de gente importante. Al usarlas en un puerto, el gobernador te recibe sin esperas (E042).",
+    "tipo": "activo",
+    "usosMaximos": 1,
+    "cuandoSeUsa": "accion",
+    "soloEnPuerto": true,
+    "alUsarEvento": "audiencia_gobernador",
+    "precioVenta": 22
+  },
+  {
+    "id": "kit_de_tahur",
+    "nombre": "Kit de tahúr",
+    "descripcion": "Dados cargados y una baraja marcada: al jugar a los dados puedes repetir tu dado 2 veces en cada sesión y, en Mayor o menor, una carta igual cuenta como acierto.",
+    "tipo": "pasivo",
+    "modificadores": {
+      "repetir_dados": 2,
+      "mayor_o_menor": 1
+    },
+    "precioVenta": 25
+  },
+  {
+    "id": "ayahuasca",
+    "nombre": "Ayahuasca",
+    "descripcion": "Un brebaje amargo de los chamanes de la selva. Al tomarlo, emprendes un viaje astral (E060).",
+    "tipo": "activo",
+    "usosMaximos": 1,
+    "cuandoSeUsa": "accion",
+    "alUsarEvento": "viaje_astral",
+    "precioVenta": 10
+  },
+  {
     "id": "anillo_de_los_deseos",
     "nombre": "Anillo de los deseos",
     "descripcion": "Al usarlo aparece un djinn que te concede un deseo. Se descarta después.",

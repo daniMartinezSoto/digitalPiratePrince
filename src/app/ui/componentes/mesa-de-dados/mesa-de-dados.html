@@ -1,8 +1,20 @@
 @if (apuestas(); as botones) {
   <h3>Mesa de dados</h3>
-  <p>Apuesta (un dado cada uno; el mayor gana, el empate se repite):</p>
-  @for (b of botones; track b.texto) {
-    <button type="button" [disabled]="!b.disponible" (click)="apostar(b.apuesta)">Apostar {{ b.texto }}</button>
+  @if (mesa()?.pendiente; as p) {
+    <p>
+      Has sacado un {{ p.tiradas[p.tiradas.length - 1].tuyo }} contra un {{ p.tiradas[p.tiradas.length - 1].suyo }}: pierdes {{ p.apostado }}...
+      pero con tus dados cargados puedes repetir tu dado.
+    </p>
+    <button type="button" (click)="repetir()">Repetir tu dado (te quedan {{ mesa()!.repeticiones }})</button>
+    <button type="button" (click)="aceptar()">Aceptar y pagar {{ p.apostado }}</button>
+  } @else {
+    <p>Apuesta (un dado cada uno; el mayor gana, el empate se repite):</p>
+    @if (mesa()?.repeticiones !== undefined) {
+      <p><small>Kit de tahúr: puedes repetir tu dado {{ mesa()!.repeticiones }} vez/veces más en esta sesión.</small></p>
+    }
+    @for (b of botones; track b.texto) {
+      <button type="button" [disabled]="!b.disponible" (click)="apostar(b.apuesta)">Apostar {{ b.texto }}</button>
+    }
+    <p><button type="button" (click)="levantarse()">Levantarse de la mesa</button></p>
   }
-  <p><button type="button" (click)="levantarse()">Levantarse de la mesa</button></p>
 }

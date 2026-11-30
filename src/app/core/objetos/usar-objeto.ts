@@ -6,7 +6,7 @@ import type { Efecto } from '../tablas/efecto';
 import { resolverEfecto } from '../tablas/rangos/resolver-tabla';
 import { hayCombate } from '../combate/hay-combate';
 import { hayEventoEnCurso } from '../eventos/una-vez';
-import { tieneLoQuePide } from './consultas';
+import { tieneLoQuePide, estaDondeLoPide } from './consultas';
 
 /**
  * El jugador usa un objeto en la fase de acción, ANTES de elegir qué hace ese día
@@ -47,6 +47,9 @@ export function usarObjeto(estado: Estado, posicion: number, dados: Dados, catal
     throw new Error(`usarObjeto: "${ficha.id}" no se usa en la fase de acción (${ficha.cuandoSeUsa ? `se usa en: ${ficha.cuandoSeUsa}` : 'es pasivo'})`);
   }
 
+  if (!estaDondeLoPide(estado, ficha)) {
+    throw new Error(`usarObjeto: "${ficha.id}" solo se puede usar en un puerto`);
+  }
   if (!tieneLoQuePide(estado.jugador, ficha)) {
     throw new Error(`usarObjeto: "${ficha.id}" ahora no se puede usar (${ficha.soloConCategoria ? `pide una condición de tipo "${ficha.soloConCategoria}"` : 'tienes la vida llena'})`);
   }

@@ -1,0 +1,13 @@
+/* Pantalla de pruebas: lo justo para ver las cartas. */
+.tapete {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+}
+.carta {
+  width: 90px;
+  height: 120px;
+}
+.trampa {
+  margin-top: 10px;
+}

@@ -8,6 +8,7 @@ import { conMarca, hayMarca, sinMarca } from '../estado/marcas';
 import { calcularModificador } from '../modificadores/calcular-modificador';
 import type { Efecto } from '../tablas/efecto';
 import { obtenerTabla } from '../tablas/rangos/cargar-tablas';
+import type { ResultadoTabla } from '../tablas/rangos/resultado-tabla';
 import { resolverTabla } from '../tablas/rangos/resolver-tabla';
 import { esPuerto } from '../turno/lugar';
 import { cerrarFaseDeAccion, comprobarQueSePuedeActuar, type ResultadoAccion, type Sitio } from './accion';
@@ -105,22 +106,10 @@ export function buscarInformacion(estado: Estado, sitio: Sitio, sobornos: number
   const modificador = calcularModificador(estado.jugador, idTirada) + sobornos + (amigos ? 1 : 0);
   const tirada = resolverTabla(obtenerTabla(enPuerto ? 'buscar_informacion' : 'buscar_informacion_aldea'), modificador, dados);
 
-  // El cubil solo se saquea una vez por casilla: si ya estaba saqueado, está vacío.
-  const cubilVacio = tirada.especial === 'cubil' && hayMarca(actual, 'cubil_saqueado', sitio.hex);
-  const efectos: Efecto[] = [...(precioSobornos > 0 ? [{ tipo: 'oro', cantidad: -precioSobornos } as Efecto] : []), ...(cubilVacio ? [] : tirada.efectos)];
-
-  const aplicado = aplicarEfectos(actual, efectos, dados);
-  const resultado = { ...aplicado, estado: conCausaDeMuerte(aplicado.estado, { tipo: 'accion', accion: 'buscar_informacion' }) };
-  actual = resultado.estado;
-  const cambios: Cambio[] = [...resultado.cambios];
-
-  if (tirada.especial === 'haces_amigos') {
-    actual = conMarca(actual, 'amigos', sitio.hex);
-  } else if (tirada.especial === 'cubil' && !cubilVacio) {
-    actual = conMarca(actual, 'cubil_saqueado', sitio.hex);
-  } else if (tirada.especial === 'fiesta') {
-    actual = { ...actual, mundo: { ...actual.mundo, comidaGratis: true, nochePagada: true } };
-  }
+  const sobornado = precioSobornos > 0 ? aplicarEfectos(actual, [{ tipo: 'oro', cantidad: -precioSobornos }], dados) : { estado: actual, cambios: [] };
+  const fila = aplicarFilaDeBuscarInformacion(sobornado.estado, tirada, sitio.hex, dados);
+  actual = fila.estado;
+  const cambios: Cambio[] = [...sobornado.cambios, ...fila.cambios];
 
   // El mono: solo en puertos.
   const manosLargas: RoboDeMono[] = [];
@@ -139,7 +128,7 @@ export function buscarInformacion(estado: Estado, sitio: Sitio, sobornos: number
   }
 
   actual = { ...actual, mundo: { ...actual.mundo, ultimaBusquedaInformacion: estado.mundo.dia } };
-  const texto = cubilVacio ? TEXTO_CUBIL_VACIO : tirada.texto;
+  const texto = fila.texto;
   return {
     estado: cerrarFaseDeAccion(actual, dados),
     cambios,
@@ -147,4 +136,31 @@ export function buscarInformacion(estado: Estado, sitio: Sitio, sobornos: number
     eventos: tirada.evento ? [tirada.evento] : [],
     manosLargas,
   };
+}
+
+/**
+ * Lo que da una fila de la tabla de buscar información: sus efectos y sus reglas especiales (haces amigos
+ * aquí, el cubil una vez por casilla, la fiesta). Devuelve también el texto que se lee (el del cubil vacío,
+ * si ya estaba saqueado). La usan la acción y la taberna clandestina (30-nov).
+ */
+export function aplicarFilaDeBuscarInformacion(
+  estado: Estado,
+  tirada: ResultadoTabla,
+  hex: Sitio['hex'],
+  dados: Dados,
+): { estado: Estado; cambios: Cambio[]; texto?: string } {
+  // El cubil solo se saquea una vez por casilla: si ya estaba saqueado, está vacío.
+  const cubilVacio = tirada.especial === 'cubil' && hayMarca(estado, 'cubil_saqueado', hex);
+  const efectos: Efecto[] = cubilVacio ? [] : tirada.efectos;
+  const aplicado = efectos.length > 0 ? aplicarEfectos(estado, efectos, dados) : { estado, cambios: [] };
+  let actual = conCausaDeMuerte(aplicado.estado, { tipo: 'accion', accion: 'buscar_informacion' });
+  if (tirada.especial === 'haces_amigos') {
+    actual = conMarca(actual, 'amigos', hex);
+  } else if (tirada.especial === 'cubil' && !cubilVacio) {
+    actual = conMarca(actual, 'cubil_saqueado', hex);
+  } else if (tirada.especial === 'fiesta') {
+    actual = { ...actual, mundo: { ...actual.mundo, comidaGratis: true, nochePagada: true } };
+  }
+  const texto = cubilVacio ? TEXTO_CUBIL_VACIO : tirada.texto;
+  return { estado: actual, cambios: aplicado.cambios, ...(texto ? { texto } : {}) };
 }

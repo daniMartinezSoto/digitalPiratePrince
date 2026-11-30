@@ -1,0 +1,11 @@
+{
+  "id": "tienda_del_mercante",
+  "titulo": "Comerciar con el mercante",
+  "imagen": "eventos/barcos/mercanteProtegido.jpg",
+  "pasos": {
+    "inicio": {
+      "texto": "Subes a bordo del mercante bajo la mirada atenta de la escolta. El sobrecargo, un hombre seco que no sonríe nunca, te enseña la bodega: víveres en cantidad, piezas para barcos y un cofre donde guarda lo que compra a los marinos de paso. «Pago bien por cosas de valor. Mejor que en cualquier puerto».",
+      "tienda": "mercante"
+    }
+  }
+}

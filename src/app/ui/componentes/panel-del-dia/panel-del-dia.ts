@@ -15,6 +15,7 @@ import type { Dados } from '../../../core/dados/dados';
 import type { Estado } from '../../../core/estado/estado';
 import { opcionesDeApuesta, type Apuesta } from '../../../core/guarida/apuestas';
 import { sentarseALosDados } from '../../../core/guarida/dados';
+import { sentarseALasCartas } from '../../../core/guarida/cartas';
 import { echarUnPulso } from '../../../core/guarida/pulso';
 import { irAlMercado } from '../../../core/mercado/mercado';
 import { descansarEnMonasterio, rezar } from '../../../core/monasterio/monasterio';
@@ -233,6 +234,9 @@ export class PanelDelDia {
       case 'jugar_a_los_dados':
         this.jugar.hacer((e, d) => sentarseALosDados(e, sitio, d), (r, n) => lineasDeAccion('Te sientas a la mesa de dados', r, n));
         return;
+      case 'jugar_a_las_cartas':
+        this.jugar.hacer((e, d) => sentarseALasCartas(e, sitio, d), (r, n) => lineasDeAccion('Te sientas a la mesa de cartas', r, n));
+        return;
     }
   }
 
@@ -246,7 +250,9 @@ export class PanelDelDia {
   protected pulso(apuesta: Apuesta): void {
     const sitio = this.sitio()!;
     this.eleccionPrevia.set(null);
-    this.jugar.hacer((e, d) => echarUnPulso(e, sitio, apuesta, d), lineasDePulso, { id: 'echar_un_pulso', titulo: 'Echar un pulso' });
+    const resultado = this.jugar.hacer((e, d) => echarUnPulso(e, sitio, apuesta, d), lineasDePulso, { id: 'echar_un_pulso', titulo: 'Echar un pulso' });
+    // El dado del chequeo de Fuerza, encima del mapa como los chequeos de los eventos (30-nov).
+    if (resultado) this.mesa.ensenar({ dados: [resultado.chequeo.dado], modificador: resultado.chequeo.modificador, total: resultado.chequeo.total });
   }
 
   protected comer(eleccion: EleccionDeComida): void {

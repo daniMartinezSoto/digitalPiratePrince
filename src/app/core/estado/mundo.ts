@@ -37,9 +37,40 @@ export interface SeguidorEnEspera {
 // Sentado a la mesa de dados en una guarida: puede apostar tantas veces como quiera hasta levantarse.
 export interface MesaDeDados {
   tipo: 'dados';
+  // Con el kit de tahúr (30-nov): cuántas veces puede repetir aún su dado en esta sesión (empieza en 2).
+  repeticiones?: number;
+  // Una partida perdida que todavía puede repetir: lo apostado y los dados (el último par decide).
+  pendiente?: { apostado: number; tiradas: { tuyo: number; suyo: number }[] };
 }
 
-export type AccionEnCurso = VisitaMercado | MarinerosDisponibles | SeguidorEnEspera | MesaDeDados;
+// Sentado a la mesa de cartas, jugando a Mayor o menor (30-nov; core/cartas/mayor-o-menor.ts).
+//   mazo:   las cartas que quedan por salir (se roba la primera); al empezar una mano con pocas, se baraja otra.
+//   mano:   la mano en juego (null = entre manos: toca apostar o levantarse).
+//   ultima: la última carta descubierta y cómo fue (para enseñarla).
+export interface MesaDeCartas {
+  tipo: 'cartas';
+  mazo: string[];
+  mano: ManoDeMayorOMenor | null;
+  ultima?: JugadaDeMayorOMenor;
+}
+
+// carta: la que está boca arriba; aciertos: cuántos lleva seguidos (el bote se dobla con cada uno).
+export interface ManoDeMayorOMenor {
+  apostado: number;
+  carta: string;
+  aciertos: number;
+}
+
+export type EleccionMayorOMenor = 'mayor' | 'menor';
+
+export interface JugadaDeMayorOMenor {
+  anterior: string;
+  nueva: string;
+  eleccion: EleccionMayorOMenor;
+  resultado: 'acierto' | 'fallo' | 'empate';
+}
+
+export type AccionEnCurso = VisitaMercado | MarinerosDisponibles | SeguidorEnEspera | MesaDeDados | MesaDeCartas;
 
 // MARCAS: cosas que quedan en una casilla concreta del mapa.
 //   evento:           al entrar en esa casilla salta ese evento y la marca DESAPARECE (un tesoro señalado en un
@@ -53,7 +84,8 @@ export type AccionEnCurso = VisitaMercado | MarinerosDisponibles | SeguidorEnEsp
 //   audiencia_concedida: aquí ya le concedieron audiencia (una por sitio y partida).
 //   audiencia_vetada:    aquí ofendió (o le reconoció un guardia): no puede volver a pedir audiencia.
 //   audiencia_aplazada:  aquí le dijeron "hoy no": +1 si la pide al día siguiente (lleva "dia").
-//   campeon_vencido:     en esta guarida ya venció al campeón de pulsos: no vuelve a salir.
+//   campeon_vencido:     YA NO SE PONE (30-nov): ganó al campeón de pulsos en esta guarida. Solo queda en partidas
+//                        viejas, donde cuenta como la bandera "campeon_de_pulsos_vencido" (la fama, una vez por partida).
 //   naufragio_investigado, ruinas_registradas: ya se exploraron (solo se puede una vez).
 //   echado_de_la_aldea:  falló al convencer a los nativos para dormir allí: le echaron y no puede
 //                        volver a intentarlo (bloquear la casilla y mandarle a un vecino, con el mapa).

@@ -1,0 +1,28 @@
+{
+  "id": "bob_vendedor_ambulante",
+  "titulo": "El emporio de Bob",
+  "imagen": "eventos/barcos/barcoTabernaPit.jpg",
+  "libro": "E017",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Abarloáis los barcos y parte de la tripulación salta al emporio a fisgonear. Bob, un hombrecillo de bigote engominado y sonrisa infinita, te recibe con los brazos abiertos: «¡Pasen, pasen! ¡Lo mejor de los siete mares a precios de risa!».",
+          "paso": "tienda"
+        },
+        "puerto": {
+          "texto": "En el muelle está atracado el emporio de Bob, con su letrero recién pintado. Bob vocea sus gangas desde la pasarela: «¡Pasen, pasen! ¡Lo mejor de los siete mares a precios de risa!».",
+          "paso": "tienda"
+        },
+        "otro": {
+          "texto": "En la orilla, Bob ha varado una barca y montado un tenderete repleto de cachivaches. «¡Pasen, pasen! ¡Lo mejor de los siete mares a precios de risa!».",
+          "paso": "tienda"
+        }
+      }
+    },
+    "tienda": {
+      "texto": "Bob vende de todo, pero solo una unidad de cada cosa por cliente. Eso sí: su comida es una superoferta.",
+      "tienda": "bob"
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { OBJETOS } from '../catalogos/cargar-objetos';
+import { rasgoEn } from '../mapa/sitio-actual';
 import { CONDICIONES } from '../catalogos/cargar-condiciones';
 import { vidaMaxActual } from '../condiciones/consultas';
 import type { Objeto } from '../catalogos/objeto';
@@ -55,8 +56,13 @@ export function objetosUsablesAhora(estado: Estado, objetos: readonly Objeto[] =
   }
   return estado.jugador.inventario.flatMap((llevado, posicion) => {
     const ficha = fichaDe(llevado.id, objetos);
-    return ficha.cuandoSeUsa === 'accion' && tieneLoQuePide(estado.jugador, ficha) ? [posicion] : [];
+    return ficha.cuandoSeUsa === 'accion' && tieneLoQuePide(estado.jugador, ficha) && estaDondeLoPide(estado, ficha) ? [posicion] : [];
   });
+}
+
+/** Los que piden un sitio (las cartas de recomendación: un puerto, también a bordo con el barco atracado): ¿está ahí? */
+export function estaDondeLoPide(estado: Estado, ficha: Objeto): boolean {
+  return !ficha.soloEnPuerto || rasgoEn(estado, estado.mundo.posicion) === 'puerto';
 }
 
 /**

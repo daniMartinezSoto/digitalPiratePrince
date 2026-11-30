@@ -2,12 +2,13 @@ import type { ResultadoAccion } from '../../core/acciones/accion';
 import type { ResultadoBuscarInformacion } from '../../core/acciones/buscar-informacion';
 import type { ResultadoPartidaDeDados } from '../../core/guarida/dados';
 import type { ResultadoPulso } from '../../core/guarida/pulso';
+import type { ResultadoDeCartas } from '../../core/guarida/cartas';
 import type { Cambio } from '../../core/efectos/cambio';
 import type { Estado } from '../../core/estado/estado';
 import type { ResultadoComida } from '../../core/turno/comer';
 import type { ResultadoDescanso } from '../../core/turno/descansar';
 import type { ResultadoInicioTurno } from '../../core/turno/iniciar-turno';
-import { describirCambio, describirTirada, NOMBRE_DEL_RIVAL, nombreDeCondicion, nombreDeEvento, type NombresDeSeguidores } from './textos';
+import { describirCambio, describirTirada, NOMBRE_DEL_RIVAL, nombreDeCarta, nombreDeCondicion, nombreDeEvento, type NombresDeSeguidores } from './textos';
 
 // LAS LÍNEAS DEL REGISTRO (pantalla de pruebas): lo que se apunta en la lista de "lo que ha pasado"
 // tras cada botón. Solo traducen los resultados de las reglas a frases.
@@ -93,11 +94,26 @@ export function lineasDeBuscarInformacion(titulo: string, resultado: ResultadoBu
 
 /** Una apuesta a los dados: cada tirada (los empates se repiten) y si gana o pierde. */
 export function lineasDeApuesta(resultado: ResultadoPartidaDeDados, nombres: NombresDeSeguidores): string[] {
-  const tiradas = resultado.tiradas.map(t => `tú ${t.tuyo} · rival ${t.suyo}`).join(' → empate, otra vez: ');
-  return [
-    `Dados (apuestas ${resultado.apostado}): ${tiradas} → ${resultado.ganada ? 'GANAS' : 'pierdes'}`,
-    ...cambiosYEventos(resultado.cambios, [], nombres),
-  ];
+  // Repitiendo (kit de tahúr) solo interesa la tirada nueva; si no, todas (los empates se repiten).
+  const vistas = resultado.repetida ? resultado.tiradas.slice(-1) : resultado.tiradas;
+  const tiradas = vistas.map(t => `tú ${t.tuyo} · rival ${t.suyo}`).join(' → empate, otra vez: ');
+  const final = resultado.ganada === true ? 'GANAS' : resultado.ganada === false ? 'pierdes' : `pierdes... pero puedes repetir tu dado (te quedan ${resultado.repeticiones})`;
+  return [`Dados${resultado.repetida ? ', repites tu dado' : ` (apuestas ${resultado.apostado})`}: ${tiradas} → ${final}`, ...cambiosYEventos(resultado.cambios, [], nombres)];
+}
+
+const RESULTADO_DE_JUGADA = { acierto: '¡ACIERTAS!', fallo: 'fallas', empate: 'empate: sigue la mano' } as const;
+
+/** Una jugada de Mayor o menor (30-nov): la carta que estaba, la que sale, lo que dijiste y cómo fue. */
+export function lineasDeCartas(resultado: ResultadoDeCartas, nombres: NombresDeSeguidores): string[] {
+  const mesa = resultado.estado.mundo.accionEnCurso;
+  const mano = mesa?.tipo === 'cartas' ? mesa.mano : null;
+  const j = resultado.jugada;
+  const primera = j
+    ? `Cartas: ${nombreDeCarta(j.anterior)} → ${nombreDeCarta(j.nueva)} (dijiste ${j.eleccion}) → ${RESULTADO_DE_JUGADA[j.resultado]}`
+    : mano
+      ? `Cartas: apuestas ${mano.apostado} · sale el ${nombreDeCarta(mano.carta)}`
+      : `Cartas: te plantas y cobras ${resultado.ganancia}`;
+  return [primera, ...cambiosYEventos(resultado.cambios, [], nombres)];
 }
 
 /** Un pulso: quién se sienta, el chequeo de Fuerza y el resultado. */

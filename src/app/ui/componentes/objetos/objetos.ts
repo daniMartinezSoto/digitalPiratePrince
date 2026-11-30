@@ -1,3 +1,4 @@
+import { hayEventoEnCurso } from '../../../core/eventos/una-vez';
 import { Component, computed, inject, signal } from '@angular/core';
 import { motivoParaNoSoltar, objetosUsablesAhora } from '../../../core/objetos/consultas';
 import { tirarObjeto } from '../../../core/objetos/tirar-objeto';
@@ -38,7 +39,13 @@ export class Objetos {
   });
 
   protected usar(posicion: number, nombre: string): void {
-    this.jugar.hacer((e, d) => usarObjeto(e, posicion, d), (r, n) => lineasSimples(`Usas: ${nombre}`, r, n));
+    // Con ventana de resultado (30-nov): lo que ha hecho el objeto ("Se cura: Escorbuto", el evento pendiente...).
+    // Si lanza un evento que ya existe, manda la ventana del evento.
+    this.jugar.hacer((e, d) => usarObjeto(e, posicion, d), (r, n) => lineasSimples(`Usas: ${nombre}`, r, n), {
+      id: 'usar_objeto',
+      titulo: `Usas: ${nombre}`,
+      cuando: r => !hayEventoEnCurso(r.estado),
+    });
   }
 
   protected tirar(posicion: number, nombre: string): void {

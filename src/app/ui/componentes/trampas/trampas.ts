@@ -7,6 +7,9 @@ import { aplicarEfectos } from '../../../core/efectos/aplicar-efectos';
 import type { Efecto } from '../../../core/tablas/efecto';
 import { EVENTOS } from '../../../core/eventos/cargar-eventos';
 import { hayEventoEnCurso, lanzarEventos } from '../../../core/eventos/motor';
+import type { Estado } from '../../../core/estado/estado';
+import { conMarca } from '../../../core/estado/marcas';
+import { mapaDeLaPartida } from '../../../core/mapa/donde-estas';
 import { JuegoStore } from '../../../store/juego.store';
 import { Jugar } from '../../servicios/jugar';
 import { TrampasDeEventos } from '../../servicios/trampas-de-eventos';
@@ -78,10 +81,49 @@ export class Trampas {
     this.jugar.hacer((e, d) => lanzarEventos(e, [id], d), r => [`Trampa: lanzar el evento ${nombre}`, ...r.pendientes.map(p => `  Evento pendiente: ${p}`)]);
   }
 
+  /**
+   * Te lleva a la guarida pirata más cercana y la deja NEUTRAL (30-nov). Hace falta mientras no exista
+   * E038 (el evento que decide si una guarida es neutral u hostil): sin él no se puede probar nada de la
+   * guarida (dados, cartas, pulso, audiencia con el capitán). El barco se queda donde estaba.
+   */
+  protected irAGuaridaNeutral(): void {
+    let donde = '';
+    this.jugar.hacer(
+      e => {
+        const guaridas = mapaDeLaPartida(e).casillas.filter(c => c.rasgo === 'guarida_pirata');
+        if (guaridas.length === 0) throw new Error('Este mapa no tiene guaridas piratas');
+        const { col, fila } = e.mundo.posicion;
+        const g = [...guaridas].sort((a, b) => (a.col - col) ** 2 + (a.fila - fila) ** 2 - ((b.col - col) ** 2 + (b.fila - fila) ** 2))[0];
+        const casilla = { col: g.col, fila: g.fila };
+        donde = `${g.col},${g.fila}`;
+        const neutral = conMarca(e, 'guarida_neutral', casilla);
+        const estado: Estado = { ...neutral, mundo: { ...neutral.mundo, posicion: casilla } };
+        return { estado, cambios: [] };
+      },
+      (r, n) => lineasSimples(`Trampa: a la guarida neutral (${donde})`, r, n),
+    );
+  }
+
+  /** Te devuelve a bordo de tu barco, esté donde esté (para volver tras ir a la guarida). */
+  protected volverAlBarco(): void {
+    this.jugar.hacer(
+      e => ({ estado: { ...e, mundo: { ...e.mundo, posicion: { ...e.mundo.posicionBarco } } }, cambios: [] }),
+      (r, n) => lineasSimples('Trampa: de vuelta a bordo', r, n),
+    );
+  }
+
+  /** Lanza un evento con las próximas tiradas ocultas fijadas (el barco que sale en "Barco a la vista"). */
+  protected lanzarConTrampa(id: string, numeros: number[]): void {
+    this.trampasDeEventos.proximaTirada.set(numeros);
+    this.jugar.hacer((e, d) => lanzarEventos(e, [id], d), r => [`Trampa: lanzar ${id} con las tiradas ocultas ${numeros.join(', ')}`, ...r.pendientes.map(p => `  Evento pendiente: ${p}`)]);
+  }
+
   protected fijarProximaTirada(): void {
-    const numero = Number(this.numeroATrucar());
-    if (!Number.isInteger(numero) || numero < 1) return;
-    this.trampasDeEventos.proximaTirada.set(numero);
+    // Uno o varios números separados por espacios o comas ("10 2": barco pirata y neutral).
+    const numeros = this.numeroATrucar().split(/[\s,]+/).filter(t => t !== '').map(Number);
+    if (numeros.length === 0 || numeros.some(n => !Number.isInteger(n) || n < 1)) return;
+    this.trampasDeEventos.proximaTirada.set(numeros.length === 1 ? numeros[0] : numeros);
     this.numeroATrucar.set('');
   }
+
 }

@@ -11,6 +11,11 @@
     <button type="button" (click)="aplicar('+1 fama', [{ tipo: 'fama', cantidad: 1 }])">+1 fama</button>
   </p>
   <p>
+    <button type="button" (click)="irAGuaridaNeutral()">Ir a la guarida neutral más cercana</button>
+    <button type="button" (click)="volverAlBarco()">Volver a bordo</button>
+    <small>(mientras no exista E038, es la única forma de llegar a una guarida neutral)</small>
+  </p>
+  <p>
     <select name="trampa-objeto" (change)="objeto.set($any($event.target).value)">
       @for (o of objetos; track o.id) { <option [value]="o.id" [title]="o.descripcion">{{ o.nombre }}</option> }
     </select>
@@ -39,12 +44,19 @@
   </p>
   <p>
     Próxima tirada de un evento:
-    <input name="trampa-tirada" type="number" min="1" size="4" [value]="numeroATrucar()" (input)="numeroATrucar.set($any($event.target).value)" />
+    <input name="trampa-tirada" type="text" size="6" placeholder="6 o 10 2" [value]="numeroATrucar()" (input)="numeroATrucar.set($any($event.target).value)" />
     <button type="button" (click)="fijarProximaTirada()">Fijar</button>
     @if (trampasDeEventos.proximaTirada(); as numero) {
       · fijada: <strong>{{ numero }}</strong>
       <button type="button" (click)="trampasDeEventos.proximaTirada.set(null)">Quitar</button>
     }
-    <br /><small>Vale para el próximo "Tirar dados" o "Hacer el chequeo" de un evento (en un chequeo, del 1 al 6), o para la próxima tirada oculta (qué barco sale en "Barco a la vista"). Es el total de los dados, sin el bonificador.</small>
+    <br /><small>Vale para el próximo "Tirar dados" o "Hacer el chequeo" de un evento (en un chequeo, del 1 al 6), o para la próxima tirada oculta (qué barco sale en "Barco a la vista"). Es el total de los dados, sin el bonificador. Para varias tiradas ocultas seguidas, varios números: "10 2" = barco pirata y neutral; "10 5" = barco pirata hostil.</small>
+  </p>
+  <p>
+    Barcos directos:
+    <button type="button" [disabled]="hayEvento()" (click)="lanzarConTrampa('barco', [10, 2])">Barco pirata neutral</button>
+    <button type="button" [disabled]="hayEvento()" (click)="lanzarConTrampa('barco', [10, 5])">Barco pirata hostil</button>
+    <button type="button" [disabled]="hayEvento()" (click)="lanzarConTrampa('barco', [3])">Barco de esclavos</button>
+    <button type="button" [disabled]="hayEvento()" (click)="lanzarConTrampa('barco', [5])">Barco de Pit</button>
   </p>
 </details>

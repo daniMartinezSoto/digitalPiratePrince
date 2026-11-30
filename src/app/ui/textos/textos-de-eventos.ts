@@ -1,8 +1,11 @@
-import type { Lectura } from '../../core/estado/pila-eventos';
+import type { ActividadDeTaberna, Lectura, ResultadoEnElLocal } from '../../core/estado/pila-eventos';
+import type { MotivoEnLaTaberna } from '../../core/locales/taberna';
+import type { MotivoEnLaTienda } from '../../core/tiendas/consultas';
+import type { Articulo } from '../../core/tiendas/tienda';
 import { ENEMIGOS } from '../../core/catalogos/cargar-enemigos';
 import type { OpcionVisible, ResultadoPosible, VistaDelEvento } from '../../core/eventos/motor';
 import { RECURSOS, type EfectoDefinicion, type TipoRecurso } from '../../core/tablas/efecto';
-import { describirCambio, NOMBRE_DE_RECURSO, nombreDeEvento, nombreDeObjeto, nombreDeTipoDeSeguidor, type NombresDeSeguidores } from './textos';
+import { describirCambio, NOMBRE_DE_RECURSO, NOMBRE_DEL_RIVAL, nombreDeCarta, nombreDeCondicion, nombreDeEvento, nombreDeObjeto, nombreDeTipoDeSeguidor, type NombresDeSeguidores } from './textos';
 
 // TEXTOS DE LOS EVENTOS (pantalla de pruebas, Sprint 10): lo que se lee en la ventana de eventos y
 // lo que se apunta en el registro. Solo traducen lo que devuelve el motor a frases.
@@ -23,6 +26,8 @@ export const TEXTO_DE_MOTIVO_DE_OPCION: Record<NonNullable<OpcionVisible['motivo
   ya_ocurrio: 'Eso ya ocurrió',
   sin_oro: 'No tienes suficiente oro',
   demasiada_fama: 'Tu fama te precede: no te dejarán marchar',
+  tripulacion_completa: 'Tu tripulación está completa',
+  comida_llena: 'Tu bodega de comida está llena',
 };
 
 export const NOMBRE_DE_CARACTERISTICA: Record<'fuerza' | 'ingenio', string> = { fuerza: 'Fuerza', ingenio: 'Ingenio' };
@@ -62,6 +67,7 @@ export function lineasDeLectura(lectura: Lectura | null, nombres: NombresDeSegui
     ...(lectura.chequeo ? [describirChequeo(lectura.chequeo)] : []),
     ...(lectura.combate ? [describirResultadoDeCombate(lectura.combate)] : []),
     ...(lectura.evitado ? ['Usas la mano de mono: el evento no llega a ocurrir.'] : []),
+    ...(lectura.local ? describirLoDelLocal(lectura.local) : []),
     ...(lectura.texto ? [lectura.texto] : []),
     ...sinUsoRepetido(lectura.cambios).map(c => describirCambio(c, nombres)),
   ];
@@ -129,4 +135,69 @@ export function describirEfectoDefinicion(efecto: EfectoDefinicion): string {
   if (tipo === 'ganar_objeto') return e['objeto'] === 'al_azar' ? 'Ganas un objeto al azar' : `Ganas: ${nombreDeObjeto(String(e['objeto']))}`;
   if (tipo === 'perder_objeto') return `Pierdes: ${nombreDeObjeto(String(e['objeto']))}`;
   return tipo.replaceAll('_', ' ');
+}
+
+// --- La taberna clandestina (30-nov) ---
+
+export const NOMBRE_DE_ACTIVIDAD_DE_TABERNA: Record<ActividadDeTaberna, string> = {
+  cartas: 'Jugar a las cartas (Mayor o menor)',
+  pulso: 'Echar un pulso',
+  contratar: 'Buscar a alguien que se una a ti',
+  informacion: 'Buscar información',
+  beber: 'Beber y bailar',
+};
+
+export const TEXTO_DE_MOTIVO_EN_LA_TABERNA: Record<MotivoEnLaTaberna, string> = {
+  ya_hecha: 'Ya lo has hecho',
+  no_quedan: 'Ya has hecho dos cosas',
+  sin_oro: 'No tienes oro',
+  grupo_lleno: 'Tu grupo está lleno',
+  prohibido: 'No puedes tener más seguidores',
+};
+
+const RESULTADO_DE_LA_JUGADA = { acierto: '¡aciertas!', fallo: 'fallas', empate: 'empate: sigue la mano' } as const;
+
+/** Lo que ha pasado dentro de la taberna, en frases. */
+export function describirLoDelLocal(local: ResultadoEnElLocal): string[] {
+  switch (local.actividad) {
+    case 'pulso':
+      return [`Pulso (apuestas ${local.apostado}): se sienta ${NOMBRE_DEL_RIVAL[local.rival]} (dado ${local.dadoRival}) → ${local.gana ? '¡GANAS!' : 'pierdes'}`];
+    case 'cartas':
+      if (local.jugada) {
+        const j = local.jugada;
+        return [`Cartas: ${nombreDeCarta(j.anterior)} → ${nombreDeCarta(j.nueva)} (dijiste ${j.eleccion}): ${RESULTADO_DE_LA_JUGADA[j.resultado]}`];
+      }
+      if (local.carta) return [`Cartas: apuestas ${local.apostado} y sale el ${nombreDeCarta(local.carta)}`];
+      return local.ganancia > 0 ? [`Te plantas y cobras ${local.ganancia}`] : [];
+    case 'contratar':
+      if (local.contratado) return [`${local.nombre} se une a ti.`];
+      if (local.rechazado) return [`Le dices a ${local.nombre} que no.`];
+      if (local.seguidor) return [`Se ofrece ${local.nombre} (${nombreDeTipoDeSeguidor(local.seguidor)}), por ${local.precio} de oro.`];
+      return [];
+    case 'informacion':
+      return [];
+    case 'compra':
+      if (local.que === 'comida') return [`Compras ${local.cantidad} de comida por ${local.precio} de oro.`];
+      if (local.que === 'mejora') return [`Compras ${nombreDeCondicion(local.id!)} por ${local.precio} de oro.`];
+      return [`Compras ${nombreDeObjeto(local.id!)} por ${local.precio} de oro.`];
+    case 'venta':
+      return [`Vendes ${nombreDeObjeto(local.objeto)} por ${local.precio} de oro.`];
+  }
+}
+
+// --- Las tiendas (30-nov) ---
+
+export const TEXTO_DE_MOTIVO_EN_LA_TIENDA: Record<MotivoEnLaTienda, string> = {
+  sin_oro: 'No tienes suficiente oro',
+  ya_comprado: 'Ya lo has comprado',
+  no_cabe: 'No te cabe en el inventario',
+  ya_la_tienes: 'Ya la tienes',
+  comida_llena: 'Tu bodega de comida está llena',
+};
+
+/** El nombre de un artículo de una tienda ("Ron", "Cañones buenos", "Comida"). */
+export function nombreDeArticulo(articulo: Articulo): string {
+  if (articulo.tipo === 'comida') return 'Comida';
+  if (articulo.tipo === 'mejora') return nombreDeCondicion(articulo.condicion);
+  return nombreDeObjeto(articulo.objeto);
 }

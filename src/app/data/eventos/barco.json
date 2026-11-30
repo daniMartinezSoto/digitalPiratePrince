@@ -59,6 +59,7 @@
       }
     },
     "fantasma": {
+      "imagen": "eventos/barcos/fantasma.png",
       "texto": "Una densa niebla empieza a envolver tu barco y la tripulación apenas ve más allá de la borda. De pronto, a través de la bruma, aparece una silueta inquietante: un barco fantasma que se desliza en silencio sobre las olas.",
       "opciones": [
         {
@@ -129,11 +130,12 @@
       }
     },
     "esclavos": {
+      "imagen": "eventos/barcos/esclavos.jpg",
       "texto": "En el horizonte se alza un barco sombrío. Su bandera ondea en silencio. Es un barco de esclavos: en cubierta se distinguen figuras angustiadas, encadenadas unas a otras.",
       "opciones": [
         {
           "texto": "Saludar",
-          "paso": "esclavos_saludo"
+          "evento": "mercado_de_esclavos"
         },
         {
           "texto": "Atacar el barco de esclavos",
@@ -143,48 +145,6 @@
           "texto": "Ignorarlo"
         }
       ]
-    },
-    "esclavos_saludo": {
-      "texto": "Izas una bandera de saludo y el barco de esclavos se acerca. Su capitán, el jefe de los esclavistas, te invita a subir a bordo con una sonrisa desdentada: tiene «mercancía» que enseñarte. A su lado, un matón no te quita ojo.",
-      "opciones": [
-        {
-          "texto": "Ver la mercancía",
-          "evento": "mercado_de_esclavos"
-        },
-        {
-          "texto": "Atacarlos por sorpresa",
-          "paso": "esclavos_emboscada"
-        },
-        {
-          "texto": "Despedirte y volver a tu barco"
-        }
-      ]
-    },
-    "esclavos_emboscada": {
-      "texto": "Cuando el jefe de los esclavistas se da la vuelta, desenvainas.",
-      "combate": {
-        "enemigos": [
-          {
-            "enemigo": "maton_esclavista"
-          },
-          {
-            "enemigo": "jefe_esclavista"
-          }
-        ],
-        "sorpresa": "nuestra",
-        "puedeHuir": false,
-        "boton": "¡Por sorpresa!",
-        "victoria": {
-          "texto": "Los esclavistas caen y te haces con el barco y con su cofre.",
-          "efectos": [
-            {
-              "tipo": "oro",
-              "cantidad": "1d6x10"
-            }
-          ],
-          "paso": "esclavos_eleccion"
-        }
-      }
     },
     "esclavos_combate": {
       "combateNaval": {
@@ -222,13 +182,17 @@
       "efectos": [
         {
           "tipo": "tripulacion",
-          "cantidad": "3d6"
+          "cantidad": "1d6"
         }
       ],
       "siTiene": {
         "id": "bandera:esclavos_liberados",
+        "si": {
+          "texto": "En agradecimiento, los hombres que has liberado te hacen un obsequio.",
+          "evento": "tesoro"
+        },
         "no": {
-          "texto": "La historia corre de puerto en puerto: el pirata que rompió las cadenas de un barco de esclavos.",
+          "texto": "La historia corre de puerto en puerto: el pirata que rompió las cadenas de un barco de esclavos. En agradecimiento, los hombres que has liberado te hacen un obsequio.",
           "efectos": [
             {
               "tipo": "fama",
@@ -239,11 +203,13 @@
               "tipo": "bandera",
               "bandera": "esclavos_liberados"
             }
-          ]
+          ],
+          "evento": "tesoro"
         }
       }
     },
     "mercante": {
+      "imagen": "eventos/barcos/mercanteProtegido.jpg",
       "texto": "Avistas un barco mercante escoltado por varios barcos armados. Sus cañones relucen amenazantes y la escolta no os quita ojo. Aun así, desde la cubierta del mercante os hacen señas: estarán encantados de comerciar.",
       "opciones": [
         {
@@ -284,6 +250,7 @@
       }
     },
     "pit": {
+      "imagen": "eventos/barcos/barcoTabernaPit.jpg",
       "texto": "¡Estáis de suerte! El barco-taberna de Pit se ha cruzado en vuestro camino. Desde cubierta ya llegan la música, las risas y el olor a ron. Nadie en su sano juicio atacaría el barco de Pit.",
       "opciones": [
         {
@@ -296,6 +263,7 @@
       ]
     },
     "bob": {
+      "imagen": "eventos/barcos/barcoTabernaPit.jpg",
       "texto": "Distingues la inconfundible silueta de un barco-tienda flotante: ¡el emporio de Bob! Sus velas ondean al viento y el letrero pintado en el casco anuncia toda clase de suministros. Bob es tan querido en estos mares que nadie se atrevería a atacarlo.",
       "opciones": [
         {
@@ -308,6 +276,7 @@
       ]
     },
     "chalupa": {
+      "imagen": "eventos/barcos/chalupa.jpg",
       "texto": "Una simple chalupa ocupada por unos cuantos pescadores locales. No llevan riquezas ni armas: solo las herramientas de su oficio y la pesca del día.",
       "opciones": [
         {
@@ -329,7 +298,8 @@
         {
           "texto": "Comprar 5 reservas de comida (10 de oro)",
           "requiere": {
-            "oro": 10
+            "oro": 10,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -346,7 +316,8 @@
         {
           "texto": "Comprar 10 reservas de comida (20 de oro)",
           "requiere": {
-            "oro": 20
+            "oro": 20,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -363,7 +334,8 @@
         {
           "texto": "Comprar 15 reservas de comida (30 de oro)",
           "requiere": {
-            "oro": 30
+            "oro": 30,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -380,7 +352,8 @@
         {
           "texto": "Comprar 20 reservas de comida (40 de oro)",
           "requiere": {
-            "oro": 40
+            "oro": 40,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -441,7 +414,8 @@
         {
           "texto": "Comprar 5 reservas de comida (10 de oro)",
           "requiere": {
-            "oro": 10
+            "oro": 10,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -458,7 +432,8 @@
         {
           "texto": "Comprar 10 reservas de comida (20 de oro)",
           "requiere": {
-            "oro": 20
+            "oro": 20,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -475,7 +450,8 @@
         {
           "texto": "Comprar 15 reservas de comida (30 de oro)",
           "requiere": {
-            "oro": 30
+            "oro": 30,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -492,7 +468,8 @@
         {
           "texto": "Comprar 20 reservas de comida (40 de oro)",
           "requiere": {
-            "oro": 40
+            "oro": 40,
+            "noLleno": "comida"
           },
           "efectos": [
             {
@@ -560,6 +537,7 @@
       }
     },
     "fragata": {
+      "imagen": "eventos/barcos/fragata.jpeg",
       "texto": "Avistas una imponente fragata de la marina. Su silueta se recorta contra el horizonte, con las velas tensas y los cañones alineados en los costados, listos para disparar.",
       "siTiene": {
         "id": "patente_de_corso",
@@ -674,6 +652,7 @@
       }
     },
     "pirata": {
+      "imagen": "eventos/barcos/barcoPirata.jpeg",
       "texto": "Una bandera negra ondea al viento: un barco pirata se dirige hacia ti.",
       "tirada": {
         "dado": "1d6",
@@ -783,6 +762,7 @@
       }
     },
     "galeon": {
+      "imagen": "eventos/barcos/galeonTesoro.jpeg",
       "texto": "Contemplas un antiguo galeón del tesoro. Su elegante casco dorado y tallado brilla débilmente bajo el sol poniente. Ningún galeón del tesoro se acercaría a un pirata: si lo quieres, tendrás que ir a por él.",
       "opciones": [
         {

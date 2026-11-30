@@ -31,6 +31,12 @@ import jovenGuerrero from '../../data/eventos/joven_guerrero.json';
 import escorbutoCurado from '../../data/eventos/escorbuto_curado.json';
 import marinerosEnElPuerto from '../../data/eventos/marineros_en_el_puerto.json';
 import barco from '../../data/eventos/barco.json';
+import mercadoDeEsclavos from '../../data/eventos/mercado_de_esclavos.json';
+import tabernaClandestina from '../../data/eventos/taberna_clandestina.json';
+import beberYBailar from '../../data/eventos/beber_y_bailar.json';
+import audienciaCapitanPirata from '../../data/eventos/audiencia_capitan_pirata.json';
+import bobVendedorAmbulante from '../../data/eventos/bob_vendedor_ambulante.json';
+import tiendaDelMercante from '../../data/eventos/tienda_del_mercante.json';
 import esclavosVendidos from '../../data/eventos/esclavos_vendidos.json';
 import recompensaDelGobernador from '../../data/eventos/recompensa_del_gobernador.json';
 
@@ -62,6 +68,10 @@ export const EVENTOS: readonly Evento[] = [
   escorbutoCurado as Evento, marinerosEnElPuerto as Evento,
   // Sprint 12, bloque 3: el encuentro con un barco (E008), un paso por barco (29-nov)
   barco as Evento, esclavosVendidos as Evento, recompensaDelGobernador as Evento,
+  // Sprint 12, bloque 3b: las cadenas del barco (29-nov)
+  mercadoDeEsclavos as Evento, tabernaClandestina as Evento, beberYBailar as Evento, audienciaCapitanPirata as Evento,
+  // Las tiendas (paso "tienda": data/tiendas/), 30-nov
+  bobVendedorAmbulante as Evento, tiendaDelMercante as Evento,
 ];
 
 /** ¿Está programado este evento? (Si no, el juego lo enseña como pendiente.) */

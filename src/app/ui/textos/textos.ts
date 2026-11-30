@@ -18,6 +18,7 @@ import type { Lugar, Rasgo, Terreno } from '../../core/turno/lugar';
 import type { FinPartida, MotivoDeFin } from '../../core/estado/fin-partida';
 import { ENEMIGOS } from '../../core/catalogos/cargar-enemigos';
 import { BARCOS } from '../../core/catalogos/cargar-barcos';
+import { paloDe, rangoDe, type Palo } from '../../core/cartas/baraja';
 import { EVENTOS } from '../../core/eventos/cargar-eventos';
 
 // TEXTOS DE LA PANTALLA (pantalla de pruebas): traducen los datos que devuelven las reglas
@@ -38,6 +39,7 @@ export const NOMBRE_DE_ACCION: Record<IdAccion, string> = {
   buscar_informacion: 'Buscar información',
   solicitar_audiencia: 'Solicitar audiencia',
   jugar_a_los_dados: 'Jugar a los dados',
+  jugar_a_las_cartas: 'Jugar a las cartas',
   echar_un_pulso: 'Echar un pulso',
   investigar_naufragio: 'Investigar naufragio',
   registrar_ruinas: 'Registrar ruinas',
@@ -209,6 +211,22 @@ export const NOMBRE_DEL_RIVAL: Record<RivalDePulso, string> = {
 export function textoDeApuesta(apuesta: Apuesta, cantidad: number): string {
   return apuesta === 'todo' ? `Todo (${cantidad})` : `${cantidad}`;
 }
+
+const NOMBRE_DE_PALO: Record<Palo, string> = { clubs: 'tréboles', diamonds: 'diamantes', hearts: 'corazones', spades: 'picas' };
+
+/** "hearts_Q" → "Q de corazones"; "spades_A" → "As de picas" (30-nov). */
+export function nombreDeCarta(carta: string): string {
+  const rango = rangoDe(carta);
+  return `${rango === 'A' ? 'As' : rango} de ${NOMBRE_DE_PALO[paloDe(carta)]}`;
+}
+
+/** El dibujo de una carta, dentro de public/ (las reducidas de public/cartas/). */
+export function imagenDeCarta(carta: string): string {
+  return `cartas/${carta}.webp`;
+}
+
+/** El dorso de las cartas (boca abajo). */
+export const DORSO_DE_CARTA = 'cartas/back_red.webp';
 
 export function nombreDeTipoDeSeguidor(id: string): string {
   return TIPOS_SEGUIDOR.find(t => t.id === id)?.nombre ?? id;

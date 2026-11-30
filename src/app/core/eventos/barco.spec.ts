@@ -8,13 +8,14 @@ import { cerrarCombateDelEvento, continuarEvento, elegirOpcion, empezarCombateDe
 // Barco (E008), Sprint 12, bloque 3 (29-nov). Qué barco sale se tira a escondidas (2d6): para elegirlo,
 // la trampa de las tiradas ocultas (la misma que usa la pantalla de pruebas).
 //   2: barco fantasma · ignorarlo: 1d6 oculto, 1-2 = el mal a bordo · ganarle: +1 fama y "¿coges el amuleto?".
-//   3: barco de esclavos · saludar (mercado de esclavos, E082, o emboscada sin huida) · atacar · ignorar. Al ganarle,
-//      de cualquier forma: 1d6×10 de oro y liberar (+3d6 tripulación; +1 fama solo la primera vez) o vender
-//      (condición acumulable: 100 de oro por cargamento al llegar a un puerto).
-//   4: mercante protegido · saludar (comerciar: su tienda, Sprint 13) · atacar (+1 fama y 2d6×10 de oro, en
+//   3: barco de esclavos · saludar = el evento de los esclavistas (E082: comprar, liberar o robar; 30-nov) ·
+//      atacar · ignorar. Al ganar el combate naval: 1d6×10 de oro y liberar (lo mismo que en E082: +1d6
+//      tripulación, +1 fama solo la primera vez en toda la partida y tesoro E036) o vender (condición
+//      acumulable: 100 de oro por cargamento al llegar a un puerto).
+//   4: mercante protegido · saludar (comerciar: su tienda, data/tiendas/mercante.json) · atacar (+1 fama y 2d6×10 de oro, en
 //      barcos.json) · ignorar. Sin ataque por sorpresa: la escolta vigila.
-//   5: barco-taberna de Pit · saludar (taberna clandestina, E081, Sprint 13) o seguir. No se puede atacar.
-//   6: el emporio de Bob · saludar (su tienda, E017, Sprint 13) o seguir. No se puede atacar.
+//   5: barco-taberna de Pit · saludar (taberna clandestina, E081) o seguir. No se puede atacar.
+//   6: el emporio de Bob · saludar (su tienda, E017) o seguir. No se puede atacar.
 //   7: chalupa de pescadores · saludar: comida a 2 de oro en lotes de 5/10/15/20 y contratar un pescador
 //      (30 de oro), tantas veces como quieras · atacar: no da nada (solo el botín de abordaje) · ignorar.
 //   8: fragata de la marina · con más de 2 de fama y sin patente de corso, solo queda luchar (saludar e
@@ -50,6 +51,23 @@ describe('barco (E008)', () => {
     const r = barco(2);
     expect(vista(r).modo).toBe('opciones');
     expect(vista(r).opciones!.map(o => o.texto)).toEqual(['Enfrentarte al barco fantasma', 'Virar y alejarte entre la niebla']);
+  });
+
+  it('cada barco tiene su imagen (30-nov); Bob, la del barco-taberna', () => {
+    const imagenes = [2, 3, 4, 5, 6, 7, 8, 9, 12].map(n => vista(barco(n)).imagen);
+    expect(imagenes).toEqual([
+      'eventos/barcos/fantasma.png',
+      'eventos/barcos/esclavos.jpg',
+      'eventos/barcos/mercanteProtegido.jpg',
+      'eventos/barcos/barcoTabernaPit.jpg',
+      'eventos/barcos/barcoTabernaPit.jpg',
+      'eventos/barcos/chalupa.jpg',
+      'eventos/barcos/fragata.jpeg',
+      'eventos/barcos/barcoPirata.jpeg',
+      'eventos/barcos/galeonTesoro.jpeg',
+    ]);
+    // La imagen se queda en los pasos siguientes del mismo barco (saludar a la chalupa).
+    expect(vista(elegirOpcion(barco(7).estado, 0, new Dados(1))).imagen).toBe('eventos/barcos/chalupa.jpg');
   });
 
   it('cada resultado del 2d6 lleva a su barco (ya no queda ninguno sin escribir)', () => {
@@ -112,49 +130,30 @@ describe('barco (E008)', () => {
       expect(vista(barco(3)).opciones!.map(o => o.texto)).toEqual(['Saludar', 'Atacar el barco de esclavos', 'Ignorarlo']);
     });
 
-    it('saludar: ver la mercancía (mercado de esclavos, aún pendiente), emboscarlos o despedirte', () => {
-      const saludo = elegirOpcion(barco(3).estado, 0, new Dados(1));
-      expect(vista(saludo).opciones!.map(o => o.texto)).toEqual(['Ver la mercancía', 'Atacarlos por sorpresa', 'Despedirte y volver a tu barco']);
-      let r = elegirOpcion(saludo.estado, 0, new Dados(1));
-      const pendientes = [...r.pendientes];
-      for (let i = 0; i < 5 && !r.terminado; i++) { r = continuarEvento(r.estado, new Dados(1)); pendientes.push(...r.pendientes); }
-      expect(pendientes).toContain('mercado_de_esclavos');
-    });
-
-    it('emboscada: combate por sorpresa, sin huida, contra el matón y el jefe de los esclavistas', () => {
-      const emboscada = elegirOpcion(elegirOpcion(barco(3).estado, 0, new Dados(1)).estado, 1, new Dados(1));
-      expect(vista(emboscada).modo).toBe('combate');
-      const combate = empezarCombateDelEvento(emboscada.estado, new Dados(1)).estado.mundo.combate!;
-      expect(combate.puedeHuir).toBe(false);
-      expect(combate.sorpresa).toBe('nuestra');
-      expect(combate.enemigos.map(e => e.tipo)).toEqual(['maton_esclavista', 'jefe_esclavista']);
-    });
-
-    it('ganar la emboscada: 1d6×10 de oro y eliges qué hacer con los esclavos', () => {
-      const r = ganarAlBarcoDeEsclavos(estadoInicial(), 'emboscada');
-      const oro = r.estado.jugador.oro - estadoInicial().jugador.oro;
-      expect(oro % 10).toBe(0);
-      expect(oro).toBeGreaterThanOrEqual(10);
-      expect(oro).toBeLessThanOrEqual(60);
-      expect(vista(r).opciones!.map(o => o.texto)).toEqual(['Liberarlos', 'Quedártelos para venderlos en un puerto']);
+    it('saludar: lleva directamente al evento de los esclavistas (E082)', () => {
+      const r = elegirOpcion(barco(3).estado, 0, new Dados(1));
+      const pila = r.estado.mundo.pilaEventos.map(m => m.evento);
+      expect(pila).toContain('mercado_de_esclavos');
     });
 
     it('ganar el combate naval: también 1d6×10 de oro y la misma elección', () => {
-      const r = ganarAlBarcoDeEsclavos(estadoInicial(), 'naval');
+      const r = ganarAlBarcoDeEsclavos(estadoInicial());
       expect(r.estado.jugador.oro).toBeGreaterThan(estadoInicial().jugador.oro);
       expect(vista(r).opciones!.map(o => o.texto)).toEqual(['Liberarlos', 'Quedártelos para venderlos en un puerto']);
     });
 
-    it('liberarlos: +3d6 de tripulación y +1 fama, pero la fama solo la primera vez', () => {
+    it('liberarlos: +1d6 de tripulación, +1 fama solo la primera vez y tesoro E036 (como en E082)', () => {
       const conHueco = { ...estadoInicial(), jugador: { ...estadoInicial().jugador, tripulacion: 10 } };
-      const primera = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(conHueco, 'naval').estado, 0, new Dados(1)));
-      expect(primera.estado.jugador.tripulacion).toBeGreaterThanOrEqual(13);
+      const primera = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(conHueco).estado, 0, new Dados(1)));
+      expect(primera.estado.jugador.tripulacion).toBeGreaterThanOrEqual(11);
+      expect(primera.estado.jugador.tripulacion).toBeLessThanOrEqual(16);
       expect(primera.estado.jugador.fama).toBe(1);
       expect(primera.estado.mundo.banderas['esclavos_liberados']).toBe(true);
+      expect(primera.estado.mundo.pilaEventos.some(m => m.evento === 'tesoro')).toBe(true);
 
       const otraVez = { ...primera.estado, jugador: { ...primera.estado.jugador, tripulacion: 10 } };
-      const segunda = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(otraVez, 'naval').estado, 0, new Dados(1)));
-      expect(segunda.estado.jugador.tripulacion).toBeGreaterThanOrEqual(13);
+      const segunda = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(otraVez).estado, 0, new Dados(1)));
+      expect(segunda.estado.jugador.tripulacion).toBeGreaterThanOrEqual(11);
       expect(segunda.estado.jugador.fama).toBe(1);
     });
 
@@ -173,9 +172,9 @@ describe('barco (E008)', () => {
     });
 
     it('venderlos: condición "esclavos en la bodega", que se acumula con un segundo barco de esclavos', () => {
-      const primera = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(estadoInicial(), 'naval').estado, 1, new Dados(1)));
+      const primera = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(estadoInicial()).estado, 1, new Dados(1)));
       expect(primera.estado.jugador.condiciones).toEqual([{ id: 'esclavos_en_la_bodega' }]);
-      const segunda = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(primera.estado, 'naval').estado, 1, new Dados(1)));
+      const segunda = continuar(elegirOpcion(ganarAlBarcoDeEsclavos(primera.estado).estado, 1, new Dados(1)));
       expect(segunda.estado.jugador.condiciones).toEqual([{ id: 'esclavos_en_la_bodega', veces: 2 }]);
     });
   });
@@ -185,13 +184,12 @@ describe('barco (E008)', () => {
       expect(vista(barco(4)).opciones!.map(o => o.texto)).toEqual(['Saludar', 'Atacar el mercante', 'Ignorarlo']);
     });
 
-    it('saludar: comerciar (su tienda, aún pendiente) o despedirte; sin atacar por sorpresa', () => {
+    it('saludar: comerciar (su tienda) o despedirte; sin atacar por sorpresa', () => {
       const saludo = elegirOpcion(barco(4).estado, 0, new Dados(1));
       expect(vista(saludo).opciones!.map(o => o.texto)).toEqual(['Comerciar', 'Despedirte y volver a tu barco']);
       let r = elegirOpcion(saludo.estado, 0, new Dados(1));
-      const pendientes = [...r.pendientes];
-      for (let i = 0; i < 5 && !r.terminado; i++) { r = continuarEvento(r.estado, new Dados(1)); pendientes.push(...r.pendientes); }
-      expect(pendientes).toContain('tienda_del_mercante');
+      for (let i = 0; i < 5 && !r.terminado && vista(r).modo === 'continuar'; i++) r = continuarEvento(r.estado, new Dados(1));
+      expect(vista(r)).toMatchObject({ modo: 'local', local: { tipo: 'tienda', tienda: 'mercante' } });
     });
 
     it('atacar: combate naval; al ganar, +1 fama y 2d6×10 de oro', () => {
@@ -206,12 +204,11 @@ describe('barco (E008)', () => {
   });
 
   describe('5: barco-taberna de Pit', () => {
-    it('no se puede atacar: saludar (la taberna, aún pendiente) o seguir tu rumbo', () => {
+    it('no se puede atacar: saludar (la taberna clandestina, E081) o seguir tu rumbo', () => {
       expect(vista(barco(5)).opciones!.map(o => o.texto)).toEqual(['Saludar', 'Seguir tu rumbo']);
       let r = elegirOpcion(barco(5).estado, 0, new Dados(1));
-      const pendientes = [...r.pendientes];
-      for (let i = 0; i < 5 && !r.terminado; i++) { r = continuarEvento(r.estado, new Dados(1)); pendientes.push(...r.pendientes); }
-      expect(pendientes).toContain('taberna_clandestina');
+      for (let i = 0; i < 5 && !r.terminado && vista(r).modo === 'continuar'; i++) r = continuarEvento(r.estado, new Dados(1));
+      expect(vista(r)).toMatchObject({ titulo: 'Taberna clandestina', modo: 'local' });
     });
   });
 
@@ -237,6 +234,16 @@ describe('barco (E008)', () => {
       expect(comprado.estado.jugador.oro).toBe(5);
       expect(comprado.estado.jugador.comida).toBe(10);
       expect(vista(comprado).texto).toContain('¿Algo más?');
+    });
+
+    it('con la bodega de comida llena (20), comprar sale desactivado; si falta poco, se compra y lo que no cabe se pierde', () => {
+      const llena = saludar({ ...estadoInicial(), jugador: { ...estadoInicial().jugador, oro: 100, comida: 20 } });
+      expect(vista(llena).opciones!.slice(0, 4).map(o => [o.disponible, o.motivo])).toEqual(Array(4).fill([false, 'comida_llena']));
+      const casi = saludar({ ...estadoInicial(), jugador: { ...estadoInicial().jugador, oro: 100, comida: 18 } });
+      expect(vista(casi).opciones![0].disponible).toBe(true);
+      const comprado = elegirOpcion(casi.estado, 0, new Dados(1));
+      expect(comprado.estado.jugador.comida).toBe(20);
+      expect(comprado.estado.jugador.oro).toBe(90);
     });
 
     it('se puede seguir comprando y contratar a un pescador (30 de oro) antes de despedirte', () => {
@@ -381,20 +388,13 @@ describe('barco (E008)', () => {
 const SIN_FIESTA = 2;
 const CON_FIESTA = 1;
 
-/** Gana al barco de esclavos (naval o en la emboscada tras saludar) y deja la ventana en "¿qué haces con los esclavos?". */
-function ganarAlBarcoDeEsclavos(estado: Estado, como: 'naval' | 'emboscada'): ResultadoMotor {
+/** Gana al barco de esclavos en combate naval y deja la ventana en "¿qué haces con los esclavos?". */
+function ganarAlBarcoDeEsclavos(estado: Estado): ResultadoMotor {
   const lanzado = lanzarEventos(estado, ['barco'], conTrampa(3));
-  if (como === 'naval') {
-    const enCombate = empezarCombateDelEvento(elegirOpcion(lanzado.estado, 1, new Dados(1)).estado, new Dados(1)).estado;
-    const ganado = { ...enCombate, mundo: { ...enCombate.mundo, combateNaval: { ...enCombate.mundo.combateNaval!, resultado: 'victoria' as const } } };
-    // Tras el combate naval se lee el resultado (con el oro) y se pulsa "Continuar". Semilla sin la fiesta
-    // del 20 % (si saliera, iría antes de la elección).
-    const cerrado = cerrarCombateDelEvento(ganado, new Dados(SIN_FIESTA));
-    return vista(cerrado).modo === 'continuar' ? continuarEvento(cerrado.estado, new Dados(1)) : cerrado;
-  }
-  const saludo = elegirOpcion(lanzado.estado, 0, new Dados(1));
-  const enCombate = empezarCombateDelEvento(elegirOpcion(saludo.estado, 1, new Dados(1)).estado, new Dados(1)).estado;
-  const combate = enCombate.mundo.combate!;
-  const ganado = { ...enCombate, mundo: { ...enCombate.mundo, combate: { ...combate, resultado: 'victoria' as const, enemigos: combate.enemigos.map(e => ({ ...e, resistencia: 0 })) } } };
-  return cerrarCombateDelEvento(ganado, new Dados(1));
+  const enCombate = empezarCombateDelEvento(elegirOpcion(lanzado.estado, 1, new Dados(1)).estado, new Dados(1)).estado;
+  const ganado = { ...enCombate, mundo: { ...enCombate.mundo, combateNaval: { ...enCombate.mundo.combateNaval!, resultado: 'victoria' as const } } };
+  // Tras el combate naval se lee el resultado (con el oro) y se pulsa "Continuar". Semilla sin la fiesta
+  // del 20 % (si saliera, iría antes de la elección).
+  const cerrado = cerrarCombateDelEvento(ganado, new Dados(SIN_FIESTA));
+  return vista(cerrado).modo === 'continuar' ? continuarEvento(cerrado.estado, new Dados(1)) : cerrado;
 }

@@ -83,6 +83,15 @@ export interface Rama {
   // del evento; si tampoco, uno general según la causa.
   muerte?: string;
 
+  // true = te echan de la casilla donde estás (a pie): queda BLOQUEADA para siempre (no puedes volver a
+  // entrar) y te mandan a una casilla de tierra vecina al azar. A bordo no hace nada. Lo que salte al
+  // llegar se juega antes de seguir. La audiencia con el capitán pirata (E045, 30-nov), en su guarida.
+  echarDeLaCasilla?: true;
+
+  // true = si este evento se juega DENTRO de un local (la taberna), la visita se acaba al volver a él:
+  // te echan a patadas, se te lleva la guardia (beber y bailar, 30-nov).
+  cerrarLocal?: true;
+
   // true = al ir a otro paso, se para en "Continuar" antes de enseñarlo. Sin esto, lo leído se queda
   // arriba y el paso siguiente sale debajo, en la misma pantalla (decidido por el autor el 22-nov).
   pausa?: boolean;
@@ -112,7 +121,24 @@ export interface Paso extends Rama {
 
   // Se tira al entrar en el paso y se guarda mientras dure el evento (ver arriba).
   cantidad?: string;
+
+  // Abre un LOCAL (30-nov): un sitio con varias cosas que hacer, cada una con sus propias reglas (ver
+  // core/eventos/local-taberna.ts). El paso espera hasta que el jugador sale; entonces el evento termina.
+  //   "taberna": la taberna clandestina (E081): elige 2 de 5 (cartas, pulso, contratar un seguidor,
+  //              buscar información y beber y bailar). No gasta el día.
+  local?: TipoDeLocal;
+
+  // Abre una TIENDA (30-nov): su id en data/tiendas/ ("bob", "mercante"). Como el local, el paso espera
+  // hasta que el jugador sale; entonces el evento termina. Ver core/tiendas/tienda.ts.
+  tienda?: string;
+
+  // Otra imagen desde este paso (ruta en public/), en lugar de la del evento. Se queda para los pasos
+  // siguientes del mismo evento. Barco a la vista (E008, 30-nov): una imagen por barco.
+  imagen?: string;
 }
+
+export const TIPOS_DE_LOCAL = ['taberna'] as const;
+export type TipoDeLocal = (typeof TIPOS_DE_LOCAL)[number];
 
 /**
  * Según dónde estés: a bordo de tu barco, en un puerto (la guarida cuenta como puerto) o en cualquier
@@ -173,9 +199,14 @@ export interface Requisitos {
   // No tener más fama que esta (29-nov). La fragata de la marina (E008): con más de 2 de fama no te deja
   // saludarla ni ignorarla: esas opciones salen desactivadas ("Tu fama te precede") y solo queda luchar.
   famaMaxima?: number;
+
+  // Que ese recurso no esté ya al máximo (29-nov): comprar esclavos (E082) con la tripulación completa, o
+  // comida (la chalupa de E008) con la bodega llena, sale desactivado. Si falta poco, se puede comprar y
+  // lo que no cabe se pierde (decidido por el autor).
+  noLleno?: 'tripulacion' | 'comida';
 }
 
-export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima'] as const;
+export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno'] as const;
 
 /** Una tirada del evento: se tira "dado" (más el bonificador) y manda la fila que sale. */
 export interface TiradaDeEvento {
@@ -250,6 +281,11 @@ export interface ChequeoDeEvento {
 
   // Se suma AL DADO: −1 lo hace más fácil, +1 más difícil (como en el pulso).
   modificador?: number;
+
+  // true = se hace SOLO al llegar al paso, sin botón (30-nov): la opción que lleva aquí ya es la decisión
+  // ("Intentar escaquearte" del impuesto del capitán pirata, E045). El dado se ve igual. Vale la trampa de
+  // las tiradas ocultas.
+  alEntrar?: true;
 
   exito: Rama;
   fallo: Rama;

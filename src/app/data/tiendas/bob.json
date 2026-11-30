@@ -1,0 +1,25 @@
+{
+  "id": "bob",
+  "nombre": "El emporio de Bob",
+  "surtidoPorVisita": 6,
+  "vende": [
+    { "tipo": "comida", "precio": 1, "lotes": [1, 5] },
+    { "tipo": "objeto", "objeto": "medicina", "precio": 10, "surtido": true },
+    { "tipo": "objeto", "objeto": "bigote_falso", "precio": 30, "surtido": true },
+    { "tipo": "objeto", "objeto": "loro_parlante", "precio": 60, "surtido": true, "unico": true },
+    { "tipo": "objeto", "objeto": "ron", "precio": 12, "surtido": true },
+    { "tipo": "objeto", "objeto": "mapa_misterioso", "precio": 50, "surtido": true },
+    { "tipo": "objeto", "objeto": "kit_de_reparaciones", "precio": 100, "surtido": true },
+    { "tipo": "objeto", "objeto": "ropajes_caros", "precio": 60, "surtido": true },
+    { "tipo": "objeto", "objeto": "ropajes_de_pirata", "precio": 40, "surtido": true },
+    { "tipo": "objeto", "objeto": "biblia", "precio": 25, "surtido": true },
+    { "tipo": "objeto", "objeto": "red_de_pesca", "precio": 20, "surtido": true },
+    { "tipo": "objeto", "objeto": "perfume", "precio": 35, "surtido": true },
+    { "tipo": "objeto", "objeto": "trampas_de_caza", "precio": 15, "surtido": true },
+    { "tipo": "objeto", "objeto": "barril_de_ron_anejo", "precio": 25, "surtido": true },
+    { "tipo": "objeto", "objeto": "limones_en_salmuera", "precio": 15, "surtido": true },
+    { "tipo": "objeto", "objeto": "cartas_de_recomendacion", "precio": 45, "surtido": true },
+    { "tipo": "objeto", "objeto": "kit_de_tahur", "precio": 50, "surtido": true },
+    { "tipo": "objeto", "objeto": "ayahuasca", "precio": 20, "surtido": true }
+  ]
+}

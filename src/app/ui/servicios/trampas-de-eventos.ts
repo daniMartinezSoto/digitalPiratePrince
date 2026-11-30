@@ -8,13 +8,17 @@ import { Injectable, signal } from '@angular/core';
 // Jugar.hacer con core/dados/trampa-oculta.ts: la primera tirada oculta del botón la gasta.
 @Injectable({ providedIn: 'root' })
 export class TrampasDeEventos {
-  /** El número fijado para la próxima tirada de un evento (null = ninguno: los dados mandan). */
-  readonly proximaTirada = signal<number | null>(null);
+  /**
+   * El número fijado para la próxima tirada de un evento (null = ninguno: los dados mandan).
+   * 30-nov: puede ser una lista para varias tiradas OCULTAS seguidas del mismo botón: [10, 2] = en
+   * "Barco a la vista", un barco pirata (10 en 2d6) y neutral (2 en 1d6).
+   */
+  readonly proximaTirada = signal<number | number[] | null>(null);
 
-  /** Lo usa la ventana al tirar: devuelve el número fijado (si lo hay) y lo borra. */
+  /** Lo usa la ventana al tirar a la vista: devuelve el número fijado (el primero, si es una lista) y lo borra. */
   gastarProximaTirada(): number | null {
-    const numero = this.proximaTirada();
+    const fijado = this.proximaTirada();
     this.proximaTirada.set(null);
-    return numero;
+    return Array.isArray(fijado) ? (fijado[0] ?? null) : fijado;
   }
 }

@@ -83,6 +83,9 @@
                 @case ('continuar') {
                   <button type="button" (click)="continuar()">Continuar</button>
                 }
+                @case ('local') {
+                  @if (v.local?.tipo === 'tienda') { <app-tienda /> } @else { <app-taberna /> }
+                }
               }
             </div>
           </div>

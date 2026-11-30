@@ -48,6 +48,9 @@ Thumbs.db
 /docs/ContextoMapa/iconos/
 /docs/ContextoMapa/mapa.html
 /public/barco/Ship.png
+# Cartas de la baraja (Veilworks): licencia sin confirmar (ver CREDITOS.md)
+/public/cartasPoker/
+/public/cartas/
 
 # Salida de ng test que se guarda para que Claude la lea
 test-salida.txt

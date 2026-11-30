@@ -1,0 +1,11 @@
+/* Pantalla de pruebas: lo justo. */
+.articulos {
+  list-style: none;
+  padding: 0;
+}
+.articulos li {
+  margin: 4px 0;
+}
+.nombre {
+  margin-right: 6px;
+}

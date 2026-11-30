@@ -1,0 +1,28 @@
+{
+  "id": "taberna_clandestina",
+  "titulo": "Taberna clandestina",
+  "imagen": "eventos/taberna.jpg",
+  "libro": "E081",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Subes a bordo del barco-taberna de Pit. Bajo cubierta, entre barriles y farolillos, se apiñan marineros, mercenarios y otros personajes de dudosa reputación. El aire está cargado de humo y de risas ebrias.",
+          "paso": "taberna"
+        },
+        "puerto": {
+          "texto": "Tras una puerta sin cartel, en un sótano del puerto, encuentras una taberna clandestina. El ambiente está cargado de humo y risas ebrias, y el lugar está lleno de marineros, mercenarios y otros personajes de dudosa reputación.",
+          "paso": "taberna"
+        },
+        "otro": {
+          "texto": "En plena espesura, una choza de contrabandistas hace las veces de taberna. Hay ron, música desafinada y una clientela de marineros, mercenarios y otros personajes de dudosa reputación.",
+          "paso": "taberna"
+        }
+      }
+    },
+    "taberna": {
+      "texto": "Puedes hacer dos cosas antes de marcharte.",
+      "local": "taberna"
+    }
+  }
+}

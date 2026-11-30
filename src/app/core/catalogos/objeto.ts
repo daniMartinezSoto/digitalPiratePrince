@@ -83,6 +83,10 @@ export interface Objeto {
   // llena no se gastan para nada).
   soloSiHerido?: boolean;
 
+  // Solo en los activos: solo se puede usar estando en un puerto (las cartas de recomendación: te llevan
+  // ante el gobernador; 30-nov).
+  soloEnPuerto?: true;
+
   // Oro que se obtiene al venderlo (en el mercado de un puerto). Todos los objetos lo tienen,
   // mágicos incluidos. Venderlo no quita la fama que dio al conseguirlo.
   precioVenta: number;

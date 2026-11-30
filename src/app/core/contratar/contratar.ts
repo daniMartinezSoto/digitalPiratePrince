@@ -4,6 +4,7 @@ import { AJUSTES } from '../ajustes/ajustes';
 import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
 import type { Dados } from '../dados/dados';
 import { aplicarEfectos } from '../efectos/aplicar-efectos';
+import type { Cambio } from '../efectos/cambio';
 import type { Estado } from '../estado/estado';
 import type { AccionEnCurso, MarinerosDisponibles, SeguidorEnEspera } from '../estado/mundo';
 import { sortearNombreDeSeguidor } from '../seguidores/crear-seguidor';
@@ -139,18 +140,54 @@ export function buscarSeguidor(estado: Estado, sitio: Sitio, dados: Dados): Resu
     throw new Error(`buscarSeguidor: no se puede (${disponibilidad.motivo})`);
   }
 
-  const tirada = resolverTabla(obtenerTabla('contratar_seguidor'), calcularModificador(estado.jugador, 'contratar_seguidor'), dados);
-  const sale = tirada.efectos.find(e => e.tipo === 'ganar_seguidor');
-
-  if (!sale || sale.tipo !== 'ganar_seguidor') {
+  const { tirada, oferta } = seguidorQueSeOfrece(estado, dados);
+  if (!oferta) {
     // El cartógrafo: un evento en lugar de un seguidor. La acción termina aquí.
     return { estado: cerrarFaseDeAccion(estado, dados), cambios: [], tirada: paraEnsenar(tirada), eventos: tirada.evento ? [tirada.evento] : [] };
   }
-
-  // El nombre se sortea ya (gasta un número), para enseñarlo antes de contratarlo.
-  const nombre = sortearNombreDeSeguidor(sale.seguidor, estado.jugador.seguidores, dados);
-  const enCurso: SeguidorEnEspera = { tipo: 'seguidor', seguidor: sale.seguidor, precio: Math.max(0, precioDe(sale.seguidor) + ajustePrecioSeguidores(estado.jugador)), nombre };
+  const enCurso: SeguidorEnEspera = { tipo: 'seguidor', ...oferta };
   return { estado: conAccionEnCurso(estado, enCurso, dados), cambios: [], tirada: paraEnsenar(tirada), eventos: [] };
+}
+
+/**
+ * 2d6 en la tabla "contratar_seguidor" (con sus bonificadores) y quién se ofrece, con su nombre (sorteado
+ * ya, para enseñarlo) y su precio. Sin oferta = ha salido un evento (el cartógrafo, en tirada.evento).
+ * La usan buscar un seguidor (acción del puerto) y la taberna clandestina (30-nov).
+ */
+export function seguidorQueSeOfrece(estado: Estado, dados: Dados): { tirada: ResultadoTabla; oferta?: { seguidor: string; nombre: string; precio: number } } {
+  const tirada = resolverTabla(obtenerTabla('contratar_seguidor'), calcularModificador(estado.jugador, 'contratar_seguidor'), dados);
+  const sale = tirada.efectos.find(e => e.tipo === 'ganar_seguidor');
+  if (!sale || sale.tipo !== 'ganar_seguidor') return { tirada };
+  const nombre = sortearNombreDeSeguidor(sale.seguidor, estado.jugador.seguidores, dados);
+  return { tirada, oferta: { seguidor: sale.seguidor, nombre, precio: Math.max(0, precioDe(sale.seguidor) + ajustePrecioSeguidores(estado.jugador)) } };
+}
+
+/**
+ * Contrata al que se ofrece: entra (despidiendo a "despedir" si el grupo está lleno) y paga su precio.
+ * entro = false si no ha entrado (grupo lleno sin despedir a nadie): entonces no paga.
+ * Error si no le llega el oro o el despedido no se puede despedir. La usan el puerto y la taberna.
+ */
+export function unirSeguidorPagando(
+  estado: Estado,
+  oferta: { seguidor: string; nombre?: string; precio: number },
+  dados: Dados,
+  despedir?: string,
+): { estado: Estado; cambios: Cambio[]; entro: boolean } {
+  const { seguidor, precio, nombre } = oferta;
+  if (estado.jugador.oro < precio) {
+    throw new Error(`contratar: pide ${precio} y solo tiene ${estado.jugador.oro} de oro`);
+  }
+  if (despedir !== undefined && !seguidoresDespedibles(estado.jugador).some(s => s.id === despedir)) {
+    throw new Error(`contratar: no se puede despedir a "${despedir}"`);
+  }
+  const unirse = aplicarEfectos(
+    estado,
+    [{ tipo: 'ganar_seguidor', seguidor, ...(despedir === undefined ? {} : { despedir }), ...(nombre === undefined ? {} : { nombre }) }],
+    dados,
+  );
+  if (!unirse.cambios.some(c => c.tipo === 'seguidor_se_une')) return { estado: unirse.estado, cambios: unirse.cambios, entro: false };
+  const pago = precio > 0 ? aplicarEfectos(unirse.estado, [{ tipo: 'oro', cantidad: -precio }], dados) : { estado: unirse.estado, cambios: [] };
+  return { estado: pago.estado, cambios: [...unirse.cambios, ...pago.cambios], entro: true };
 }
 
 /** Lo que la interfaz necesita para enseñar al seguidor que espera. */
@@ -181,26 +218,13 @@ export function opcionesDelSeguidor(estado: Estado): OpcionesSeguidor {
  * Error si no le llega el oro o el despedido no se puede despedir.
  */
 export function contratarSeguidor(estado: Estado, dados: Dados, despedir?: string): ResultadoAccion {
-  const { seguidor, precio, nombre } = enCursoDeTipo(estado, 'seguidor', 'contratarSeguidor');
-  if (estado.jugador.oro < precio) {
-    throw new Error(`contratarSeguidor: pide ${precio} y solo tiene ${estado.jugador.oro} de oro`);
-  }
-  if (despedir !== undefined && !seguidoresDespedibles(estado.jugador).some(s => s.id === despedir)) {
-    throw new Error(`contratarSeguidor: no se puede despedir a "${despedir}"`);
-  }
-
-  const unirse = aplicarEfectos(
-    estado,
-    [{ tipo: 'ganar_seguidor', seguidor, ...(despedir === undefined ? {} : { despedir }), ...(nombre === undefined ? {} : { nombre }) }],
-    dados,
-  );
-  if (!unirse.cambios.some(c => c.tipo === 'seguidor_se_une')) {
+  const oferta = enCursoDeTipo(estado, 'seguidor', 'contratarSeguidor');
+  const unido = unirSeguidorPagando(estado, oferta, dados, despedir);
+  if (!unido.entro) {
     // No ha entrado (grupo lleno sin despedir a nadie): sigue esperando, sin pagar.
-    return { estado: conAccionEnCurso(unirse.estado, estado.mundo.accionEnCurso!, dados), cambios: unirse.cambios, eventos: [] };
+    return { estado: conAccionEnCurso(unido.estado, estado.mundo.accionEnCurso!, dados), cambios: unido.cambios, eventos: [] };
   }
-
-  const pago = precio > 0 ? aplicarEfectos(unirse.estado, [{ tipo: 'oro', cantidad: -precio }], dados) : { estado: unirse.estado, cambios: [] };
-  return { estado: terminar(pago.estado, dados), cambios: [...unirse.cambios, ...pago.cambios], eventos: [] };
+  return { estado: terminar(unido.estado, dados), cambios: unido.cambios, eventos: [] };
 }
 
 /** BUSCAR UN SEGUIDOR, paso 2 (alternativa): no lo contrata. La acción termina igual (toca comer). */

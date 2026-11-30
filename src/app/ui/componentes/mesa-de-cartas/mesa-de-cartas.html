@@ -1,0 +1,11 @@
+@if (mesa(); as m) {
+  <app-tapete-de-cartas
+    [mesa]="m"
+    [apuestas]="apuestas()"
+    (apostar)="apostar($event)"
+    (elegir)="elegir($event)"
+    (plantarse)="plantarse()"
+    (levantarse)="levantarse()"
+    (fijarCarta)="fijar($event)"
+  />
+}

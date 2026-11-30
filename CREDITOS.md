@@ -41,6 +41,10 @@ saldrá de aquí. **Al añadir un recurso de otra persona, apuntarlo aquí en el
   (eventos de la botella, el escondite, el escorbuto y la pandemia, el monstruo marino y la tormenta; 26-27 nov).
   **Origen: pendiente de apuntar** (el autor) antes de publicar.
 
+- `public/eventos/barcos/*` (una por barco de E008: fantasma, esclavos, mercante, Pit y Bob, chalupa, fragata,
+  pirata y galeón) y `public/eventos/taberna.jpg` (Taberna
+  clandestina, E081), 30-nov. **Origen: pendiente de apuntar** (el autor) antes de publicar.
+
 ### Iconos de las condiciones (estados)
 - **game-icons.net** — <https://game-icons.net/>, iconos de **Lorc**, **Delapouite**, **Skoll** y **Caro Asercion**.
 - Licencia: **CC BY 3.0** — <https://creativecommons.org/licenses/by/3.0/>. Se pueden usar gratis, también en un juego
@@ -75,6 +79,13 @@ saldrá de aquí. **Al añadir un recurso de otra persona, apuntarlo aquí en el
 | `velas.svg` | Velas nuevas | Sail | Delapouite |
 | `carta.svg` | Mensajes de la botella (y su marca en el mapa) | **pendiente de apuntar** | **pendiente** |
 | `vinculoNativo.svg` | Vínculo nativo | Tribal shield | Delapouite |
+
+### Cartas de la baraja (minijuego "Mayor o menor")
+- **2D Playing Cards**, de **Veilworks** — <https://veilwork.itch.io/2dplayingcards> (hechas para su juego *Penumbra*).
+- Originales en `public/cartasPoker/` (480×640, PNG); las que usa el juego, reducidas a 180×240 en WebP, en
+  `public/cartas/` (30-nov).
+- Licencia: **la página no dice cuál** (ni uso comercial ni crédito; la versión completa es "pon tu precio", desde 2 $).
+  **Pendiente de preguntar al autor.** Mientras tanto, como los iconos del mapa, **fuera del repositorio** (`.gitignore`).
 
 ## Tipografías
 - **Pirata One** (rótulos) e **IM Fell English** (textos del mapa), desde Google Fonts. Licencia SIL Open Font License.

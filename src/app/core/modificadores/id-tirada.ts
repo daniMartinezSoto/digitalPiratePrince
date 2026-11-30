@@ -20,6 +20,8 @@ export const IDS_TIRADA = [
   'huida_naval', // huir de un combate naval (1d6, con 3-6 huyes)
   'tesoro', // la tirada del tesoro (E036): muy mala suerte, −3
   'tesoro_magico', // la tirada del tesoro mágico (E037): muy mala suerte, −3
+  'repetir_dados', // NO se suma a ningún dado: cuántas veces puedes repetir tu dado en cada sesión de dados (el kit de tahúr: 2; 30-nov)
+  'mayor_o_menor', // Mayor o menor: con un bonificador (el kit de tahúr), una carta igual cuenta como acierto (30-nov)
   'rocas', // el paso rocoso (E012): navegante y cartógrafo, +1 cada uno (decidido por el autor el 26-nov)
 ] as const;
 

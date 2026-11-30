@@ -1,0 +1,152 @@
+{
+  "id": "beber_y_bailar",
+  "titulo": "Beber y bailar",
+  "libro": "E081",
+  "pasos": {
+    "inicio": {
+      "texto": "Pides una ronda, y luego otra. La música sube, alguien te saca a bailar y la noche se alarga.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¡Otra ronda!",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Armas tanto escándalo que te ponen una multa de 10 monedas de oro.",
+            "paso": "multa"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Entre trago y trago, alguien te habla de una subasta clandestina.",
+            "llamar": "subasta_secreta"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Compartes mesa con un contrabandista de los bajos fondos.",
+            "llamar": "contrabandista"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Durante la noche haces un gran amigo, que quiere unirse a ti.",
+            "paso": "amigo"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "paso": "la_hija"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Un músico se fija en ti y te compone una canción que se cantará en todas las tabernas.",
+            "efectos": [
+              {
+                "tipo": "fama",
+                "cantidad": 1,
+                "motivo": "Por la canción que te ha compuesto un músico"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "multa": {
+      "opciones": [
+        {
+          "texto": "Pagar la multa (10 de oro)",
+          "requiere": {
+            "oro": 10
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -10
+            }
+          ]
+        },
+        {
+          "texto": "No pagar",
+          "paso": "sin_pagar"
+        }
+      ]
+    },
+    "sin_pagar": {
+      "segun": {
+        "puerto": {
+          "texto": "Un guardia que bebía en un rincón se levanta y te agarra del brazo.",
+          "evento": "guardia",
+          "cerrarLocal": true
+        },
+        "barco": {
+          "texto": "Pit en persona te agarra del cuello y te echa a patadas de su barco.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": -1
+            }
+          ],
+          "cerrarLocal": true
+        },
+        "otro": {
+          "texto": "Los contrabandistas te echan a patadas de la choza.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": -1
+            }
+          ],
+          "cerrarLocal": true
+        }
+      }
+    },
+    "amigo": {
+      "opciones": [
+        {
+          "texto": "Que te acompañe como seguidor",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "al_azar"
+            }
+          ]
+        },
+        {
+          "texto": "Hacerle sitio despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "al_azar"
+            }
+          ]
+        },
+        {
+          "texto": "Despedirte de él al acabar la noche"
+        }
+      ]
+    },
+    "la_hija": {
+      "siTiene": {
+        "id": "carta_de_la_hija_del_gobernador",
+        "si": {
+          "texto": "Entre la gente reconoces a la hija del gobernador, escapada de palacio por un día. Te sonríe: la cita sigue en pie."
+        },
+        "no": {
+          "texto": "Bailas con una joven que resulta ser la hija del gobernador, escapada de palacio por un día. Antes de irse, te cita en un puerto.",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "carta_de_la_hija_del_gobernador"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

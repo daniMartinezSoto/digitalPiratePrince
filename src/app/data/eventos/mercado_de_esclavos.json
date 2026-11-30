@@ -1,0 +1,139 @@
+{
+  "id": "mercado_de_esclavos",
+  "titulo": "Mercado de esclavos",
+  "libro": "E082",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Subes al barco de esclavos. El jefe de los esclavistas abre la escotilla de la bodega y te invita a bajar: decenas de cautivos de África occidental, encadenados, te miran en silencio mientras él presume de su fuerza y sus habilidades.",
+          "paso": "eleccion"
+        },
+        "puerto": {
+          "texto": "En un rincón apartado del puerto encuentras un mercado de esclavos llegados de África occidental. Los comerciantes vociferan los orígenes de su «mercancía», destacando la fuerza y las habilidades de los desafortunados cautivos.",
+          "paso": "eleccion"
+        },
+        "otro": {
+          "texto": "Entre los árboles aparece un campamento de esclavistas. Junto a las tiendas, una fila de cautivos de África occidental espera encadenada mientras sus captores discuten el precio de cada uno.",
+          "paso": "eleccion"
+        }
+      }
+    },
+    "eleccion": {
+      "texto": "Venden los esclavos en lotes de 5, a 20 monedas de oro el lote. Dos esclavistas armados vigilan la mercancía.",
+      "opciones": [
+        {
+          "texto": "Comprar un lote de 5 esclavos (20 de oro)",
+          "requiere": { "oro": 20, "noLleno": "tripulacion" },
+          "efectos": [
+            { "tipo": "oro", "cantidad": -20 },
+            { "tipo": "tripulacion", "cantidad": 5 }
+          ],
+          "paso": "segundo_lote"
+        },
+        {
+          "texto": "Liberar a los esclavos",
+          "paso": "liberar"
+        },
+        {
+          "texto": "Robar los esclavos",
+          "paso": "robar"
+        },
+        {
+          "texto": "Marcharte"
+        }
+      ]
+    },
+    "segundo_lote": {
+      "texto": "Los nuevos tripulantes suben a tu barco. El esclavista se frota las manos: «¿Otro lote, capitán?».",
+      "opciones": [
+        {
+          "texto": "Comprar otro lote de 5 esclavos (20 de oro)",
+          "requiere": { "oro": 20, "noLleno": "tripulacion" },
+          "efectos": [
+            { "tipo": "oro", "cantidad": -20 },
+            { "tipo": "tripulacion", "cantidad": 5 }
+          ],
+          "paso": "tercer_lote"
+        },
+        {
+          "texto": "No comprar más"
+        }
+      ]
+    },
+    "tercer_lote": {
+      "texto": "Al esclavista solo le queda un lote por vender.",
+      "opciones": [
+        {
+          "texto": "Comprar el último lote de 5 esclavos (20 de oro)",
+          "requiere": { "oro": 20, "noLleno": "tripulacion" },
+          "efectos": [
+            { "tipo": "oro", "cantidad": -20 },
+            { "tipo": "tripulacion", "cantidad": 5 }
+          ],
+          "paso": "agotado"
+        },
+        {
+          "texto": "No comprar más"
+        }
+      ]
+    },
+    "agotado": {
+      "texto": "Los nuevos tripulantes suben a tu barco. Ya no quedan más esclavos."
+    },
+    "liberar": {
+      "texto": "Desenvainas delante de todos. Los dos esclavistas echan mano a sus armas.",
+      "combate": {
+        "enemigos": [{ "enemigo": "esclavista", "cantidad": 2 }],
+        "puedeHuir": true,
+        "boton": "¡Romper las cadenas!",
+        "victoria": {
+          "texto": "Los esclavistas caen. Rompes las cadenas y te quedas con el oro de su cofre. Algunos de los liberados se unen a tu tripulación.",
+          "efectos": [
+            { "tipo": "oro", "cantidad": "1d6x10+20" },
+            { "tipo": "tripulacion", "cantidad": "1d6" }
+          ],
+          "paso": "liberados"
+        },
+        "huida": {
+          "texto": "Te retiras antes de que lleguen más esclavistas. Los cautivos siguen encadenados."
+        }
+      }
+    },
+    "liberados": {
+      "siTiene": {
+        "id": "bandera:esclavos_liberados",
+        "si": {
+          "texto": "En agradecimiento, los hombres que has liberado te hacen un obsequio.",
+          "evento": "tesoro"
+        },
+        "no": {
+          "texto": "La historia corre de puerto en puerto: el pirata que rompió las cadenas de un mercado de esclavos. En agradecimiento, los hombres que has liberado te hacen un obsequio.",
+          "efectos": [
+            { "tipo": "fama", "cantidad": 1, "motivo": "Por liberar a los cautivos de un mercado de esclavos" },
+            { "tipo": "bandera", "bandera": "esclavos_liberados" }
+          ],
+          "evento": "tesoro"
+        }
+      }
+    },
+    "robar": {
+      "texto": "Desenvainas delante de todos. Si los esclavistas caen, su mercancía será tuya.",
+      "combate": {
+        "enemigos": [{ "enemigo": "esclavista", "cantidad": 2 }],
+        "puedeHuir": true,
+        "boton": "¡A por la mercancía!",
+        "victoria": {
+          "texto": "Los esclavistas caen. Te quedas con el oro de su cofre y llevas a los cautivos a tu bodega para venderlos en un puerto.",
+          "efectos": [
+            { "tipo": "oro", "cantidad": "1d6x10+20" },
+            { "tipo": "poner_condicion", "condicion": "esclavos_en_la_bodega" }
+          ]
+        },
+        "huida": {
+          "texto": "Te retiras antes de que lleguen más esclavistas."
+        }
+      }
+    }
+  }
+}

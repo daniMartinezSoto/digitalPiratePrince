@@ -8,7 +8,8 @@ import { rangoDeTirada } from '../dados/tirada';
 import { validarEfecto } from '../tablas/rangos/validar-tabla';
 import { DIRECCIONES } from '../mapa/hexagonos';
 import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_BANDERA, REQUISITOS, type Evento } from './evento';
+import { TIENDAS } from '../tiendas/cargar-tiendas';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_BANDERA, REQUISITOS, TIPOS_DE_LOCAL, type Evento } from './evento';
 
 // REVISOR DE EVENTOS (Sprint 10, paso 1). Revisa lo que se escribe en data/eventos/ y devuelve
 // los errores en castellano, todos a la vez. Lista vacía = está bien. No lanza errores.
@@ -30,17 +31,17 @@ const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 const FORMATO_LIBRO = /^E\d{3}$/;
 
 const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'juntarRepetidos', 'pasos', 'libro', 'muerte'];
-const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'llamar', 'muerte', 'pausa'];
+const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla'];
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
-const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene'];
-const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad'];
+const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene', 'local', 'tienda'];
+const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen'];
 const LUGARES_DE_SEGUN = ['barco', 'puerto', 'otro'];
 const MARCA_DE_CANTIDAD = `{${CANTIDAD_DEL_EVENTO}}`;
-const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa'];
+const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa', 'cerrarLocal'];
 const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'oculta', 'sinAmuletoDelDestino', 'filas'];
 const CAMPOS_FILA = ['min', 'max', 'volverATirar', 'saltarSiTiene', 'salvaSi', 'soloNatural', ...CAMPOS_RAMA];
-const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'exito', 'fallo'];
+const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'alEntrar', 'exito', 'fallo'];
 const CAMPOS_COMBATE = ['enemigos', 'encuentro', 'boton', 'botonDelEncuentro', 'puedeHuir', 'noMortal', 'sorpresa', 'victoria', 'huida', 'derrota'];
 const CAMPOS_COMBATE_NAVAL = ['barco', 'boton', 'victoria', 'huida'];
 const SORPRESAS = ['nuestra', 'suya'];
@@ -174,7 +175,7 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
     return [`${donde}: debe ser un objeto con texto, efectos y por dónde se sigue.`];
   }
   const errores: string[] = [...camposQueSobran(paso, CAMPOS_PASO, donde)];
-  const pide = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval'].some(campo => paso[campo] !== undefined);
+  const pide = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'local', 'tienda'].some(campo => paso[campo] !== undefined);
   if (paso['amuletoMaldito'] !== undefined && (paso['amuletoMaldito'] !== true || pide)) {
     errores.push(`${donde}: "amuletoMaldito" solo puede ser true, y no en un paso que pide algo al jugador (ponlo en la rama).`);
   }
@@ -205,6 +206,15 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
   if (paso['combateNaval'] !== undefined) errores.push(...validarCombateNaval(paso['combateNaval'], `${donde}, combate naval`, contexto));
   if (paso['segun'] !== undefined) errores.push(...validarSegun(paso['segun'], `${donde}, según dónde estés`, contexto));
   if (paso['siTiene'] !== undefined) errores.push(...validarSiTiene(paso['siTiene'], `${donde}, si tiene`, contexto));
+  if (paso['imagen'] !== undefined && !esTexto(paso['imagen'])) {
+    errores.push(`${donde}: la imagen debe ser la ruta del dibujo (un texto).`);
+  }
+  if (paso['tienda'] !== undefined && !TIENDAS.some(t => t.id === paso['tienda'])) {
+    errores.push(`${donde}: la tienda "${String(paso['tienda'])}" no existe (están en data/tiendas/: ${TIENDAS.map(t => t.id).join(', ')}).`);
+  }
+  if (paso['local'] !== undefined && !(TIPOS_DE_LOCAL as readonly unknown[]).includes(paso['local'])) {
+    errores.push(`${donde}: el local "${String(paso['local'])}" no existe (válidos: ${TIPOS_DE_LOCAL.join(', ')}).`);
+  }
 
   if (paso['cantidad'] !== undefined) {
     try {
@@ -267,6 +277,12 @@ function validarRama(rama: Objeto, donde: string, contexto: Contexto, conCampos:
     if (!bien) {
       errores.push(`${donde}: "desviar" debe ser { "direccion": una de ${DIRECCIONES.join(', ')}, "pasos": 1 o más }.`);
     }
+  }
+  if (rama['echarDeLaCasilla'] !== undefined && rama['echarDeLaCasilla'] !== true) {
+    errores.push(`${donde}: "echarDeLaCasilla" solo puede ser true (si no hace falta, no lo pongas).`);
+  }
+  if (rama['cerrarLocal'] !== undefined && rama['cerrarLocal'] !== true) {
+    errores.push(`${donde}: "cerrarLocal" solo puede ser true (si no hace falta, no lo pongas).`);
   }
   if (rama['pausa'] !== undefined && (rama['pausa'] !== true || rama['paso'] === undefined)) {
     errores.push(`${donde}: "pausa" solo puede ser true y solo sirve con "paso" (para parar en "Continuar" antes del paso siguiente).`);
@@ -364,6 +380,8 @@ function validarRequisitos(requiere: unknown, donde: string, contexto: Contexto)
       errores.push(`${donde}: el objeto "${String(valor)}" de "sinObjeto" no existe en el catálogo de objetos (data/objetos.json).`);
     } else if (clave === 'puedeSubir' && valor !== 'fuerza' && valor !== 'ingenio') {
       errores.push(`${donde}: "puedeSubir" debe ser "fuerza" o "ingenio".`);
+    } else if (clave === 'noLleno' && valor !== 'tripulacion' && valor !== 'comida') {
+      errores.push(`${donde}: "noLleno" debe ser "tripulacion" o "comida".`);
     } else if (clave === 'famaMaxima' && (!Number.isInteger(valor) || (valor as number) < 0)) {
       errores.push(`${donde}: "famaMaxima" debe ser un número entero de 0 o más.`);
     } else if (clave === 'puedeGanarSeguidor' && valor !== true) {

@@ -253,6 +253,7 @@
     "descripcion": "Llevas esclavos para vender. Al llegar a un puerto te pagarán 100 monedas de oro por cada cargamento.",
     "categoria": "otra",
     "acumulable": true,
+    "imagen": "iconosCondiciones/esclavosBodega.svg",
     "alLlegar": { "lugar": "puerto", "evento": "esclavos_vendidos" }
   },
   {

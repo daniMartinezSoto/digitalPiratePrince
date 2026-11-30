@@ -2,6 +2,7 @@ import type { ResultadoChequeo } from '../chequeos/chequeo';
 import type { EnemigoPedido } from '../combate/combate';
 import type { Cambio } from '../efectos/cambio';
 import type { ResultadoCombate } from './combate';
+import type { JugadaDeMayorOMenor, MesaDeCartas } from './mundo';
 
 // LA PILA DE EVENTOS (Sprint 10, paso 2). Va dentro del estado (mundo.pilaEventos), así que un
 // guardado a mitad de un evento lo conserva: al volver, la ventana sale exactamente donde estaba.
@@ -34,7 +35,57 @@ export interface Lectura {
 
   // true = el evento se ha evitado con la mano de mono (no llega a ocurrir).
   evitado?: boolean;
+
+  // Lo que ha pasado en un LOCAL (la taberna, 30-nov), como datos: la pantalla escribe las frases.
+  local?: ResultadoEnElLocal;
 }
+
+// LOCALES (30-nov): un paso de evento que abre un sitio con varias cosas que hacer, como la taberna
+// clandestina (E081: elige 2 de 5). Mientras se está dentro, el evento sigue en marcha (todo lo demás,
+// bloqueado; se guarda a mitad) y los eventos que salgan dentro se juegan encima y vuelven aquí.
+export type ActividadDeTaberna = 'cartas' | 'pulso' | 'contratar' | 'informacion' | 'beber';
+
+/** Un seguidor que se ofrece en el local (la tabla de buscar seguidor): se contrata a su precio o no. */
+export interface OfertaDeSeguidor {
+  seguidor: string; // id del tipo ("forzudo")
+  nombre: string;
+  precio: number;
+}
+
+export type LocalEnCurso = TabernaEnCurso | TiendaEnCurso;
+
+// Dentro de una tienda (30-nov): "tienda" = su id (data/tiendas/); "compradas" = los artículos (por su
+// número en "vende") que ya ha comprado en esta visita (los objetos, uno por visita).
+export interface TiendaEnCurso {
+  tipo: 'tienda';
+  tienda: string;
+  compradas: number[];
+  // Los artículos del surtido que han salido en esta visita (sorteados al entrar).
+  surtido?: number[];
+  cerrada?: boolean;
+}
+
+export interface TabernaEnCurso {
+  tipo: 'taberna';
+  // Lo que ya ha hecho (en la taberna, 2 distintas como mucho).
+  hechas: ActividadDeTaberna[];
+  // Sentado a la mesa de cartas (hasta levantarse).
+  mesa?: MesaDeCartas;
+  // Un seguidor esperando a que lo contrate o no.
+  seguidor?: OfertaDeSeguidor;
+  // Ha bebido y bailado: al salir, 1d6 oculto y con un 1, borracho (E077).
+  bebido?: boolean;
+  // Le han echado (o se lo ha llevado la guardia): la visita se acaba en cuanto vuelva aquí.
+  cerrada?: boolean;
+}
+
+export type ResultadoEnElLocal =
+  | { actividad: 'pulso'; rival: 'borracho' | 'parroquiano' | 'campeon'; dadoRival: number; apostado: number; gana: boolean }
+  | { actividad: 'cartas'; apostado?: number; carta?: string; jugada?: JugadaDeMayorOMenor; ganancia: number }
+  | { actividad: 'contratar'; seguidor?: string; nombre?: string; precio?: number; evento?: string; contratado?: boolean; rechazado?: boolean }
+  | { actividad: 'informacion' }
+  | { actividad: 'compra'; que: 'comida' | 'objeto' | 'mejora'; id?: string; cantidad?: number; precio: number }
+  | { actividad: 'venta'; objeto: string; precio: number };
 
 /**
  * Por dónde se sigue al pulsar "Continuar" (o solo, si no hay nada que leer):
@@ -101,6 +152,12 @@ export interface MarcoEvento {
   seguidor?: string;
   // Y su tipo ("bruja_vudu"), para "perder_seguidor" con "seguidor": "{seguidor}".
   tipoSeguidor?: string;
+
+  // La imagen que puso un paso (en lugar de la del evento): la de cada barco en E008.
+  imagen?: string;
+
+  // Dentro de un local (la taberna): lo que lleva hecho y lo que tiene a medias.
+  local?: LocalEnCurso;
 
   // Lo leído en pasos anteriores que todavía se enseña encima del actual (al pasar de un paso a otro del
   // mismo evento no hace falta "Continuar"). Se borra en cuanto el jugador pulsa un botón.

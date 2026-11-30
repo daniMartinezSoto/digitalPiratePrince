@@ -1,0 +1,11 @@
+{
+  "id": "mercante",
+  "nombre": "El barco mercante",
+  "vende": [
+    { "tipo": "comida", "precio": 3, "lotes": [5, 10] },
+    { "tipo": "mejora", "condicion": "canones_buenos", "precio": 150 },
+    { "tipo": "mejora", "condicion": "casco_reforzado", "precio": 120 },
+    { "tipo": "mejora", "condicion": "velas_nuevas", "precio": 100 }
+  ],
+  "compraObjetos": 1.5
+}

@@ -1,0 +1,8 @@
+/* Pantalla de pruebas: lo justo. */
+.actividades {
+  list-style: none;
+  padding: 0;
+}
+.actividades li {
+  margin: 4px 0;
+}

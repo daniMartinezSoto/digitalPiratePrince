@@ -1,0 +1,52 @@
+<h3>Mayor o menor</h3>
+@if (barajaMarcada()) {
+  <p><small>Kit de tahúr: con tu baraja marcada, una carta igual cuenta como acierto.</small></p>
+}
+<div class="tapete">
+  @if (mesa().mano; as mano) {
+    <img class="carta" [src]="imagen(mano.carta)" [alt]="nombre(mano.carta)" [title]="nombre(mano.carta)" />
+    <img class="carta" [src]="dorso" alt="Carta boca abajo" />
+  } @else if (mesa().ultima; as u) {
+    <img class="carta" [src]="imagen(u.anterior)" [alt]="nombre(u.anterior)" [title]="nombre(u.anterior)" />
+    <img class="carta" [src]="imagen(u.nueva)" [alt]="nombre(u.nueva)" [title]="nombre(u.nueva)" />
+  } @else {
+    <img class="carta" [src]="dorso" alt="Mazo" />
+  }
+</div>
+
+@if (mesa().ultima; as u) {
+  <p>
+    Salió el {{ nombre(u.nueva) }} (dijiste {{ u.eleccion }}):
+    @switch (u.resultado) {
+      @case ('acierto') { <strong>¡aciertas!</strong>@if (valor(u.anterior) === valor(u.nueva)) { (una carta igual: tu baraja marcada la cuenta como acierto) } }
+      @case ('fallo') { <strong>fallas</strong> y pierdes lo apostado. }
+      @case ('empate') { empate: sigue la mano sin perder nada. }
+    }
+  </p>
+}
+
+@if (mesa().mano; as mano) {
+  <p>
+    Apostado: {{ mano.apostado }} · Aciertos: {{ mano.aciertos }}/{{ maximo }}.
+    ¿La siguiente carta será mayor o menor que el {{ nombre(mano.carta) }}? (El As es la más alta.)
+  </p>
+  <button type="button" (click)="elegir.emit('mayor')">Mayor</button>
+  <button type="button" (click)="elegir.emit('menor')">Menor</button>
+  @if (mano.aciertos > 0) {
+    <button type="button" (click)="plantarse.emit()">Plantarte y cobrar {{ cobraria() }}</button>
+  }
+} @else {
+  <p>Apuesta y sale una carta. Con cada acierto el bote se dobla: plántate o sigue (hasta {{ maximo }}).</p>
+  @for (b of botones(); track b.texto) {
+    <button type="button" [disabled]="!b.disponible" (click)="apostar.emit(b.apuesta)">Apostar {{ b.texto }}</button>
+  }
+  <p><button type="button" (click)="levantarse.emit()">{{ textoLevantarse() }}</button></p>
+}
+
+<p class="trampa">
+  <small>Pruebas: la próxima carta será</small>
+  <select name="trampa-carta" [value]="cartaATrucar()" (change)="cartaATrucar.set($any($event.target).value)">
+    @for (c of cartas; track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+  </select>
+  <button type="button" (click)="fijarCarta.emit(cartaATrucar())">Fijar</button>
+</p>

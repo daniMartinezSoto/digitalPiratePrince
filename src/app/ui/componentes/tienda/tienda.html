@@ -1,0 +1,33 @@
+@if (tienda(); as t) {
+  <h3>{{ t.nombre }}</h3>
+  <ul class="articulos">
+    @for (a of t.articulos; track a.indice) {
+      <li [title]="descripcion(a.articulo)">
+        @if (a.lotes) {
+          <span class="nombre">{{ nombre(a.articulo) }} ({{ a.articulo.precio }} de oro la reserva)</span>
+          @for (l of a.lotes; track l.lote) {
+            <button type="button" [disabled]="!l.disponible" (click)="comprar(a.indice, a.articulo, l.lote)">Comprar {{ l.lote }} ({{ l.precio }})</button>
+          }
+          @if (!a.disponible && a.lotes[0]?.motivo; as motivo) { <small> {{ textoDeMotivo[motivo] }}</small> }
+        } @else {
+          <button type="button" [disabled]="!a.disponible" (click)="comprar(a.indice, a.articulo)">{{ nombre(a.articulo) }} · {{ a.articulo.precio }} de oro</button>
+          @if (a.motivo) { <small> {{ textoDeMotivo[a.motivo] }}</small> }
+        }
+      </li>
+    }
+  </ul>
+
+  @if (t.ventas.length > 0) {
+    <h4>Te compra</h4>
+    <ul class="articulos">
+      @for (v of t.ventas; track v.posicion) {
+        <li>
+          <button type="button" [disabled]="!v.disponible" (click)="vender(v.posicion, v.objeto)">Vender {{ nombreDeObjeto(v.objeto) }} · {{ v.precio }} de oro</button>
+          @if (v.motivo) { <small> Primero tienes que hacer sitio</small> }
+        </li>
+      }
+    </ul>
+  }
+
+  <p><button type="button" (click)="salir()">Salir de la tienda</button></p>
+}

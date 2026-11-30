@@ -22,6 +22,8 @@ import { nombresDeSeguidores } from '../../textos/lineas-del-registro';
 import { etiquetaDeResultado, lecturasDeLaVista, lineasDeEvento, lineasDeLectura, NOMBRE_DE_CARACTERISTICA, TEXTO_DE_MOTIVO_DE_OPCION, textoDeOpcion } from '../../textos/textos-de-eventos';
 import { textoDeMuerte } from '../../textos/textos';
 import type { Lectura } from '../../../core/estado/pila-eventos';
+import { Taberna } from '../taberna/taberna';
+import { Tienda } from '../tienda/tienda';
 
 // LA VENTANA DE EVENTOS (pantalla de pruebas, Sprint 10, paso 5): sale encima del mapa mientras hay
 // un evento en marcha, con el flujo decidido por el autor (CLAUDE.md, sección 8):
@@ -34,6 +36,7 @@ import type { Lectura } from '../../../core/estado/pila-eventos';
 // Sin estilos bonitos: la ventana definitiva irá en la interfaz pulida.
 @Component({
   selector: 'app-ventana-de-evento',
+  imports: [Taberna, Tienda],
   templateUrl: './ventana-de-evento.html',
   styleUrl: './ventana-de-evento.css',
 })
@@ -93,7 +96,8 @@ export class VentanaDeEvento {
   protected readonly etiqueta = etiquetaDeResultado;
 
   protected elegir(indice: number, texto: string): void {
-    this.boton(`Eliges: «${texto}»`, (e, d) => elegirOpcion(e, indice, d));
+    // Con dados: una opción puede llevar a un chequeo que se hace solo ("alEntrar", 30-nov).
+    this.boton(`Eliges: «${texto}»`, (e, d) => elegirOpcion(e, indice, d), true);
   }
 
   protected tirar(): void {

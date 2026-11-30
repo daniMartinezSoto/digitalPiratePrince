@@ -96,6 +96,9 @@ function validarObjeto(objeto: Objeto): string[] {
   if (o['soloConCategoria'] !== undefined && (!(CATEGORIAS_CONDICION as readonly unknown[]).includes(o['soloConCategoria']) || o['tipo'] !== 'activo')) {
     errores.push(`${nombre}: "soloConCategoria" debe ser una categoría de condición (${CATEGORIAS_CONDICION.join(', ')}) y solo vale en objetos activos.`);
   }
+  if (o['soloEnPuerto'] !== undefined && (o['soloEnPuerto'] !== true || o['tipo'] !== 'activo')) {
+    errores.push(`${nombre}: "soloEnPuerto" solo puede ser true y solo vale en objetos activos.`);
+  }
   if (o['soloSiHerido'] !== undefined && (o['soloSiHerido'] !== true || o['tipo'] !== 'activo')) {
     errores.push(`${nombre}: "soloSiHerido" solo puede ser true y solo vale en objetos activos.`);
   }

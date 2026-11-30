@@ -1,4 +1,4 @@
-import { describirCambio, describirTirada, nombreDeEvento, textoDeMotivo, textoDeMuerte } from './textos';
+import { describirCambio, describirTirada, imagenDeCarta, nombreDeCarta, nombreDeEvento, textoDeMotivo, textoDeMuerte } from './textos';
 
 describe('textos de la pantalla', () => {
   it('un recurso que sube o baja, con su "de... a..."', () => {
@@ -72,5 +72,14 @@ describe('textoDeMuerte (por qué has muerto, 22-nov)', () => {
       .toContain('· Por conseguir un objeto mágico: ');
     expect(describirCambio({ tipo: 'recurso', recurso: 'fama', antes: 2, despues: 3, motivo: 'tesoro_enterrado' })).toContain('· Por enterrar un tesoro');
     expect(describirCambio({ tipo: 'recurso', recurso: 'fama', antes: 3, despues: 4, motivo: 'campeon_de_pulsos' })).toContain('· Por vencer al campeón de pulsos');
+  });
+});
+
+describe('nombre e imagen de las cartas (30-nov)', () => {
+  it('"hearts_Q" → "Q de corazones"; el As, con su nombre', () => {
+    expect(nombreDeCarta('hearts_Q')).toBe('Q de corazones');
+    expect(nombreDeCarta('spades_A')).toBe('As de picas');
+    expect(nombreDeCarta('clubs_10')).toBe('10 de tréboles');
+    expect(imagenDeCarta('diamonds_7')).toBe('cartas/diamonds_7.webp');
   });
 });

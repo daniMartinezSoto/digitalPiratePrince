@@ -5,6 +5,7 @@ import { Luchar } from '../../servicios/luchar';
 import { CombateNaval } from '../combate-naval/combate-naval';
 import { Marineros } from '../marineros/marineros';
 import { Mercado } from '../mercado/mercado';
+import { MesaDeCartas } from '../mesa-de-cartas/mesa-de-cartas';
 import { MesaDeDados } from '../mesa-de-dados/mesa-de-dados';
 import { SeguidorEnEspera } from '../seguidor-en-espera/seguidor-en-espera';
 
@@ -12,15 +13,16 @@ import { SeguidorEnEspera } from '../seguidor-en-espera/seguidor-en-espera';
 // se resuelve en una ventana como la de los eventos, no en el panel de la derecha. En el panel se
 // quedan solo elegir la acción, el inventario, comer y dormir.
 // Aquí salen las acciones a medias (el mercado, los marineros, el seguidor que quiere unirse a ti,
-// la mesa de dados) y el combate naval. Las piezas son las de siempre: solo cambia dónde se pintan.
+// la mesa de dados, la de cartas) y el combate naval. Las piezas son las de siempre: solo cambia dónde se pintan.
 
-type QueHay = 'mercado' | 'marineros' | 'seguidor' | 'dados' | 'naval';
+type QueHay = 'mercado' | 'marineros' | 'seguidor' | 'dados' | 'cartas' | 'naval';
 
 const TITULO: Record<QueHay, string> = {
   mercado: 'Mercado',
   marineros: 'Marineros en el puerto',
   seguidor: 'Alguien quiere unirse a ti',
   dados: 'Mesa de dados',
+  cartas: 'Mesa de cartas',
   naval: 'Combate naval',
 };
 
@@ -30,7 +32,7 @@ const IMAGEN: Partial<Record<QueHay, string>> = {};
 
 @Component({
   selector: 'app-ventana-de-accion',
-  imports: [Mercado, Marineros, SeguidorEnEspera, MesaDeDados, CombateNaval],
+  imports: [Mercado, Marineros, SeguidorEnEspera, MesaDeDados, MesaDeCartas, CombateNaval],
   templateUrl: './ventana-de-accion.html',
   styleUrl: './ventana-de-accion.css',
 })

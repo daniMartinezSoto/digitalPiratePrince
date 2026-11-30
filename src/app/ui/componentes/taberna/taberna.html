@@ -1,0 +1,46 @@
+@if (local(); as l) {
+  @if (l.mesa) {
+    <app-tapete-de-cartas
+      [mesa]="l.mesa"
+      [apuestas]="l.apuestas"
+      textoLevantarse="Levantarte y volver a la taberna"
+      (apostar)="apostar($event)"
+      (elegir)="elegir($event)"
+      (plantarse)="plantarse()"
+      (levantarse)="levantarse()"
+      (fijarCarta)="fijarCarta($event)"
+    />
+  } @else if (l.seguidor; as s) {
+    <p>
+      <strong>{{ s.nombre }}</strong> ({{ nombreDeTipo(s.seguidor) }}) quiere unirse a ti por {{ s.precio }} de oro.
+    </p>
+    @if (s.hayQueDespedir) {
+      <p>Tu grupo está lleno: para contratarlo tienes que despedir a alguien.</p>
+      @for (d of despedibles(); track d.id) {
+        <button type="button" [disabled]="!s.disponible" (click)="contratar(d.id)">Despedir a {{ d.nombre }} ({{ nombreDeTipo(d.tipo) }}) y contratarlo</button>
+      }
+    } @else {
+      <button type="button" [disabled]="!s.disponible" (click)="contratar()">Contratarlo ({{ s.precio }} de oro)@if (!s.disponible) { (No tienes oro) }</button>
+    }
+    <button type="button" (click)="rechazar()">No, gracias</button>
+  } @else if (eligiendoApuestaDelPulso()) {
+    <p>¿Cuánto apuestas en el pulso?</p>
+    @for (b of l.apuestas; track b.apuesta) {
+      <button type="button" [disabled]="!b.disponible" (click)="pulso(b.apuesta)">Apostar {{ textoDeApuesta(b.apuesta, b.cantidad) }}</button>
+    }
+    <button type="button" (click)="eligiendoApuestaDelPulso.set(false)">Mejor no</button>
+  } @else {
+    <p>
+      @if (l.quedan > 0) { Te quedan {{ l.quedan }} de 2. } @else { Ya has hecho dos cosas. }
+    </p>
+    <ul class="actividades">
+      @for (a of l.actividades; track a.actividad) {
+        <li>
+          <button type="button" [disabled]="!a.disponible" (click)="hacer(a.actividad)">{{ nombreDeActividad[a.actividad] }}</button>
+          @if (a.motivo) { <small> {{ textoDeMotivo[a.motivo] }}</small> }
+        </li>
+      }
+    </ul>
+    <p><button type="button" (click)="salir()">Salir de la taberna</button></p>
+  }
+}

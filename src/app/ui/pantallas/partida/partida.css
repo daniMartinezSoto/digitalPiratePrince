@@ -20,6 +20,10 @@
 .barra .fila {
   display: flex;
   flex-wrap: wrap;
+  /* Siempre la altura de un icono de condición (22px + margen): si no, al ponerse o quitarse la única
+     condición con icono (esclavos en la bodega al llegar a puerto) la barra cambia de alto, el mapa se
+     redimensiona, se repinta entero y da un tirón a mitad del viaje (30-nov). */
+  min-height: 26px;
   gap: 0 6px;
   align-items: baseline;
 }

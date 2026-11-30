@@ -2,7 +2,7 @@ import { cerrarCombate, iniciarCombate } from '../combate/combate';
 import { cerrarCombateNaval, EVENTO_FIESTA, iniciarCombateNaval } from '../combate-naval/combate-naval';
 import { chequeo } from '../chequeos/chequeo';
 import { AJUSTES } from '../ajustes/ajustes';
-import { estaProhibido, fuerzaActual, ingenioActual } from '../condiciones/consultas';
+import { estaProhibido, fuerzaActual, ingenioActual, tripulacionMaxActual } from '../condiciones/consultas';
 import { tieneCondicion } from '../condiciones/condiciones-vigentes';
 import { calcularModificador } from '../modificadores/calcular-modificador';
 import type { Dados } from '../dados/dados';
@@ -25,7 +25,11 @@ import { sitioActual } from '../mapa/sitio-actual';
 import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldito';
-import { desviar } from '../viaje/mover';
+import { desviar, echarAVecinaAlAzar } from '../viaje/mover';
+import { conMarca } from '../estado/marcas';
+import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
+import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
+import { obtenerTienda } from '../tiendas/cargar-tiendas';
 import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_BANDERA, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
@@ -99,7 +103,7 @@ export interface OpcionVisible {
   // Por qué no se puede elegir: ya llevas ese objeto, el grupo está lleno, algo prohíbe nuevos
   // seguidores (hedor nauseabundo), ya estás al máximo, ese evento (de una sola vez) ya ocurrió o no
   // tienes oro suficiente.
-  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama';
+  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena';
 }
 
 /**
@@ -112,12 +116,14 @@ export interface OpcionVisible {
  *   combate:          "Luchar" (empieza el combate normal).
  *   combate_naval:    "Luchar" (empieza el combate naval).
  *   en_combate:       la ventana se aparta: se está jugando el combate que lanzó el evento.
+ *   local:            dentro de un local (30-nov): la taberna (sus cosas que hacer, la mesa de cartas, el
+ *                     seguidor que se ofrece...) o una tienda (comprar y vender); y "Salir" (ver "local").
  *   continuar:        hay algo que leer; "Continuar".
  *   muerte:           la partida ha terminado en mitad del evento (has muerto): se lee lo que ha pasado
  *                     y por qué has muerto; la pantalla pone "Ver el final".
  */
 export interface VistaDelEvento {
-  modo: 'muerte' | 'empezar' | 'opciones' | 'tirada' | 'elegir_resultado' | 'chequeo' | 'combate' | 'combate_naval' | 'en_combate' | 'continuar';
+  modo: 'muerte' | 'empezar' | 'opciones' | 'tirada' | 'elegir_resultado' | 'chequeo' | 'combate' | 'combate_naval' | 'en_combate' | 'continuar' | 'local';
   titulo: string;
   imagen?: string;
 
@@ -143,6 +149,9 @@ export interface VistaDelEvento {
   chequeo?: { caracteristica: 'fuerza' | 'ingenio'; modificador: number; boton?: string };
   combate?: { enemigos: { enemigo: string; cantidad?: number | string }[]; boton?: string };
   combateNaval?: { barco: string; boton?: string };
+
+  // Dentro de un local: qué se puede hacer y lo que hay a medias.
+  local?: VistaDeLaTaberna | VistaDeLaTienda;
 
   // Usos que le quedan a la mano de mono (solo en el modo "empezar").
   manoDeMono?: number;
@@ -173,7 +182,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
   const evento = buscarEvento(eventos, marco.evento);
   const base = {
     titulo: evento.titulo,
-    ...(evento.imagen !== undefined ? { imagen: evento.imagen } : {}),
+    ...((marco.imagen ?? evento.imagen) !== undefined ? { imagen: marco.imagen ?? evento.imagen } : {}),
     miga: pila.filter((m, i) => !m.porEmpezar || i === pila.length - 1).map(m => buscarEvento(eventos, m.evento).titulo),
     lectura: marco.lectura,
     anteriores: marco.anteriores ?? [],
@@ -201,6 +210,10 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
   }
 
   // El paso espera al jugador.
+  if (marco.local) {
+    const local = marco.local.tipo === 'taberna' ? vistaDeLaTaberna(estado, marco.local) : vistaDeLaTienda(estado, marco.local);
+    return { ...base, modo: 'local', texto, local };
+  }
   if (marco.eligiendoResultado) {
     return { ...base, modo: 'elegir_resultado', texto, resultados: resultadosPosibles(paso, eventos) };
   }
@@ -647,6 +660,11 @@ function avanzar(t: Trabajo, dados: Dados): ResultadoMotor {
       entrarEnEvento(t, marco, dados);
       continue;
     }
+    if (marco.siguiente === null && marco.local?.cerrada) {
+      // Le han echado del local (o se lo ha llevado la guardia) en un evento de dentro: la visita se acaba.
+      salirDelLocal(t, marco, dados);
+      continue;
+    }
     if (marco.esperando || marco.siguiente === null) break;
     if (hayAlgoQueLeer(marco.lectura) || (marco.anteriores?.length ?? 0) > 0) {
       // Al pasar a otro paso del mismo evento no hace falta "Continuar": lo leído se queda arriba.
@@ -727,6 +745,14 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   }
   const { cambios, llamarAntes } = aplicarConAmuleto(t, paso, dados, paso.muerte);
   const texto = conHuecos(paso.texto, marco);
+  if (paso.cerrarLocal) cerrarLocalDeDebajo(t);
+  if (paso.local) marco.local = { tipo: paso.local, hechas: [] };
+  if (paso.tienda) {
+    // El surtido de esta visita se sortea al entrar (Bob: 6 de su lista).
+    const surtido = sortearSurtido(t.estado, obtenerTienda(paso.tienda), dados);
+    marco.local = { tipo: 'tienda', tienda: paso.tienda, compradas: [], ...(surtido.length > 0 ? { surtido } : {}) };
+  }
+  if (paso.imagen) marco.imagen = paso.imagen;
 
   if (paso.segun || paso.siTiene) {
     // Según dónde estés, o según si llevas algo: se sigue solo por la rama que toque (la que no está
@@ -735,6 +761,7 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
       ? paso.segun[dondeEstas(t.estado)] ?? {}
       : (idsSiTiene.some(id => llevaOTiene(t.estado, id)) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
     const deLaRama = aplicarConAmuleto(t, rama, dados, rama.muerte ?? paso.muerte);
+    if (rama.cerrarLocal) cerrarLocalDeDebajo(t);
     const textos = [texto, conHuecos(rama.texto, marco)].filter((x): x is string => x !== undefined);
     marco.lectura = { ...(textos.length > 0 ? { texto: textos.join('\n\n') } : {}), cambios: [...cambios, ...deLaRama.cambios] };
     marco.siguiente = conLlamadas([...llamarAntes, ...deLaRama.llamarAntes], siguienteDe(rama));
@@ -750,6 +777,12 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   if ((marco.tiradaOculta || paso.tirada?.oculta) && paso.tirada) {
     delete marco.tiradaOculta;
     tirarAOcultas(t, paso.tirada, dados);
+  }
+  // Chequeo "alEntrar": se hace ya, sin botón (el dado sí se enseña).
+  if (paso.chequeo?.alEntrar) {
+    const definicion = paso.chequeo;
+    const resultado = chequeo(t.estado.jugador, definicion.caracteristica, definicion.modificador ?? 0, dados, gastarTrampaOculta(dados, 1, 6) ?? undefined);
+    llegarARama(t, resultado.superado ? definicion.exito : definicion.fallo, dados, { chequeo: resultado });
   }
 }
 
@@ -790,6 +823,15 @@ function aplicarConAmuleto(
   const alLlegar: string[] = [];
   if (rama.desviar && !t.estado.mundo.finPartida) {
     const movimiento = desviar(t.estado, rama.desviar.direccion, rama.desviar.pasos, dados);
+    t.estado = movimiento.estado;
+    t.cambios.push(...movimiento.cambios);
+    cambios.push(...movimiento.cambios);
+    alLlegar.push(...movimiento.eventos);
+  }
+  // "echarDeLaCasilla": la casilla queda bloqueada y te mandan a una vecina (solo a pie).
+  if (rama.echarDeLaCasilla && !t.estado.mundo.finPartida && dondeEstas(t.estado) !== 'barco') {
+    const bloqueada = conMarca(t.estado, 'casilla_bloqueada', { ...t.estado.mundo.posicion });
+    const movimiento = echarAVecinaAlAzar(bloqueada, dados);
     t.estado = movimiento.estado;
     t.cambios.push(...movimiento.cambios);
     cambios.push(...movimiento.cambios);
@@ -853,6 +895,7 @@ function llegarARama(
     return;
   }
   const aplicado = aplicarConAmuleto(t, rama, dados, rama.muerte, extra.tirada?.dados);
+  if (rama.cerrarLocal) cerrarLocalDeDebajo(t);
   const cambios = [...(extra.cambios ?? []), ...aplicado.cambios];
   const texto = conHuecos(rama.texto, marco);
   marco.lectura = { ...extra, ...(texto !== undefined ? { texto } : {}), cambios };
@@ -868,8 +911,34 @@ function siguienteDe(rama: Rama): Siguiente {
 }
 
 function esperaAlJugador(paso: Paso): boolean {
-  return paso.opciones !== undefined || paso.tirada !== undefined || paso.chequeo !== undefined || paso.combate !== undefined || paso.combateNaval !== undefined;
+  return (
+    paso.opciones !== undefined || paso.tirada !== undefined || paso.chequeo !== undefined || paso.combate !== undefined || paso.combateNaval !== undefined || paso.local !== undefined || paso.tienda !== undefined
+  );
 }
+
+/** "cerrarLocal": el local más cercano de debajo (la taberna donde se está bebiendo) se cierra al volver a él. */
+function cerrarLocalDeDebajo(t: Trabajo): void {
+  for (let i = t.pila.length - 2; i >= 0; i--) {
+    const local = t.pila[i].local;
+    if (local) {
+      local.cerrada = true;
+      return;
+    }
+  }
+}
+
+/**
+ * Sale del local y el evento termina. De la taberna: si bebió y bailó, 1d6 oculto (vale la trampa de las
+ * tiradas ocultas): con un 1, la borrachera (E077) ocupa el lugar de la taberna.
+ */
+function salirDelLocal(t: Trabajo, marco: MarcoEvento, dados: Dados): void {
+  const local = marco.local;
+  delete marco.local;
+  const borracho = local?.tipo === 'taberna' && local.bebido === true && (gastarTrampaOculta(dados, 1, 6) ?? dados.tirar('1d6').total) === 1;
+  marco.siguiente = borracho ? { tipo: 'evento', evento: EVENTO_BORRACHO } : { tipo: 'fin' };
+}
+
+const EVENTO_BORRACHO = 'borracho';
 
 /**
  * Resuelve los dados de los efectos y los aplica. Devuelve los cambios reales.
@@ -1042,6 +1111,13 @@ function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly
     const necesario = oro === CANTIDAD_DEL_EVENTO ? (huecos?.cantidad ?? 0) : oro;
     if (estado.jugador.oro < necesario) return { texto: opcion.texto, disponible: false, motivo: 'sin_oro' };
   }
+  const noLleno = opcion.requiere?.noLleno;
+  if (noLleno === 'tripulacion' && estado.jugador.tripulacion >= tripulacionMaxActual(estado.jugador)) {
+    return { texto: opcion.texto, disponible: false, motivo: 'tripulacion_completa' };
+  }
+  if (noLleno === 'comida' && estado.jugador.comida >= AJUSTES.comidaMaxima) {
+    return { texto: opcion.texto, disponible: false, motivo: 'comida_llena' };
+  }
   const famaMaxima = opcion.requiere?.famaMaxima;
   if (famaMaxima !== undefined && estado.jugador.fama > famaMaxima) return { texto: opcion.texto, disponible: false, motivo: 'demasiada_fama' };
   const puedeSubir = opcion.requiere?.puedeSubir;
@@ -1104,3 +1180,11 @@ function pasoDe(evento: Evento, nombre: string): Paso {
 function comprobarQueSigueLaPartida(estado: Estado, quien: string): void {
   if (estado.mundo.finPartida) throw new Error(`${quien}: la partida ya ha terminado`);
 }
+
+// ---------------------------------------------------------------------------
+// Para los locales (core/eventos/local-taberna.ts), que son parte del motor pero viven en su archivo.
+// No usar desde fuera de core/eventos/.
+// ---------------------------------------------------------------------------
+
+export type { Trabajo as TrabajoDelMotor };
+export { avanzar as avanzarElMotor, cima as cimaDeLaPila, salirDelLocal, terminar as terminarElTrabajo, trabajoEsperando };

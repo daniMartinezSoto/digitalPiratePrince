@@ -4,6 +4,7 @@ import { tripulacionMaxActual, condicionesQueProhiben, maximoSeguidoresActual } 
 import type { Estado } from '../estado/estado';
 import { motivoParaNoDescansarEnMonasterio, motivoParaNoRezar } from '../monasterio/monasterio';
 import { motivoParaNoJugarALosDados } from '../guarida/dados';
+import { motivoParaNoJugarALasCartas } from '../guarida/cartas';
 import { motivoParaNoEcharPulso } from '../guarida/pulso';
 import { motivoParaNoPedirAudiencia } from './audiencia';
 import { motivoParaNoBuscar } from './buscar-informacion';
@@ -37,7 +38,7 @@ import { hayEventoEnCurso } from '../eventos/una-vez';
 //   solo_puerto_aldea_o_guarida: solicitar audiencia solo donde hay alguien que mande.
 //   audiencia_ya_concedida: aquí ya te concedieron audiencia ("Ya te concedieron audiencia aquí").
 //   audiencia_vetada: aquí ofendiste ("Aquí no quieren volver a verte").
-//   solo_guarida:  jugar a los dados y echar un pulso, solo en guaridas piratas.
+//   solo_guarida:  jugar a los dados, a las cartas y echar un pulso, solo en guaridas piratas.
 //   sin_naufragio, sin_ruinas: aquí no hay naufragio / ruinas.
 //   ya_explorado:  este naufragio o estas ruinas ya se exploraron ("Ya has registrado estas ruinas").
 //   sin_artista:   mendigar necesita un artista en el grupo.
@@ -145,6 +146,7 @@ function accionesSegunElSitio(estado: Estado, sitio: Sitio): AccionDisponible[] 
     disponibilidadDeBuscar(estado, sitio),
     disponibleONo('solicitar_audiencia', motivoParaNoPedirAudiencia(estado, sitio)),
     disponibleONo('jugar_a_los_dados', motivoParaNoJugarALosDados(estado, sitio)),
+    disponibleONo('jugar_a_las_cartas', motivoParaNoJugarALasCartas(estado, sitio)),
     disponibleONo('echar_un_pulso', motivoParaNoEcharPulso(estado, sitio)),
     disponibleONo('investigar_naufragio', motivoParaNoExplorar(estado, sitio, 'investigar_naufragio')),
     disponibleONo('registrar_ruinas', motivoParaNoExplorar(estado, sitio, 'registrar_ruinas')),

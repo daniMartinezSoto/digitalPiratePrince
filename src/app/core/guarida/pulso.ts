@@ -3,7 +3,6 @@ import { chequeo, type ResultadoChequeo } from '../chequeos/chequeo';
 import type { Dados } from '../dados/dados';
 import { aplicarEfectos } from '../efectos/aplicar-efectos';
 import type { Estado } from '../estado/estado';
-import { conMarca, hayMarca } from '../estado/marcas';
 import type { Efecto } from '../tablas/efecto';
 import { cantidadApostada, puedeApostar, type Apuesta } from './apuestas';
 
@@ -11,8 +10,11 @@ import { cantidadApostada, puedeApostar, type Apuesta } from './apuestas';
 // Sacada de la taberna clandestina (E081). Se apuesta y 1d6 dice quién se sienta enfrente:
 //   1-2 un borracho (−1 al dado) · 3-4 un parroquiano (tirada normal) · 5-6 el campeón de pulsos (+1 al dado).
 // Después, chequeo de Fuerza con ese modificador: si lo superas ganas lo apostado; si no, lo pierdes.
-// Si ganas al campeón, además +1 de fama, y queda la marca "campeon_vencido" en la guarida:
-// el campeón ya no vuelve a salir allí y el 3-4 pasa a ser 3-6 (decidido por el autor, contra el abuso).
+// Si ganas al campeón, además +1 de fama, pero SOLO LA PRIMERA VEZ EN TODA LA PARTIDA (bandera
+// "campeon_de_pulsos_vencido"; unificado con la taberna clandestina por el autor el 30-nov). Después el
+// campeón sigue saliendo (5-6) y se le puede ganar la apuesta, sin fama. Antes, la marca "campeon_vencido"
+// lo quitaba de esa guarida; en las partidas viejas, esa marca cuenta como haberle ganado ya.
+// Las reglas del pulso en sí (pulsoContraUnRival) las usa también la taberna, que no gasta el día.
 
 export type RivalDePulso = 'borracho' | 'parroquiano' | 'campeon';
 
@@ -35,12 +37,39 @@ export function motivoParaNoEcharPulso(estado: Estado, sitio: Sitio): MotivoPara
   return puedeApostar(estado) ? undefined : 'sin_oro';
 }
 
-/** Quién se sienta, según el dado. Con el campeón ya vencido en esta guarida, el 5-6 también es un parroquiano. */
-export function rivalDePulso(dado: number, campeonVencido: boolean): RivalDePulso {
+export const BANDERA_CAMPEON_VENCIDO = 'campeon_de_pulsos_vencido';
+
+/** Quién se sienta, según el dado: 1-2 un borracho, 3-4 un parroquiano, 5-6 el campeón. */
+export function rivalDePulso(dado: number): RivalDePulso {
   if (dado <= 2) {
     return 'borracho';
   }
-  return dado >= 5 && !campeonVencido ? 'campeon' : 'parroquiano';
+  return dado >= 5 ? 'campeon' : 'parroquiano';
+}
+
+/** ¿Ya le ganó al campeón alguna vez? (La bandera; en partidas viejas, la marca de una guarida.) */
+export function campeonYaVencido(estado: Estado): boolean {
+  return estado.mundo.banderas[BANDERA_CAMPEON_VENCIDO] === true || estado.mundo.marcas.some(m => m.tipo === 'campeon_vencido');
+}
+
+export type PulsoJugado = Omit<ResultadoPulso, 'eventos'>;
+
+/**
+ * Las reglas del pulso, sin la acción del día: con lo apostado (ya comprobado), 1d6 dice quién se sienta y
+ * después el chequeo de Fuerza con su modificador. Cobra o paga; +1 fama la primera vez que gana al campeón.
+ */
+export function pulsoContraUnRival(estado: Estado, apostado: number, dados: Dados): PulsoJugado {
+  const dadoRival = dados.tirar('1d6').total;
+  const rival = rivalDePulso(dadoRival);
+  const resultadoChequeo = chequeo(estado.jugador, 'fuerza', MODIFICADOR_DEL_RIVAL[rival], dados);
+
+  const gana = resultadoChequeo.superado;
+  const efectos: Efecto[] = [{ tipo: 'oro', cantidad: gana ? apostado : -apostado }];
+  if (gana && rival === 'campeon' && !campeonYaVencido(estado)) {
+    efectos.push({ tipo: 'fama', cantidad: 1, motivoDelJuego: 'campeon_de_pulsos' }, { tipo: 'bandera', bandera: BANDERA_CAMPEON_VENCIDO });
+  }
+  const resultado = aplicarEfectos(estado, efectos, dados);
+  return { estado: resultado.estado, cambios: resultado.cambios, rival, dadoRival, chequeo: resultadoChequeo, apostado };
 }
 
 /**
@@ -54,26 +83,6 @@ export function echarUnPulso(estado: Estado, sitio: Sitio, apuesta: Apuesta, dad
     throw new Error(`echarUnPulso: no se puede (${motivo})`);
   }
   const apostado = cantidadApostada(estado, apuesta, 'echarUnPulso');
-
-  const dadoRival = dados.tirar('1d6').total;
-  const rival = rivalDePulso(dadoRival, hayMarca(estado, 'campeon_vencido', sitio.hex));
-  const resultadoChequeo = chequeo(estado.jugador, 'fuerza', MODIFICADOR_DEL_RIVAL[rival], dados);
-
-  const gana = resultadoChequeo.superado;
-  const efectos: Efecto[] = [{ tipo: 'oro', cantidad: gana ? apostado : -apostado }];
-  if (gana && rival === 'campeon') {
-    efectos.push({ tipo: 'fama', cantidad: 1, motivoDelJuego: 'campeon_de_pulsos' });
-  }
-  const resultado = aplicarEfectos(estado, efectos, dados);
-  const actual = gana && rival === 'campeon' ? conMarca(resultado.estado, 'campeon_vencido', sitio.hex) : resultado.estado;
-
-  return {
-    estado: cerrarFaseDeAccion(actual, dados),
-    cambios: resultado.cambios,
-    eventos: [],
-    rival,
-    dadoRival,
-    chequeo: resultadoChequeo,
-    apostado,
-  };
+  const jugado = pulsoContraUnRival(estado, apostado, dados);
+  return { ...jugado, estado: cerrarFaseDeAccion(jugado.estado, dados), eventos: [] };
 }

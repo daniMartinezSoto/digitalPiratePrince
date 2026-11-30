@@ -8,6 +8,18 @@ import { guardarPartida } from '../guardado/guardar-partida';
 import { leerPartida } from '../guardado/leer-partida';
 import { crearPartida } from '../partida/crear-partida';
 import { EVENTOS, existeEvento } from './cargar-eventos';
+import { seguidoresDespedibles } from '../seguidores/consultas';
+import {
+  apostarEnLaTaberna,
+  contratarEnLaTaberna,
+  elegirEnLaTaberna,
+  hacerEnLaTaberna,
+  levantarseEnLaTaberna,
+  plantarseEnLaTaberna,
+  rechazarEnLaTaberna,
+  salirDeLaTaberna,
+} from './local-taberna';
+import { comprarEnLaTienda, salirDeLaTienda, venderEnLaTienda } from './local-tienda';
 import {
   cerrarCombateDelEvento,
   continuarEvento,
@@ -77,6 +89,8 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       ...estado.jugador,
       oro: s.oro,
       vida: s.vidaUno ? 1 : estado.jugador.vida,
+      // Con objetos, tripulación a 20: hueco para comprar los 3 lotes de esclavos (E082, 30-nov).
+      tripulacion: s.objetos ? 20 : estado.jugador.tripulacion,
       inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
       seguidores: s.objetos ? [BARBERO] : [],
       condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }] : estado.jugador.condiciones,
@@ -173,9 +187,58 @@ function pulsarAlAzar(estado: Estado, dados: Dados, azar: Dados, donde: string):
     case 'continuar':
       return continuarEvento(estado, dados);
 
+    case 'local':
+      return pulsarEnLaTabernaAlAzar(estado, vista, dados, azar, donde);
+
     case 'muerte':
       throw new Error(`${donde}: la partida ya ha terminado`);
   }
+}
+
+/** Dentro de la taberna (30-nov): la mesa de cartas, el seguidor que espera o una de las 5 cosas (o salir). */
+function pulsarEnLaTabernaAlAzar(estado: Estado, vista: NonNullable<ReturnType<typeof vistaDelEvento>>, dados: Dados, azar: Dados, donde: string): ResultadoMotor {
+  const local = vista.local;
+  if (!local) throw new Error(`${donde}: modo "local" sin local`);
+  if (local.tipo === 'tienda') {
+    // Una tienda (30-nov): comprar algo al azar de lo que se puede, vender algo, o salir.
+    const compras = local.articulos.flatMap(a =>
+      a.lotes ? a.lotes.filter(l => l.disponible).map(l => () => comprarEnLaTienda(estado, a.indice, dados, l.lote)) : a.disponible ? [() => comprarEnLaTienda(estado, a.indice, dados)] : [],
+    );
+    local.articulos.filter(a => !a.disponible && !a.lotes).forEach(a => {
+      expect(() => comprarEnLaTienda(estado, a.indice, dados), `${donde}: el artículo ${a.indice} desactivado se puede comprar`).toThrow();
+    });
+    const ventas = local.ventas.filter(v => v.disponible).map(v => () => venderEnLaTienda(estado, v.posicion, dados));
+    const botones = [...compras, ...ventas];
+    if (botones.length === 0 || azar.entero(1, 4) === 1) return salirDeLaTienda(estado, dados);
+    return botones[azar.entero(0, botones.length - 1)]();
+  }
+  const apuestas = local.apuestas.filter(b => b.disponible);
+  const unaApuesta = () => apuestas[azar.entero(0, apuestas.length - 1)].apuesta;
+
+  if (local.mesa) {
+    const mano = local.mesa.mano;
+    if (mano) {
+      if (mano.aciertos > 0 && azar.entero(1, 3) === 1) return plantarseEnLaTaberna(estado, dados);
+      return elegirEnLaTaberna(estado, azar.entero(0, 1) === 0 ? 'mayor' : 'menor', dados);
+    }
+    if (apuestas.length > 0 && azar.entero(1, 2) === 1) return apostarEnLaTaberna(estado, unaApuesta(), dados);
+    return levantarseEnLaTaberna(estado, dados);
+  }
+  if (local.seguidor) {
+    if (!local.seguidor.disponible || azar.entero(1, 3) === 1) return rechazarEnLaTaberna(estado, dados);
+    const despedibles = seguidoresDespedibles(estado.jugador);
+    if (local.seguidor.hayQueDespedir) {
+      return despedibles.length > 0 ? contratarEnLaTaberna(estado, dados, despedibles[azar.entero(0, despedibles.length - 1)].id) : rechazarEnLaTaberna(estado, dados);
+    }
+    return contratarEnLaTaberna(estado, dados);
+  }
+  local.actividades.forEach(a => {
+    if (!a.disponible) expect(() => hacerEnLaTaberna(estado, a.actividad, dados, 10), `${donde}: «${a.actividad}» desactivada se puede hacer`).toThrow();
+  });
+  const disponibles = local.actividades.filter(a => a.disponible);
+  if (disponibles.length === 0 || azar.entero(1, 6) === 1) return salirDeLaTaberna(estado, dados);
+  const elegida = disponibles[azar.entero(0, disponibles.length - 1)].actividad;
+  return hacerEnLaTaberna(estado, elegida, dados, elegida === 'pulso' ? unaApuesta() : undefined);
 }
 
 /** Juega un evento entero al azar. Devuelve los pasos por los que ha pasado ("evento › paso"). */

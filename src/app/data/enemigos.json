@@ -2,6 +2,7 @@
   { "id": "pirata", "nombre": "Pirata con cuchillo", "categoria": "humano", "ataque": 1, "resistencia": 5, "libro": "E003" },
   { "id": "pirata_fornido", "nombre": "Pirata fornido", "categoria": "humano", "ataque": 2, "resistencia": 8, "libro": "E003" },
   { "id": "pirata_desarmado", "nombre": "Pirata fornido sin arma", "categoria": "humano", "ataque": 1, "resistencia": 8, "libro": "E003" },
+  { "id": "guardaespaldas_pirata", "nombre": "Guardaespaldas del capitán", "categoria": "humano", "ataque": 2, "resistencia": 10, "libro": "E045" },
   { "id": "pirata_anciano_loco", "nombre": "Pirata anciano y loco", "descripcion": "Va armado con una cuchara.", "categoria": "humano", "ataque": 1, "resistencia": 3, "libro": "E003" },
   { "id": "guerrero_canibal", "nombre": "Guerrero caníbal", "categoria": "humano", "ataque": 2, "resistencia": 7, "libro": "E004" },
   { "id": "pescador", "nombre": "Pescador", "categoria": "humano", "ataque": 1, "resistencia": 5, "libro": "E008" },

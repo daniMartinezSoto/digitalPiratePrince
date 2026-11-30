@@ -8,7 +8,7 @@ import type { Jugador } from '../estado/jugador';
 import { crearPartida } from '../partida/crear-partida';
 import { opcionesDeApuesta } from './apuestas';
 import { apostarALosDados, levantarseDeLaMesa, sentarseALosDados } from './dados';
-import { echarUnPulso, rivalDePulso } from './pulso';
+import { BANDERA_CAMPEON_VENCIDO, echarUnPulso, rivalDePulso } from './pulso';
 
 // JUGAR A LOS DADOS y ECHAR UN PULSO en la guarida pirata (paso 11b del Sprint 6), y el chequeo.
 // Semillas comprobadas:
@@ -127,11 +127,7 @@ describe('jugar a los dados', () => {
 
 describe('echar un pulso', () => {
   it('quién se sienta: 1-2 borracho, 3-4 parroquiano, 5-6 campeón', () => {
-    expect([1, 2, 3, 4, 5, 6].map(d => rivalDePulso(d, false))).toEqual(['borracho', 'borracho', 'parroquiano', 'parroquiano', 'campeon', 'campeon']);
-  });
-
-  it('con el campeón ya vencido, el 3-4 pasa a ser 3-6', () => {
-    expect([1, 2, 3, 4, 5, 6].map(d => rivalDePulso(d, true))).toEqual(['borracho', 'borracho', 'parroquiano', 'parroquiano', 'parroquiano', 'parroquiano']);
+    expect([1, 2, 3, 4, 5, 6].map(d => rivalDePulso(d))).toEqual(['borracho', 'borracho', 'parroquiano', 'parroquiano', 'campeon', 'campeon']);
   });
 
   it('contra el borracho, −1 al dado: un 4 con fuerza 3 gana', () => {
@@ -149,17 +145,27 @@ describe('echar un pulso', () => {
     expect(estado.jugador.oro).toBe(25);
   });
 
-  it('ganar al campeón: el oro, +1 de fama, y ya no vuelve a salir en esa guarida (en otra, sí)', () => {
+  it('ganar al campeón: el oro y +1 de fama, pero la fama solo la primera vez en toda la partida (30-nov)', () => {
     const primera = echarUnPulso(estadoCon({ oro: 50 }), EN_GUARIDA, 10, new Dados(2));
     expect(primera.rival).toBe('campeon');
     expect(primera.estado.jugador).toMatchObject({ oro: 60, fama: 1 });
-    expect(primera.estado.mundo.marcas).toEqual([{ col: 15, fila: 3, tipo: 'campeon_vencido' }]);
+    expect(primera.estado.mundo.banderas[BANDERA_CAMPEON_VENCIDO]).toBe(true);
+    expect(primera.estado.mundo.marcas).toEqual([]);
 
-    const otraVez = echarUnPulso(otroDia(primera.estado), EN_GUARIDA, 10, new Dados(2));
-    expect(otraVez.rival).toBe('parroquiano');
-    expect(otraVez.estado.jugador.fama).toBe(1);
+    // Sigue saliendo (en esta guarida y en otra) y se le gana la apuesta, pero ya sin fama.
+    for (const sitio of [EN_GUARIDA, OTRA_GUARIDA]) {
+      const otraVez = echarUnPulso(otroDia(primera.estado), sitio, 10, new Dados(2));
+      expect(otraVez.rival).toBe('campeon');
+      expect(otraVez.estado.jugador).toMatchObject({ oro: 70, fama: 1 });
+    }
+  });
 
-    expect(echarUnPulso(otroDia(primera.estado), OTRA_GUARIDA, 10, new Dados(2)).rival).toBe('campeon');
+  it('partidas viejas: la marca "campeon_vencido" de una guarida cuenta como haberle ganado ya', () => {
+    const vieja = estadoCon({ oro: 50 });
+    const conMarcaVieja: Estado = { ...vieja, mundo: { ...vieja.mundo, marcas: [{ col: 2, fila: 18, tipo: 'campeon_vencido' }] } };
+    const r = echarUnPulso(conMarcaVieja, EN_GUARIDA, 10, new Dados(2));
+    expect(r.rival).toBe('campeon');
+    expect(r.estado.jugador).toMatchObject({ oro: 60, fama: 0 });
   });
 
   it('perder contra el campeón: pierdes lo apostado y no pasa nada más', () => {
@@ -168,6 +174,7 @@ describe('echar un pulso', () => {
     expect(rival).toBe('campeon');
     expect(estado.jugador).toMatchObject({ oro: 40, fama: 0 });
     expect(estado.mundo.marcas).toEqual([]);
+    expect(estado.mundo.banderas[BANDERA_CAMPEON_VENCIDO]).toBeUndefined();
   });
 
   it('gasta el día: un intento por día', () => {
