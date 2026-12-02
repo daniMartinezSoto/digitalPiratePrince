@@ -53,6 +53,13 @@
     <br /><small>Vale para el próximo "Tirar dados" o "Hacer el chequeo" de un evento (en un chequeo, del 1 al 6), o para la próxima tirada oculta (qué barco sale en "Barco a la vista"). Es el total de los dados, sin el bonificador. Para varias tiradas ocultas seguidas, varios números: "10 2" = barco pirata y neutral; "10 5" = barco pirata hostil.</small>
   </p>
   <p>
+    <label>
+      <input name="trampa-mapas-cerca" type="checkbox" [checked]="trampasDeEventos.mapasCerca()" (change)="trampasDeEventos.mapasCerca.set($any($event.target).checked)" />
+      Mapas misteriosos cerca (a 2-3 casillas en vez de 3-6)
+    </label>
+    <br /><small>Mientras esté marcada, cada mapa misterioso que leas cae a 2-3 casillas (la isla, en mar abierto igualmente). En el juego normal no existe.</small>
+  </p>
+  <p>
     Barcos directos:
     <button type="button" [disabled]="hayEvento()" (click)="lanzarConTrampa('barco', [10, 2])">Barco pirata neutral</button>
     <button type="button" [disabled]="hayEvento()" (click)="lanzarConTrampa('barco', [10, 5])">Barco pirata hostil</button>

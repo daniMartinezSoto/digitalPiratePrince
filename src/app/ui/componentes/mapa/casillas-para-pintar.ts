@@ -20,7 +20,7 @@ export const NOMBRE_DE_TERRENO: Record<Terreno, string> = {
   jungla_profunda: 'Jungla profunda',
 };
 
-export type LugarPintable = 'puerto' | 'puerto_principal' | 'aldea' | 'monasterio' | 'naufragio' | 'ruinas' | 'guarida_pirata';
+export type LugarPintable = 'puerto' | 'puerto_principal' | 'aldea' | 'monasterio' | 'naufragio' | 'ruinas' | 'guarida_pirata' | 'ciudad_perdida' | 'isla_misteriosa';
 
 export const NOMBRE_DE_LUGAR: Record<LugarPintable, string> = {
   puerto: 'Puerto',
@@ -30,6 +30,8 @@ export const NOMBRE_DE_LUGAR: Record<LugarPintable, string> = {
   naufragio: 'Naufragio',
   ruinas: 'Ruinas antiguas',
   guarida_pirata: 'Guarida pirata',
+  ciudad_perdida: 'La ciudad perdida',
+  isla_misteriosa: 'La isla misteriosa',
 };
 
 export interface CasillaPintable {

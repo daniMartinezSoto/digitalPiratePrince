@@ -1,5 +1,6 @@
 import type { CategoriaCondicion } from '../catalogos/condicion';
 import type { MotivoDeRecurso } from '../efectos/cambio';
+import type { RasgoDelMapa } from '../mapa/mapa';
 
 // Valores numéricos del jugador que una tabla (o un evento) puede modificar:
 // recursos (oro, comida...) y características (fuerza, ingenio, vida máxima).
@@ -54,6 +55,10 @@ export type FinDePartida = (typeof FINES_DE_PARTIDA)[number];
 //   { "tipo": "perder_objeto", "objeto": "idolo_dorado" }
 //   { "tipo": "poner_condicion", "condicion": "tormenta", "turnos": 2 }   (turnos opcional: sin él, dura hasta que algo la quite)
 //   { "tipo": "poner_condicion", "condicion": "amuleto_maldito", "partes": ["fuerza_letal", "hambre_insaciable"] }
+//   { "tipo": "poner_condicion", "condicion": "mapa_misterioso", "evento": "ruinas" }   (E024: una condición con cita
+//        "lejos" sin evento fijo; cada mapa dice adónde lleva. "rasgoAlDescubrir": "isla_misteriosa" = la casilla
+//        tendrá ese dibujo al descubrirla, y si está en el mar se avista antes de desembarcar; "enMarAbierto": true =
+//        solo en el agua y sin costa alrededor, la isla misteriosa)
 //                                                                          (partes: las condiciones que lleva DENTRO; se van con ella)
 //   { "tipo": "quitar_condicion", "condicion": "escorbuto" }              (una condición concreta)
 //   { "tipo": "quitar_condicion", "categoria": "maldicion" }              (una de esa categoría, la que sea)
@@ -65,6 +70,8 @@ export type FinDePartida = (typeof FINES_DE_PARTIDA)[number];
 //                                                                            el deseo de amistad, como el seguidor del hermano)
 //   { "tipo": "perder_seguidor", "seguidor": "barbero_cirujano" }       (se marcha uno de ese tipo; los inseparables y el
 //                                                                            vital no se van; si no hay ninguno, no pasa nada. E020)
+//   { "tipo": "crear_isla", "rasgo": "aldea" }   (E028, 1-dic: una isla nueva para el resto de la partida en una casilla
+//        de mar abierto vecina, con ese rasgo; si no hay sitio, un espejismo. Los puertos nuevos llevan nombre)
 // Aquí solo se describen; quien los aplica al estado es aplicarEfectos.
 // Lo que se escribe en "seguidor" para que el tipo salga al azar entre todos los del catálogo.
 export const SEGUIDOR_AL_AZAR = 'al_azar';
@@ -79,6 +86,7 @@ export const OTROS_EFECTOS = [
   'bandera',
   'ganar_seguidor',
   'perder_seguidor',
+  'crear_isla',
 ] as const;
 
 // En el JSON la cantidad es un número fijo (8, -1) o una expresión de dados
@@ -102,7 +110,9 @@ type EfectoSinDados =
   // qué tira para hacerle sitio (posiciones en el inventario; pueden ser varias: el ídolo ocupa 4).
   | { tipo: 'ganar_objeto'; objeto: string; entre?: string[]; tirar?: number[] }
   | { tipo: 'perder_objeto'; objeto: string }
-  | { tipo: 'quitar_condicion'; condicion: string }
+  // soloUna NO se escribe en el JSON: al llegar a una cita de una condición acumulable (un mapa misterioso de
+  // varios), se gasta solo uno ("veces" baja en 1) y las demás citas se quedan.
+  | { tipo: 'quitar_condicion'; condicion: string; soloUna?: boolean }
   | { tipo: 'quitar_condicion'; categoria: CategoriaCondicion }
   | { tipo: 'bandera'; bandera: string }
   // seguidor = id del TIPO en el catálogo ("forzudo"), o "al_azar". El nombre propio se le pone al unirse.
@@ -111,14 +121,18 @@ type EfectoSinDados =
   // nombre TAMPOCO se escribe en el JSON: es el nombre propio ya elegido al buscar seguidor en un puerto.
   | { tipo: 'ganar_seguidor'; seguidor: string; inseparable?: boolean; despedir?: string; nombre?: string }
   // seguidor = id del TIPO en el catálogo ("bruja_vudu"). Nada de "al_azar".
-  | { tipo: 'perder_seguidor'; seguidor: string };
+  | { tipo: 'perder_seguidor'; seguidor: string }
+  // Una isla nueva junto al barco, con ese rasgo (E028). Ver casillasParaIslaNueva.
+  // evento: además, al desembarcar en ella salta ese evento (la isla misteriosa de E013: E025).
+  // bandera: se apunta solo si la isla llega a surgir (la isla misteriosa: una por partida).
+  | { tipo: 'crear_isla'; rasgo: RasgoDelMapa; evento?: string; bandera?: string };
 
 // Efecto tal como se escribe en el JSON.
 export type EfectoDefinicion =
   | EfectoSinDados
   | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: EfectoDefinicion[]; motivo?: string }
   | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: CantidadDefinicion; destino?: Destino; siNoHay?: EfectoDefinicion[]; motivo?: string }
-  | { tipo: 'poner_condicion'; condicion: string; turnos?: CantidadDefinicion; partes?: string[] }
+  | { tipo: 'poner_condicion'; condicion: string; turnos?: CantidadDefinicion; partes?: string[]; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean }
   | { tipo: 'perder_turnos'; cantidad: CantidadDefinicion };
 
 // Efecto ya resuelto por resolverTabla: igual que en el JSON, pero las cantidades y los turnos
@@ -133,5 +147,5 @@ export type Efecto =
   | { tipo: 'victoria_normal' }
   | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: Efecto[]; motivo?: string; motivoDelJuego?: MotivoDeRecurso }
   | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: number; destino?: Destino; siNoHay?: Efecto[]; motivo?: string; motivoDelJuego?: MotivoDeRecurso }
-  | { tipo: 'poner_condicion'; condicion: string; turnos?: number; partes?: string[] }
+  | { tipo: 'poner_condicion'; condicion: string; turnos?: number; partes?: string[]; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean }
   | { tipo: 'perder_turnos'; cantidad: number };

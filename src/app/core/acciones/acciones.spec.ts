@@ -91,6 +91,7 @@ describe('dónde se puede cada acción', () => {
       { accion: 'registrar_ruinas', disponible: false, motivo: 'sin_ruinas' },
       { accion: 'mendigar', disponible: false, motivo: 'sin_artista' },
       { accion: 'reparar', disponible: false, motivo: 'sin_kit' },
+      { accion: 'dibujar_mapa', disponible: false, motivo: 'sin_cartografo' },
     ]);
   });
 
@@ -115,6 +116,7 @@ describe('dónde se puede cada acción', () => {
       { accion: 'registrar_ruinas', disponible: false, motivo: 'sin_ruinas' },
       { accion: 'mendigar', disponible: false, motivo: 'sin_artista' },
       { accion: 'reparar', disponible: false, motivo: 'sin_kit' },
+      { accion: 'dibujar_mapa', disponible: false, motivo: 'sin_cartografo' },
     ]);
   });
 

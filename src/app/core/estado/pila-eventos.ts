@@ -136,6 +136,10 @@ export interface MarcoEvento {
   // resultados de la tabla y tiene que elegir uno. Va en el estado para que recargar no sirva de escape.
   eligiendoResultado?: boolean;
 
+  // Una tirada con "eligeEntreDosCon" (el navegante en los vientos fuertes, E009): los dos números que han
+  // salido (sin bonificadores). El jugador tiene que elegir uno; recargar no sirve para volver a tirar.
+  dosResultados?: number[];
+
   // El jugador ha elegido "hacer sitio" (la opción con este número del paso): ve la lista de seguidores
   // que puede despedir y "Mejor no".
   despidiendo?: number;

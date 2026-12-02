@@ -26,6 +26,7 @@ import {
   elegirOpcion,
   empezarCombateDelEvento,
   evitarEvento,
+  elegirDireccionDelEvento,
   hacerChequeo,
   lanzarEventos,
   seguirConElEvento,
@@ -65,7 +66,7 @@ interface Situacion {
   donde: Donde;
   oro: number;
   vidaUno: boolean;
-  objetos: boolean; // la mano de mono, el amuleto del destino, la lira, un barbero-cirujano (la pandemia, E020), el mal, el amuleto maldito (el barco fantasma, E008) y la patente de corso (la fragata, E008)
+  objetos: boolean; // la mano de mono, el amuleto del destino, la lira, un barbero-cirujano (la pandemia, E020) y un cartógrafo (perdidos, E013), el mal, el amuleto maldito (el barco fantasma, E008) y la patente de corso (la fragata, E008)
   //                    a bordo y el escorbuto ya puestos (si te vuelven a salir, empeoran: E018, E033)
 }
 
@@ -77,6 +78,10 @@ const PASOS_MAXIMOS = 300;
 
 const BARBERO: Seguidor = {
   id: 'barbero_cirujano_1', tipo: 'barbero_cirujano', nombre: 'Tomás', ataque: 1, resistencia: 10, resistenciaMaxima: 10, habilidades: ['cirujano'],
+};
+// El cartógrafo (2-dic): en "perdidos" (E013) te salva por su nombre.
+const CARTOGRAFO: Seguidor = {
+  id: 'cartografo_1', tipo: 'cartografo', nombre: 'Mercator', ataque: 1, resistencia: 8, resistenciaMaxima: 8, habilidades: ['cartografia'],
 };
 
 function estadoEn(s: Situacion, semilla: number): Estado {
@@ -92,7 +97,7 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       // Con objetos, tripulación a 20: hueco para comprar los 3 lotes de esclavos (E082, 30-nov).
       tripulacion: s.objetos ? 20 : estado.jugador.tripulacion,
       inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
-      seguidores: s.objetos ? [BARBERO] : [],
+      seguidores: s.objetos ? [BARBERO, CARTOGRAFO] : [],
       condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }] : estado.jugador.condiciones,
     },
     mundo: { ...estado.mundo, fase: 'accion', posicion },
@@ -169,6 +174,11 @@ function pulsarAlAzar(estado: Estado, dados: Dados, azar: Dados, donde: string):
       const resultados = vista.resultados!;
       if (resultados.length === 0) throw new Error(`${donde}: el amuleto no ofrece ningún resultado`);
       return tirarDadosDelEvento(estado, dados, { resultadoElegido: resultados[azar.entero(0, resultados.length - 1)].numero });
+    }
+
+    case 'elegir_direccion': {
+      const direcciones = vista.direcciones!;
+      return elegirDireccionDelEvento(estado, direcciones.length === 0 ? null : direcciones[azar.entero(0, direcciones.length - 1)].direccion, dados);
     }
 
     case 'chequeo':

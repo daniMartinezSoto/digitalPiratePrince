@@ -122,6 +122,21 @@ describe('el sitio sale del mapa', () => {
       expect(mapaActual(e).casillas[0]).toEqual({ col: 0, fila: 0, terreno: 'jungla_profunda', rasgo: 'guarida_pirata', variante: 0 });
     });
 
+    it('con las mismas casillas cambiadas, siempre el MISMO mapa (si no, la pantalla lo repinta en cada clic)', () => {
+      const marcas = [{ ...c(6, 0), tipo: 'rasgo_cambiado' as const, rasgo: 'aldea' as const }];
+      const e = partida({ marcas });
+      const otroDia = { ...e, mundo: { ...e.mundo, dia: e.mundo.dia + 1, marcas: [...marcas] } };
+      expect(mapaActual(otroDia)).toBe(mapaActual(e));
+      const conOtra = { ...e, mundo: { ...e.mundo, marcas: [...marcas, { ...c(0, 0), tipo: 'rasgo_cambiado' as const, rasgo: 'ninguno' as const }] } };
+      expect(mapaActual(conOtra)).not.toBe(mapaActual(e));
+      // Y el terreno cambiado (la isla del mapa misterioso, E024), igual.
+      const isla = [...marcas, { ...c(1, 1), tipo: 'rasgo_cambiado' as const, rasgo: 'isla_misteriosa' as const, terreno: 'jungla' as const }];
+      const a = { ...e, mundo: { ...e.mundo, marcas: isla } };
+      const b = { ...e, mundo: { ...e.mundo, dia: 9, marcas: [...isla] } };
+      expect(mapaActual(b)).toBe(mapaActual(a));
+      expect(mapaActual(a).casillas.find(x => x.col === 1 && x.fila === 1)).toMatchObject({ terreno: 'jungla', rasgo: 'isla_misteriosa' });
+    });
+
     it('con casillas cambiadas: la aldea nueva aparece y la guarida abandonada desaparece', () => {
       const e = partida({
         marcas: [

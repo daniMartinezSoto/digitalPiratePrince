@@ -11,7 +11,12 @@ import type { Estado } from '../estado/estado';
 import type { FinPartida } from '../estado/fin-partida';
 import type { Jugador } from '../estado/jugador';
 import type { Seguidor } from '../estado/seguidor';
-import { casillasParaCita } from '../mapa/citas';
+import { casillasParaCita, casillasParaIslaNueva, nombreDePuertoNuevo, veElDestinoDeLosMapas } from '../mapa/citas';
+import { DISTANCIA_DE_PRUEBA, mapasCerca } from '../mapa/trampa-mapas-cerca';
+import { mapaDeLaPartida } from '../mapa/donde-estas';
+import { distancia, rumboAproximado } from '../mapa/hexagonos';
+import { casillaEn, type RasgoDelMapa } from '../mapa/mapa';
+import { esAgua } from '../turno/lugar';
 import { capacidadInventarioActual, espaciosOcupados } from '../objetos/consultas';
 import { crearSeguidor } from '../seguidores/crear-seguidor';
 import { LISTAS_DE_NOMBRES } from '../seguidores/nombres';
@@ -139,14 +144,25 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       famaAlSoltar(jugador, perderObjeto(jugador, efecto.objeto, cambios), catalogos, cambios);
       ajustarALosTopes(jugador, dados, catalogos.condiciones, cambios);
       return;
-    case 'poner_condicion':
-      if (ponerCondicion(jugador, efecto.condicion, efecto.turnos, efecto.partes, catalogos.condiciones, cambios)) {
-        ponerCita(estado, efecto.condicion, dados, catalogos.condiciones, cambios);
+    case 'poner_condicion': {
+      // Las acumulables (un segundo mapa misterioso) también ponen su cita: cada una la suya.
+      const nueva = ponerCondicion(jugador, efecto.condicion, efecto.turnos, efecto.partes, catalogos.condiciones, cambios);
+      if (nueva || buscarFicha(catalogos.condiciones, efecto.condicion, 'condición').acumulable) {
+        ponerCita(estado, efecto, dados, catalogos.condiciones, cambios);
       }
       return;
+    }
     case 'quitar_condicion':
       if ('condicion' in efecto) {
-        quitarCondicion(estado, jugador.condiciones.findIndex(c => c.id === efecto.condicion), catalogos.condiciones, cambios);
+        const posicion = jugador.condiciones.findIndex(c => c.id === efecto.condicion);
+        const activa = jugador.condiciones[posicion];
+        if (efecto.soloUna && activa && (activa.veces ?? 1) > 1) {
+          // Se gasta solo una (un mapa de varios): la cuenta baja y las demás citas se quedan.
+          activa.veces = (activa.veces ?? 1) - 1;
+          cambios.push({ tipo: 'condicion_quitada', condicion: activa.id, quedan: activa.veces });
+          return;
+        }
+        quitarCondicion(estado, posicion, catalogos.condiciones, cambios);
       } else {
         quitarUnaDeCategoria(estado, efecto.categoria, catalogos.condiciones, cambios);
       }
@@ -156,6 +172,22 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       jugador.fasesAccionPerdidas += efecto.cantidad;
       cambios.push({ tipo: 'turnos_perdidos', cantidad: efecto.cantidad });
       return;
+    case 'crear_isla': {
+      // E028: una isla nueva junto al barco, para el resto de la partida (terreno jungla y ese rasgo).
+      const sitios = casillasParaIslaNueva(estado);
+      if (sitios.length === 0) {
+        cambios.push({ tipo: 'isla_sin_sitio' });
+        return;
+      }
+      const { col, fila } = sitios.length === 1 ? sitios[0] : sitios[dados.entero(0, sitios.length - 1)];
+      const nombre = efecto.rasgo === 'puerto' ? nombreDePuertoNuevo(estado) : undefined;
+      estado.mundo.marcas.push({ col, fila, tipo: 'rasgo_cambiado', rasgo: efecto.rasgo, terreno: TERRENO_DE_ISLA_NUEVA, ...(nombre ? { nombre } : {}) });
+      // Con evento (la isla misteriosa de E013): salta al desembarcar en ella, como la del mapa.
+      if (efecto.evento !== undefined) estado.mundo.marcas.push({ col, fila, tipo: 'evento', evento: efecto.evento });
+      if (efecto.bandera !== undefined) estado.mundo.banderas[efecto.bandera] = true;
+      cambios.push({ tipo: 'isla_creada', rasgo: efecto.rasgo, col, fila, ...(nombre ? { nombre } : {}) });
+      return;
+    }
     case 'bandera':
       estado.mundo.banderas[efecto.bandera] = true;
       cambios.push({ tipo: 'bandera', bandera: efecto.bandera });
@@ -457,6 +489,9 @@ function comprobarPosiciones(jugador: Jugador, posiciones: readonly number[]): r
   return posiciones;
 }
 
+/** El terreno de una isla nueva de "tierra a la vista" (E028): jungla, como la isla misteriosa. */
+const TERRENO_DE_ISLA_NUEVA = 'jungla';
+
 // ---------------------------------------------------------------------------
 // Condiciones
 // ---------------------------------------------------------------------------
@@ -522,17 +557,54 @@ function ponerCondicion(
  * Si la condición recién puesta lleva cita (el mensaje de la botella, E035), elige al azar una casilla de
  * ese tipo y pone allí una marca de evento con el dibujo de la condición. Siempre debe haber alguna: el
  * mapa sin casillas de ese tipo es un error del mapa (decidido por el autor: siempre hay naufragios).
+ * El mapa misterioso (E024, cita "lejos"): el evento lo trae el efecto, y el cambio cuenta a qué distancia y
+ * hacia dónde queda, si está en el mar y si el cartógrafo ve adónde lleva (para el texto).
  */
-function ponerCita(estado: Estado, idCondicion: string, dados: Dados, condiciones: readonly Condicion[], cambios: Cambio[]): void {
+function ponerCita(
+  estado: Estado,
+  efecto: { condicion: string; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean },
+  dados: Dados,
+  condiciones: readonly Condicion[],
+  cambios: Cambio[],
+): void {
+  const idCondicion = efecto.condicion;
   const ficha = buscarFicha(condiciones, idCondicion, 'condición');
   if (!ficha.cita) return;
-  const casillas = casillasParaCita(estado, ficha.cita.lugar);
+  const evento = efecto.evento ?? ficha.cita.evento;
+  if (evento === undefined) throw new Error(`aplicarEfectos: la cita de "${idCondicion}" no dice adónde lleva (falta "evento" en el efecto)`);
+  // Trampa de la pantalla de pruebas: los mapas, a 2-3 casillas (core/mapa/trampa-mapas-cerca.ts).
+  const distanciaEntre = ficha.cita.lugar === 'lejos' && mapasCerca(dados) ? DISTANCIA_DE_PRUEBA : ficha.cita.distancia;
+  const casillas = casillasParaCita(estado, ficha.cita.lugar, distanciaEntre, efecto.enMarAbierto === true);
   if (casillas.length === 0) {
     throw new Error(`aplicarEfectos: la cita de "${idCondicion}" necesita alguna casilla de tipo "${ficha.cita.lugar}" en el mapa, y no hay ninguna libre`);
   }
   const { col, fila } = casillas[dados.entero(0, casillas.length - 1)];
-  estado.mundo.marcas.push({ col, fila, tipo: 'evento', evento: ficha.cita.evento, condicion: idCondicion, ...(ficha.imagen ? { icono: ficha.imagen } : {}) });
-  cambios.push({ tipo: 'cita_marcada', condicion: idCondicion, col, fila });
+  estado.mundo.marcas.push({
+    col,
+    fila,
+    tipo: 'evento',
+    evento,
+    condicion: idCondicion,
+    ...(ficha.imagen ? { icono: ficha.imagen } : {}),
+    ...(efecto.rasgoAlDescubrir ? { rasgoAlDescubrir: efecto.rasgoAlDescubrir } : {}),
+  });
+  if (ficha.cita.lugar !== 'lejos') {
+    cambios.push({ tipo: 'cita_marcada', condicion: idCondicion, col, fila });
+    return;
+  }
+  const { posicion } = estado.mundo;
+  const casilla = casillaEn(mapaDeLaPartida(estado), col, fila)!;
+  cambios.push({
+    tipo: 'cita_marcada',
+    condicion: idCondicion,
+    col,
+    fila,
+    evento,
+    distancia: distancia(posicion, { col, fila }),
+    rumbo: rumboAproximado(posicion, { col, fila }),
+    enElAgua: esAgua(casilla.terreno),
+    destinoVisible: veElDestinoDeLosMapas(estado),
+  });
 }
 
 /** "Quita una maldición": quita UNA de esa categoría, la más antigua. */

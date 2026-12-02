@@ -25,9 +25,10 @@ import { hayEventoEnCurso } from '../eventos/una-vez';
 // "investigar_naufragio", "registrar_ruinas": una vez por casilla (core/acciones/explorar.ts).
 // "mendigar": la da el artista, en puertos y guaridas (core/acciones/mendigar.ts).
 // "reparar": la da el kit de reparaciones, cada 3 días (core/acciones/reparar.ts).
+// "dibujar_mapa": la da el cartógrafo, 30 de oro, cada 3 días (core/acciones/dibujar-mapa.ts; E024, 1-dic).
 // No confundir con la FASE de descanso, que es dormir por la noche (core/turno/descansar.ts):
 // son dos cosas distintas y por eso tienen nombres distintos.
-export const ACCIONES = ['pescar', 'cazar', 'reposar', 'ir_al_mercado', 'dar_discurso', 'contratar_marineros', 'buscar_seguidor', 'rezar', 'descansar_en_monasterio', 'enterrar_tesoro', 'buscar_informacion', 'solicitar_audiencia', 'jugar_a_los_dados', 'jugar_a_las_cartas', 'echar_un_pulso', 'investigar_naufragio', 'registrar_ruinas', 'mendigar', 'reparar'] as const;
+export const ACCIONES = ['pescar', 'cazar', 'reposar', 'ir_al_mercado', 'dar_discurso', 'contratar_marineros', 'buscar_seguidor', 'rezar', 'descansar_en_monasterio', 'enterrar_tesoro', 'buscar_informacion', 'solicitar_audiencia', 'jugar_a_los_dados', 'jugar_a_las_cartas', 'echar_un_pulso', 'investigar_naufragio', 'registrar_ruinas', 'mendigar', 'reparar', 'dibujar_mapa'] as const;
 export type IdAccion = (typeof ACCIONES)[number];
 
 /**

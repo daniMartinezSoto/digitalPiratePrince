@@ -133,6 +133,8 @@ const ICON_SETS = {
   naufragio: ['ship_wreck'],
   monasterio: ['church_icon_2'],
   guarida_pirata: ['doodle_skull_icon'],
+  ciudad_perdida: ['Yurts'], // E024: la pone el mapa misterioso al descubrirla, en lugar de los árboles
+  isla_misteriosa: ['Ancient Saucer'],
 };
 // Icono de las casillas bloqueadas (camino bloqueado de E047, guarida hostil...).
 const ICONO_BLOQUEADA = 'rock';

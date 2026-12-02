@@ -3,6 +3,7 @@ import { CONDICIONES } from '../../catalogos/cargar-condiciones';
 import { OBJETOS } from '../../catalogos/cargar-objetos';
 import { TIPOS_SEGUIDOR } from '../../catalogos/cargar-seguidores';
 import { CATEGORIAS_CONDICION } from '../../catalogos/condicion';
+import { RASGOS_DE_ISLA_NUEVA, RASGOS_DEL_MAPA } from '../../mapa/mapa';
 import {
   CARACTERISTICAS,
   DESTINOS,
@@ -152,15 +153,23 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
       return [...soloEstosCampos(e, ['objeto'], donde), ...validarIdObjeto(e['objeto'], donde)];
     case 'poner_condicion':
       return [
-        ...soloEstosCampos(e, ['condicion', 'turnos', 'partes'], donde),
+        ...soloEstosCampos(e, ['condicion', 'turnos', 'partes', 'evento', 'rasgoAlDescubrir', 'enMarAbierto'], donde),
         ...validarIdCondicion(e['condicion'], donde),
         ...validarPartes(e['partes'], donde),
+        ...validarDestinoDeCita(e, donde),
         ...(e['turnos'] === undefined ? [] : validarCantidadPositiva(e['turnos'], `los turnos de "${e.tipo}"`, donde)),
       ];
     case 'quitar_condicion':
       return [...soloEstosCampos(e, ['condicion', 'categoria'], donde), ...validarQuitarCondicion(e, donde)];
     case 'perder_turnos':
       return [...soloEstosCampos(e, ['cantidad'], donde), ...validarCantidadPositiva(e['cantidad'], 'la cantidad de "perder_turnos"', donde)];
+    case 'crear_isla':
+      return [
+        ...soloEstosCampos(e, ['rasgo', 'evento', 'bandera'], donde),
+        ...(e['bandera'] === undefined ? [] : validarIdBandera(e['bandera'], donde)),
+        ...(RASGOS_DE_ISLA_NUEVA.includes(e['rasgo'] as never) ? [] : [`${donde}: "crear_isla" lleva un "rasgo" de estos: ${RASGOS_DE_ISLA_NUEVA.join(', ')}.`]),
+        ...(e['evento'] === undefined || (typeof e['evento'] === 'string' && FORMATO_ID.test(e['evento'])) ? [] : [`${donde}: el "evento" de "crear_isla" debe ser un id.`]),
+      ];
     case 'bandera':
       return [...soloEstosCampos(e, ['bandera'], donde), ...validarIdBandera(e['bandera'], donde)];
     case 'ganar_seguidor':
@@ -333,6 +342,30 @@ function validarIdCondicion(id: unknown, donde: string): string[] {
     return [`${donde}: la condición "${id}" no existe en el catálogo de condiciones (data/condiciones.json).`];
   }
   return [];
+}
+
+/**
+ * El destino de una cita (E024): "evento" solo en las condiciones con cita sin evento fijo (el mapa misterioso), y
+ * en esas es obligatorio; "rasgoAlDescubrir", solo con "evento" y uno de los rasgos del mapa.
+ */
+function validarDestinoDeCita(e: Record<string, unknown>, donde: string): string[] {
+  const cita = CONDICIONES.find(c => c.id === e['condicion'])?.cita;
+  const sinEventoFijo = cita !== undefined && cita.evento === undefined;
+  const errores: string[] = [];
+  if (e['evento'] !== undefined) {
+    if (typeof e['evento'] !== 'string' || !FORMATO_ID.test(e['evento'])) errores.push(`${donde}: el "evento" de "poner_condicion" debe ser un id (minúsculas y guiones bajos).`);
+    if (!sinEventoFijo) errores.push(`${donde}: "evento" solo vale en una condición con cita sin evento fijo (el mapa misterioso).`);
+  } else if (sinEventoFijo) {
+    errores.push(`${donde}: la condición "${String(e['condicion'])}" necesita "evento" (adónde lleva esta cita).`);
+  }
+  if (e['rasgoAlDescubrir'] !== undefined) {
+    if (!(RASGOS_DEL_MAPA as readonly unknown[]).includes(e['rasgoAlDescubrir'])) errores.push(`${donde}: "rasgoAlDescubrir" debe ser un rasgo del mapa (${RASGOS_DEL_MAPA.join(', ')}).`);
+    if (e['evento'] === undefined) errores.push(`${donde}: "rasgoAlDescubrir" solo vale junto a "evento".`);
+  }
+  if (e['enMarAbierto'] !== undefined && (e['enMarAbierto'] !== true || e['evento'] === undefined)) {
+    errores.push(`${donde}: "enMarAbierto" solo puede ser true, y junto a "evento".`);
+  }
+  return errores;
 }
 
 /** quitar_condicion lleva una condición concreta O una categoría, nunca las dos ni ninguna. */

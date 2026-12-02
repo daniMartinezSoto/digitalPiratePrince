@@ -90,3 +90,11 @@
   padding: 0.5em;
   width: 100%;
 }
+
+/* Elegir dirección en el mapa (E010): la ventana sube y se encoge para no tapar las casillas marcadas. */
+.ventana.en-el-mapa {
+  top: 8px;
+  transform: translateX(-50%);
+  width: 45%;
+  max-height: 40%;
+}

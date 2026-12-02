@@ -270,5 +270,14 @@
     "categoria": "otra",
     "acumulable": true,
     "alLlegar": { "lugar": "puerto", "evento": "recompensa_del_gobernador" }
+  },
+  {
+    "id": "mapa_misterioso",
+    "imagen": "iconosCondiciones/mapaMisterioso.svg",
+    "nombre": "Mapa misterioso",
+    "descripcion": "Un viejo mapa señala un lugar, marcado en tu carta de navegación: al llegar descubrirás qué hay. Con un cartógrafo sabes de antemano qué es.",
+    "categoria": "otra",
+    "acumulable": true,
+    "cita": { "lugar": "lejos", "distancia": [3, 6] }
   }
 ]

@@ -1,4 +1,5 @@
 import type { Coordenada, RasgoDelMapa } from '../mapa/mapa';
+import type { Terreno } from '../turno/lugar';
 import type { CombateEnCurso } from './combate';
 import type { CombateNavalEnCurso } from './combate-naval';
 import type { Fase } from './fase';
@@ -93,7 +94,8 @@ export type AccionEnCurso = VisitaMercado | MarinerosDisponibles | SeguidorEnEsp
 //   rasgo_cambiado:      la casilla tiene otro rasgo PARA EL RESTO DE LA PARTIDA (decidido por el autor el
 //                        20-nov): un evento crea una aldea o un puerto (E004, E055), unas ruinas son una ciudad
 //                        pirata, una guarida estaba abandonada ("ninguno": queda solo su terreno)... Lleva
-//                        "rasgo". Si hay varias en la misma casilla, manda la última.
+//                        "rasgo". Si hay varias en la misma casilla, manda la última. Puede llevar "terreno"
+//                        (E024: la isla misteriosa o la ciudad perdida que surgen en mitad del mar son jungla).
 //   guarida_neutral:     la guarida de esta casilla es neutral (lo decidió E038 al entrar): funciona como un
 //                        puerto pirata (lugar "guarida").
 //   casilla_bloqueada:   no se puede entrar (camino bloqueado de E047, guarida hostil...). En el mapa, una roca.
@@ -127,8 +129,14 @@ export interface Marca {
   evento?: string; // solo en las marcas de tipo "evento"
   icono?: string; // solo en las de tipo "evento": el dibujo que se ve en el mapa (ruta en public/)
   condicion?: string; // solo en las de tipo "evento": la condición a la que va unida (el mensaje de la botella)
+  // Solo en las de tipo "evento" (E024): el dibujo que tendrá la casilla al descubrirla (la ciudad perdida, la isla
+  // misteriosa). Si está en el mar, al intentar entrar con el barco se AVISTA: el barco se queda donde estaba, la
+  // casilla pasa a ser jungla con ese dibujo y la marca sigue ahí hasta que desembarcas (core/viaje/marcas-de-evento.ts).
+  rasgoAlDescubrir?: RasgoDelMapa;
   dia?: number; // solo en las que caducan: el día en que se puso (audiencia_aplazada)
   rasgo?: RasgoDelMapa | 'ninguno'; // solo en las de tipo "rasgo_cambiado": el rasgo nuevo de la casilla
+  nombre?: string; // solo en las de tipo "rasgo_cambiado": el nombre de la casilla (un puerto nuevo de E028)
+  terreno?: Terreno; // solo en las de tipo "rasgo_cambiado": el terreno nuevo (la isla que surge del mar: jungla). Manda la última.
 }
 
 export interface Mundo {

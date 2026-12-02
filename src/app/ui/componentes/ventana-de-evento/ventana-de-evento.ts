@@ -20,7 +20,9 @@ import { MesaDeTiradas } from '../../servicios/mesa-de-tiradas';
 import { TrampasDeEventos } from '../../servicios/trampas-de-eventos';
 import { nombresDeSeguidores } from '../../textos/lineas-del-registro';
 import { etiquetaDeResultado, lecturasDeLaVista, lineasDeEvento, lineasDeLectura, NOMBRE_DE_CARACTERISTICA, TEXTO_DE_MOTIVO_DE_OPCION, textoDeOpcion } from '../../textos/textos-de-eventos';
-import { textoDeMuerte } from '../../textos/textos';
+import { NOMBRE_DE_DIRECCION, textoDeMuerte } from '../../textos/textos';
+import { Navegar } from '../../servicios/navegar';
+import type { Direccion } from '../../../core/mapa/hexagonos';
 import type { Lectura } from '../../../core/estado/pila-eventos';
 import { Taberna } from '../taberna/taberna';
 import { Tienda } from '../tienda/tienda';
@@ -45,6 +47,7 @@ export class VentanaDeEvento {
   private readonly jugar = inject(Jugar);
   private readonly mesa = inject(MesaDeTiradas);
   private readonly trampas = inject(TrampasDeEventos);
+  private readonly navegar = inject(Navegar);
 
   /** Si mueres en un evento, la ventana se queda enseñando por qué hasta pulsar "Ver el final". */
   protected readonly finVisto = signal(false);
@@ -86,6 +89,7 @@ export class VentanaDeEvento {
     });
   }
   protected readonly nombreDeCaracteristica = NOMBRE_DE_CARACTERISTICA;
+  protected readonly nombreDeDireccion = NOMBRE_DE_DIRECCION;
 
   /** Al cargar la imagen se mira su forma: vertical, al lado del texto; apaisada, encima. */
   protected alCargarImagen(evento: Event): void {
@@ -115,8 +119,15 @@ export class VentanaDeEvento {
     this.boton('Usas el amuleto del destino', (e, d) => usarAmuletoDelDestino(e, d));
   }
 
-  protected elegirResultado(numero: number, resultado: ResultadoPosible): void {
-    this.boton(`Eliges con el amuleto del destino: «${etiquetaDeResultado(resultado)}»`, (e, d) => tirarDadosDelEvento(e, d, { resultadoElegido: numero }));
+  protected elegirResultado(numero: number, resultado: ResultadoPosible, eleccion?: 'amuleto' | 'navegacion'): void {
+    // Con el navegante (E009) se elige uno de los dos dados que han salido; con el amuleto, cualquier fila.
+    const quien = eleccion === 'navegacion' ? 'Eliges con tu navegante' : 'Eliges con el amuleto del destino';
+    this.boton(`${quien}: «${etiquetaDeResultado(resultado)}»`, (e, d) => tirarDadosDelEvento(e, d, { resultadoElegido: numero }));
+  }
+
+  /** Elegir dirección (E010): lo mismo que pinchar la casilla en el mapa. */
+  protected elegirDireccion(direccion: Direccion | null): void {
+    this.navegar.elegirDireccion(direccion);
   }
 
   protected verElFinal(): void {

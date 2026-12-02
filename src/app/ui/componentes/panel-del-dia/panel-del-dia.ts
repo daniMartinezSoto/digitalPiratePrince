@@ -8,6 +8,7 @@ import { enterrarTesoro } from '../../../core/acciones/enterrar-tesoro';
 import { investigarNaufragio, registrarRuinas } from '../../../core/acciones/explorar';
 import { mendigar } from '../../../core/acciones/mendigar';
 import { reparar } from '../../../core/acciones/reparar';
+import { dibujarMapa } from '../../../core/acciones/dibujar-mapa';
 import { pescar } from '../../../core/acciones/pescar';
 import { reposar } from '../../../core/acciones/reposar';
 import { buscarSeguidor, contratarMarineros, darDiscurso } from '../../../core/contratar/contratar';
@@ -66,6 +67,7 @@ const ACCIONES_DE_UN_CLIC: Partial<Record<IdAccion, AccionDeUnClic>> = {
   registrar_ruinas: registrarRuinas,
   mendigar,
   reparar,
+  dibujar_mapa: dibujarMapa,
 };
 
 /** Acciones que antes de hacerse piden elegir algo aquí mismo: la apuesta del pulso o los sobornos. */
@@ -193,7 +195,10 @@ export class PanelDelDia {
     const nombre = NOMBRE_DE_ACCION[id];
     const deUnClic = ACCIONES_DE_UN_CLIC[id];
     if (deUnClic) {
-      const resultado = this.jugar.hacer((e, d) => deUnClic(e, sitio, d), (r, n) => lineasDeAccion(nombre, r, n), { id, titulo: nombre });
+      // Dibujar un mapa (el cartógrafo, E024) va directo a la ventana del mapa misterioso: sin la de resultado
+      // delante (los 30 de oro quedan en el registro y en el contador). 1-dic.
+      const cuando = id === 'dibujar_mapa' ? () => false : undefined;
+      const resultado = this.jugar.hacer((e, d) => deUnClic(e, sitio, d), (r, n) => lineasDeAccion(nombre, r, n), { id, titulo: nombre, ...(cuando ? { cuando } : {}) });
       // las tiradas públicas se enseñan con dados encima del mapa
       if (resultado?.tirada && ACCIONES_CON_DADOS.has(id)) this.mesa.ensenar(resultado.tirada);
       return;

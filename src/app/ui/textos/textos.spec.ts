@@ -1,4 +1,4 @@
-import { describirCambio, describirTirada, imagenDeCarta, nombreDeCarta, nombreDeEvento, textoDeMotivo, textoDeMuerte } from './textos';
+import { describirCambio, describirTirada, imagenDeCarta, nombreDeCarta, nombreDeEvento, textoDeMarca, textoDeMotivo, textoDeMuerte } from './textos';
 
 describe('textos de la pantalla', () => {
   it('un recurso que sube o baja, con su "de... a..."', () => {
@@ -81,5 +81,29 @@ describe('nombre e imagen de las cartas (30-nov)', () => {
     expect(nombreDeCarta('spades_A')).toBe('As de picas');
     expect(nombreDeCarta('clubs_10')).toBe('10 de tréboles');
     expect(imagenDeCarta('diamonds_7')).toBe('cartas/diamonds_7.webp');
+  });
+});
+
+describe('el mapa misterioso (E024, 1-dic)', () => {
+  it('al apuntarlo: distancia y rumbo; si está en el mar, un islote; con cartógrafo, adónde lleva', () => {
+    const base = { tipo: 'cita_marcada', condicion: 'mapa_misterioso', col: 1, fila: 1, evento: 'ruinas', distancia: 5, rumbo: 'NE' } as const;
+    expect(describirCambio({ ...base, enElAgua: false, destinoVisible: false })).toBe('Apuntas el lugar en tu carta: a unas 5 casillas al noreste.');
+    expect(describirCambio({ ...base, enElAgua: true, destinoVisible: true })).toBe(
+      'Apuntas el lugar en tu carta: a unas 5 casillas al noreste. Está en mitad del mar: debe de ser un islote. Tu cartógrafo lo reconoce: Ruinas antiguas.',
+    );
+  });
+
+  it('al gastar uno de varios, dice cuántos quedan', () => {
+    expect(describirCambio({ tipo: 'condicion_quitada', condicion: 'mapa_misterioso', quedan: 1 })).toBe('Gastas uno: Mapa misterioso (te quedan 1)');
+  });
+
+  it('el icono en el mapa dice adónde lleva solo con cartógrafo', () => {
+    expect(textoDeMarca('mapa_misterioso', 'isla_misteriosa', false)).toBe('Mapa misterioso: un lugar señalado');
+    expect(textoDeMarca('mapa_misterioso', 'isla_misteriosa', true)).toBe('Mapa misterioso: La isla misteriosa');
+    expect(textoDeMarca('mensaje_del_nativo')).toBe('Mensaje del nativo: aquí debes reunirte con alguien');
+  });
+
+  it('la acción del cartógrafo, con su motivo', () => {
+    expect(textoDeMotivo({ accion: 'dibujar_mapa', disponible: false, motivo: 'sin_cartografo' })).toBe('Necesitas un cartógrafo en tu grupo');
   });
 });

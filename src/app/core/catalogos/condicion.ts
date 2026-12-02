@@ -45,7 +45,8 @@ export const LUGARES_DE_LLEGADA = ['tierra', 'puerto', 'aldea', 'naufragio'] as 
 export type LugarDeLlegada = (typeof LUGARES_DE_LLEGADA)[number];
 
 // Tipos de casilla donde puede caer una CITA (ver "cita"): una al azar de ese tipo en el mapa.
-export const LUGARES_DE_CITA = ['puerto', 'aldea', 'naufragio'] as const;
+// "lejos" (E024, 1-dic): una casilla cualquiera a una distancia de ti entre distancia[0] y distancia[1].
+export const LUGARES_DE_CITA = ['puerto', 'aldea', 'naufragio', 'lejos'] as const;
 export type LugarDeCita = (typeof LUGARES_DE_CITA)[number];
 
 // Una CITA: al ponerse la condición, el juego elige al azar una casilla de ese tipo (nunca la tuya, ni una
@@ -53,9 +54,15 @@ export type LugarDeCita = (typeof LUGARES_DE_CITA)[number];
 // marca de evento con el dibujo de la condición. Al entrar en esa casilla salta "evento" y se quitan la
 // marca y la condición. Los mensajes de la botella (E035, 27-nov): el nativo te espera en una aldea...
 //   "cita": { "lugar": "aldea", "evento": "nativo_de_la_botella" }
+// Con "lugar": "lejos" (el mapa misterioso, E024) la casilla es una al azar a esa distancia de ti, en tierra o en el
+// mar, nunca bloqueada, ni con un puerto, aldea, guarida, naufragio, ruinas (ningún rasgo), ni con otra marca de
+// evento. Sin "evento": lo dice quien pone la condición (cada mapa lleva a un sitio; ver el efecto poner_condicion).
+// Si la condición es acumulable, cada vez que se pone sale una cita nueva, y al llegar a una se gasta solo una.
+//   "cita": { "lugar": "lejos", "distancia": [3, 6] }
 export interface Cita {
   lugar: LugarDeCita;
-  evento: string;
+  evento?: string;
+  distancia?: [number, number];
 }
 
 // Lo que hace una condición al EMPEZAR CADA TURNO, mientras dura. Puede llevar las dos cosas:

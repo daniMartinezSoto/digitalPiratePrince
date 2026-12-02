@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import type { Dados } from '../../core/dados/dados';
 import type { Estado } from '../../core/estado/estado';
 import { ponerTrampaOculta, quitarTrampaOculta } from '../../core/dados/trampa-oculta';
+import { ponerMapasCerca, quitarMapasCerca } from '../../core/mapa/trampa-mapas-cerca';
 import { conSusEventos } from '../../core/eventos/con-sus-eventos';
 import { hayEventoEnCurso, vistaDelEvento } from '../../core/eventos/motor';
 import { JuegoStore } from '../../store/juego.store';
@@ -49,15 +50,18 @@ export class Jugar {
     // Trampa de prueba (29-nov): si hay un número fijado, lo usa la primera tirada OCULTA que salga
     // con este botón (qué barco aparece, la resaca...). Si se usa, la trampa se borra.
     const trampa = this.trampas.proximaTirada();
+    const cerca = this.trampas.mapasCerca();
     let trampaUsada = false;
     try {
       const resultado = this.store.ejecutar((estado, dados) => {
         if (trampa !== null) ponerTrampaOculta(dados, trampa);
+        if (cerca) ponerMapasCerca(dados);
         try {
           const r = regla(estado, dados);
           return tieneEventos(r) ? conSusEventos(r, dados) : r;
         } finally {
           trampaUsada = quitarTrampaOculta(dados);
+          quitarMapasCerca(dados);
         }
       });
       if (trampaUsada) this.trampas.proximaTirada.set(null);

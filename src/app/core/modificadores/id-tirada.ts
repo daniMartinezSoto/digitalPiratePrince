@@ -23,6 +23,7 @@ export const IDS_TIRADA = [
   'repetir_dados', // NO se suma a ningún dado: cuántas veces puedes repetir tu dado en cada sesión de dados (el kit de tahúr: 2; 30-nov)
   'mayor_o_menor', // Mayor o menor: con un bonificador (el kit de tahúr), una carta igual cuenta como acierto (30-nov)
   'rocas', // el paso rocoso (E012): navegante y cartógrafo, +1 cada uno (decidido por el autor el 26-nov)
+  'perdidos', // perdidos en la niebla (E013): el cartógrafo, +1
 ] as const;
 
 export type IdTirada = (typeof IDS_TIRADA)[number];

@@ -12,6 +12,7 @@ import { motivoParaNoEnterrar } from './enterrar-tesoro';
 import { motivoParaNoExplorar } from './explorar';
 import { motivoParaNoMendigar } from './mendigar';
 import { motivoParaNoReparar } from './reparar';
+import { motivoParaNoDibujarMapa } from './dibujar-mapa';
 import { sePuedeReposar } from './reposar';
 import { esPuerto } from '../turno/lugar';
 import type { IdAccion, Sitio } from './accion';
@@ -44,6 +45,7 @@ import { hayEventoEnCurso } from '../eventos/una-vez';
 //   sin_artista:   mendigar necesita un artista en el grupo.
 //   sin_kit:       reparar el barco necesita el kit de cabos, tablones y herramientas.
 //   solo_a_bordo:  reparar el barco, solo estando en él.
+//   sin_cartografo: dibujar un mapa necesita un cartógrafo en el grupo (E024).
 //   no_es_momento: no es la fase de acción (o la partida ha terminado): ninguna acción se puede.
 //   accion_a_medias: ya hay una acción empezada (mercado, mesa de dados...): primero hay que terminarla.
 //   debes_salir:   estás en una aldea ofendida (te echaron u ofendiste al jefe): solo puedes viajar (Sprint 9).
@@ -72,6 +74,7 @@ export type MotivoNoDisponible =
   | 'sin_artista'
   | 'sin_kit'
   | 'solo_a_bordo'
+  | 'sin_cartografo'
   | 'no_es_momento'
   | 'combate_en_curso'
   | 'evento_en_curso'
@@ -152,7 +155,17 @@ function accionesSegunElSitio(estado: Estado, sitio: Sitio): AccionDisponible[] 
     disponibleONo('registrar_ruinas', motivoParaNoExplorar(estado, sitio, 'registrar_ruinas')),
     disponibleONo('mendigar', motivoParaNoMendigar(estado, sitio)),
     disponibilidadDeReparar(estado, sitio),
+    disponibilidadDeDibujarMapa(estado),
   ];
+}
+
+/** Dibujar un mapa: con cartógrafo, si no espera su recarga ("espera", con los días que faltan) y con 30 de oro. */
+function disponibilidadDeDibujarMapa(estado: Estado): AccionDisponible {
+  const noSePuede = motivoParaNoDibujarMapa(estado);
+  if (!noSePuede) return { accion: 'dibujar_mapa', disponible: true };
+  return noSePuede.motivo === 'espera'
+    ? { accion: 'dibujar_mapa', disponible: false, motivo: 'espera', faltanDias: noSePuede.faltanDias }
+    : { accion: 'dibujar_mapa', disponible: false, motivo: noSePuede.motivo };
 }
 
 /** Reparar el barco: con el kit, si no espera su recarga ("espera", con los días que faltan) y si falta tripulación. */

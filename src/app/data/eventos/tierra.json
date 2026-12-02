@@ -1,0 +1,78 @@
+{
+  "id": "tierra",
+  "titulo": "¡Tierra a la vista!",
+  "libro": "E028",
+  "maxVeces": 3,
+  "pasos": {
+    "inicio": {
+      "texto": "Tus cálculos eran incorrectos: estabais más cerca de tierra de lo que pensabas. Entre la bruma, el vigía divisa una isla que no aparece en ninguna de tus cartas.",
+      "tirada": {
+        "dado": "2d6",
+        "boton": "Acercarse a la isla",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 2,
+            "max": 3,
+            "efectos": [
+              {
+                "tipo": "crear_isla",
+                "rasgo": "puerto"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "efectos": [
+              {
+                "tipo": "crear_isla",
+                "rasgo": "monasterio"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "efectos": [
+              {
+                "tipo": "crear_isla",
+                "rasgo": "guarida_pirata"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 7,
+            "efectos": [
+              {
+                "tipo": "crear_isla",
+                "rasgo": "naufragio"
+              }
+            ]
+          },
+          {
+            "min": 8,
+            "max": 9,
+            "efectos": [
+              {
+                "tipo": "crear_isla",
+                "rasgo": "ruinas"
+              }
+            ]
+          },
+          {
+            "min": 10,
+            "max": 12,
+            "efectos": [
+              {
+                "tipo": "crear_isla",
+                "rasgo": "aldea"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -15,6 +15,9 @@ export class TrampasDeEventos {
    */
   readonly proximaTirada = signal<number | number[] | null>(null);
 
+  /** 1-dic: los mapas misteriosos (E024) caen a 2-3 casillas en vez de 3-6, para probar sus destinos sin viajar tanto. */
+  readonly mapasCerca = signal(false);
+
   /** Lo usa la ventana al tirar a la vista: devuelve el número fijado (el primero, si es una lista) y lo borra. */
   gastarProximaTirada(): number | null {
     const fijado = this.proximaTirada();

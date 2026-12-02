@@ -1,0 +1,17 @@
+{
+  "id": "vientos_favorables",
+  "titulo": "Vientos favorables",
+  "libro": "E010",
+  "pasos": {
+    "inicio": {
+      "texto": "Un viento fuerte y constante hincha las velas de popa a proa. El barco vuela sobre las olas: hay que aprovecharlo. Elige hacia dónde navegar.",
+      "elegirDireccion": {
+        "pasos": 3,
+        "texto": "Con el viento a favor avanzáis tres casillas en un suspiro.",
+        "sinSalida": {
+          "texto": "El viento sopla a favor, pero estáis tan pegados a la costa que no hay hacia dónde aprovecharlo."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "isla_avistada",
+  "titulo": "Una isla entre la bruma",
+  "libro": "E024",
+  "pasos": {
+    "inicio": {
+      "texto": "Al acercaros al lugar que señalaba el mapa, una espesa bruma cubre el mar. Cuando se disipa, el vigía grita desde la cofa: ¡tierra! Ante vosotros surge una isla que no aparece en ninguna carta, cubierta de una selva espesa. El barco echa el ancla en la orilla: podéis desembarcar en ella."
+    }
+  }
+}

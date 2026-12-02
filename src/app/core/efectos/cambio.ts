@@ -1,5 +1,7 @@
 import type { FinPartida } from '../estado/fin-partida';
 import type { TipoRecurso } from '../tablas/efecto';
+import type { Rumbo } from '../mapa/hexagonos';
+import type { RasgoDelMapa } from '../mapa/mapa';
 
 // Por qué cambia un recurso, cuando no es por el efecto en sí:
 //   contable:       el contable gana 1d6 de oro más cada vez que gana oro.
@@ -38,7 +40,9 @@ export type Cambio =
   // El jugador despide a un seguidor para hacer sitio a otro.
   | { tipo: 'seguidor_despedido'; seguidor: string; nombre?: string }
   // Una condición con cita (el mensaje de la botella) ha marcado su casilla en el mapa.
-  | { tipo: 'cita_marcada'; condicion: string; col: number; fila: number }
+  // Las de cita "lejos" (el mapa misterioso, E024) cuentan además adónde lleva, a qué distancia y hacia dónde
+  // queda, si está en el mar (un islote) y si el jugador ve el destino (con cartógrafo).
+  | { tipo: 'cita_marcada'; condicion: string; col: number; fila: number; evento?: string; distancia?: number; rumbo?: Rumbo; enElAgua?: boolean; destinoVisible?: boolean }
   | { tipo: 'objeto_ganado'; objeto: string }
   | { tipo: 'objeto_no_cabe'; objeto: string }
   | { tipo: 'objeto_perdido'; objeto: string }
@@ -53,7 +57,12 @@ export type Cambio =
   // partes: las condiciones que lleva dentro (las dos mitades del amuleto maldito).
   // veces: si es acumulable y ya la tenía, cuántas lleva ahora (2, 3...).
   | { tipo: 'condicion_puesta'; condicion: string; turnos?: number; partes?: string[]; veces?: number }
-  | { tipo: 'condicion_quitada'; condicion: string }
+  | { tipo: 'condicion_quitada'; condicion: string; quedan?: number }
+  // Tierra a la vista (E028): la isla nueva que ha surgido (con su nombre si es un puerto), o ninguna (no había sitio).
+  | { tipo: 'isla_creada'; rasgo: RasgoDelMapa; col: number; fila: number; nombre?: string }
+  | { tipo: 'isla_sin_sitio' }
+  // Un movimiento forzado (el viento, E009/E011) que no ha podido dar ni un paso: la costa o el borde en esa dirección.
+  | { tipo: 'desvio_bloqueado'; aBordo: boolean } // quedan: de una acumulable, las que siguen (un mapa de varios)
   // No se ha puesto porque ya la tenía y la nueva traía cosas dentro que se pierden: un segundo
   // amuleto maldito no entra ("No puedes recibir otro amuleto maldito: ya llevas uno").
   // Una condición normal repetida (otra tormenta) no avisa: se queda la que dure más y no se pierde nada.

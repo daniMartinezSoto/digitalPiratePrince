@@ -25,4 +25,7 @@ export interface Seguidor {
   // true = si muere, el jugador PIERDE la partida (el seguidor de "el hermano").
   // No es lo mismo que inseparable: habrá inseparables cuya muerte no hace perder.
   vital?: boolean;
+
+  // Solo el cartógrafo: día desde el que puede volver a dibujar un mapa (core/acciones/dibujar-mapa.ts). Sin él = listo.
+  listoElDia?: number;
 }

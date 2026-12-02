@@ -5,7 +5,11 @@ import { desembarcar, embarcar } from '../../core/viaje/embarcar';
 import { progresoDePuertos } from '../../core/viaje/puertos-principales';
 import { viajar } from '../../core/viaje/viajar';
 import { JuegoStore } from '../../store/juego.store';
+import { elegirDireccionDelEvento, vistaDelEvento } from '../../core/eventos/motor';
+import type { Direccion } from '../../core/mapa/hexagonos';
+import { NOMBRE_DE_DIRECCION } from '../textos/textos';
 import { lineasDeAccion } from '../textos/lineas-del-registro';
+import { lecturasDeLaVista, lineasDeEvento } from '../textos/textos-de-eventos';
 import { describirCasilla, haciaDonde } from '../textos/textos-del-mapa';
 import { Jugar } from './jugar';
 import { MovimientoEnElMapa } from './movimiento-en-el-mapa';
@@ -39,6 +43,29 @@ export class Navegar {
     return `Desembarcar ${haciaDonde(estado.mundo.posicionBarco, destino)}: ${describirCasilla(estado, destino, false)}`;
   }
 
+  /**
+   * Elegir dirección en un evento (E010): se llama al pinchar una casilla marcada en el mapa o un botón de la
+   * ventana. El barco se moverá cuando termine el evento (la pantalla de la partida espera a que acabe).
+   */
+  elegirDireccion(direccion: Direccion | null): void {
+    const evento = vistaDelEvento(this.store.estado()!)?.titulo ?? '';
+    const texto = direccion === null ? 'Seguir' : `Navegas hacia ${NOMBRE_DE_DIRECCION[direccion]}`;
+    this.jugar.hacer(
+      (e, d) => elegirDireccionDelEvento(e, direccion, d),
+      (r, n) => lineasDeEvento(`${evento}: ${texto}`, lecturasDeLaVista(vistaDelEvento(r.estado)), r.pendientes, n),
+    );
+  }
+
+  /** La casilla pinchada en el mapa es una de las del evento "elegir dirección": se elige esa dirección. */
+  elegirDireccionPorCasilla(casilla: Coordenada): boolean {
+    const estado = this.store.estado();
+    const vista = estado ? vistaDelEvento(estado) : null;
+    if (vista?.modo !== 'elegir_direccion') return false;
+    const elegida = vista.direcciones?.find(d => d.destino.col === casilla.col && d.destino.fila === casilla.fila);
+    if (elegida) this.elegirDireccion(elegida.direccion);
+    return true;
+  }
+
   viajar(destino: Coordenada): void {
     const texto = this.textoDelViaje(destino);
     this.eligiendoViaje.set(false);
@@ -57,7 +84,7 @@ export class Navegar {
 
   embarcar(): void {
     this.eligiendoViaje.set(false);
-    this.conMovimiento(() => this.jugar.hacer(e => embarcar(e), (r, n) => lineasDeAccion('Subes al barco', r, n)));
+    this.conMovimiento(() => this.jugar.hacer((e, d) => embarcar(e, d), (r, n) => lineasDeAccion('Subes al barco', r, n)));
   }
 
   desembarcar(destino: Coordenada): void {

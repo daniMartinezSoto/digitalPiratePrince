@@ -39,7 +39,7 @@ describe('desembarcar y embarcar', () => {
   });
 
   it('embarcar: subes al barco, sin gastar la acción', () => {
-    const { estado } = embarcar(partida(LA_HABANA));
+    const { estado } = embarcar(partida(LA_HABANA), new Dados(1));
     expect(vasABordo(estado)).toBe(true);
     expect(estado.mundo.posicion).toEqual(BARCO);
     expect(estado.mundo.fase).toBe('accion');
@@ -74,7 +74,7 @@ describe('desembarcar y embarcar', () => {
   it('una sola vez por turno: tras bajar no se puede volver a subir ese día', () => {
     const { estado } = desembarcar(partida(BARCO), LA_HABANA, new Dados(1));
     expect(opcionesDeEmbarque(estado)).toEqual({ desembarcar: [], embarcar: false, motivo: 'ya_usado_hoy' });
-    expect(() => embarcar(estado)).toThrow(/ya_usado_hoy/);
+    expect(() => embarcar(estado, new Dados(1))).toThrow(/ya_usado_hoy/);
     // Al día siguiente, sí
     const manana: Estado = { ...estado, mundo: { ...estado.mundo, dia: estado.mundo.dia + 1 } };
     expect(opcionesDeEmbarque(manana).embarcar).toBe(true);

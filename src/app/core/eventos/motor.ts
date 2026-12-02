@@ -20,17 +20,19 @@ import { EVENTOS } from './cargar-eventos';
 import { ENCUENTROS } from '../encuentros/cargar-encuentros';
 import type { Encuentro } from '../encuentros/encuentro';
 import type { EnemigoPedido } from '../combate/combate';
-import { banderaDeEventoOcurrido, eventoYaOcurrido } from './una-vez';
+import { banderaDeEventoOcurrido, banderaDeVecesDelEvento, eventoYaOcurrido, vecesDelEvento } from './una-vez';
 import { sitioActual } from '../mapa/sitio-actual';
 import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldito';
-import { desviar, echarAVecinaAlAzar } from '../viaje/mover';
+import { desviar, direccionesParaAvanzar, echarAVecinaAlAzar, type DireccionPosible } from '../viaje/mover';
+import type { Direccion } from '../mapa/hexagonos';
+import { tieneNavegacion } from '../viaje/navegacion';
 import { conMarca } from '../estado/marcas';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_BANDERA, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -123,7 +125,7 @@ export interface OpcionVisible {
  *                     y por qué has muerto; la pantalla pone "Ver el final".
  */
 export interface VistaDelEvento {
-  modo: 'muerte' | 'empezar' | 'opciones' | 'tirada' | 'elegir_resultado' | 'chequeo' | 'combate' | 'combate_naval' | 'en_combate' | 'continuar' | 'local';
+  modo: 'muerte' | 'empezar' | 'opciones' | 'tirada' | 'elegir_resultado' | 'elegir_direccion' | 'chequeo' | 'combate' | 'combate_naval' | 'en_combate' | 'continuar' | 'local';
   titulo: string;
   imagen?: string;
 
@@ -141,8 +143,13 @@ export interface VistaDelEvento {
 
   opciones?: OpcionVisible[];
 
-  // Con el amuleto del destino: los resultados posibles de la tabla, para elegir uno.
+  // Con el amuleto del destino: los resultados posibles de la tabla, para elegir uno. Con "eligeEntreDosCon"
+  // (el navegante, E009): solo los dos que han salido. "eleccion" dice cuál de las dos cosas es.
   resultados?: ResultadoPosible[];
+  eleccion?: 'amuleto' | 'navegacion';
+  // "elegir_direccion" (E010): las direcciones en las que se puede avanzar, con su casilla de llegada. Vacía =
+  // no cabe en ninguna: un botón para seguir (elegirDireccionDelEvento con null).
+  direcciones?: DireccionPosible[];
   // paraEncuentro = la tirada es la del encuentro de un combate (para ver contra quién se lucha).
   // boton = el texto del botón escrito en el evento (sin él, la pantalla pone el suyo).
   tirada?: { dado: string; modificador: number; minimo: number; maximo: number; puedeElegir: boolean; paraEncuentro?: boolean; boton?: string; multiplicador?: number };
@@ -214,8 +221,14 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
     const local = marco.local.tipo === 'taberna' ? vistaDeLaTaberna(estado, marco.local) : vistaDeLaTienda(estado, marco.local);
     return { ...base, modo: 'local', texto, local };
   }
+  if (marco.dosResultados && paso.tirada) {
+    return { ...base, modo: 'elegir_resultado', texto, resultados: losDosResultados(estado, paso.tirada, marco.dosResultados, eventos), eleccion: paso.tirada.eligeEntreDosCon };
+  }
   if (marco.eligiendoResultado) {
-    return { ...base, modo: 'elegir_resultado', texto, resultados: resultadosPosibles(paso, eventos) };
+    return { ...base, modo: 'elegir_resultado', texto, resultados: resultadosPosibles(paso, eventos), eleccion: 'amuleto' };
+  }
+  if (paso.elegirDireccion) {
+    return { ...base, modo: 'elegir_direccion', texto, direcciones: direccionesParaAvanzar(estado, paso.elegirDireccion.pasos) };
   }
   if (paso.opciones && marco.despidiendo !== undefined) {
     const despide = seguidoresDespedibles(estado.jugador).map(s => ({ texto: '', disponible: true, despide: { nombre: s.nombre, tipo: s.tipo } }));
@@ -299,6 +312,29 @@ export function lanzarEventos(estado: Estado, ids: readonly string[], dados: Dad
   return avanzar(t, dados);
 }
 
+/**
+ * Elige hacia dónde avanzar en un paso "elegirDireccion" (E010): el barco avanza sus casillas en esa dirección
+ * (con desviar: saltan los mapas, se avista la isla...) y sigue la rama del paso. Solo valen las direcciones que
+ * ofrece la vista; "null" solo cuando no hay ninguna (entonces, "sinSalida").
+ */
+export function elegirDireccionDelEvento(estado: Estado, direccion: Direccion | null, dados: Dados, eventos: readonly Evento[] = EVENTOS): ResultadoMotor {
+  const t = trabajoEsperando(estado, eventos, 'elegirDireccionDelEvento');
+  const elegir = pasoActual(t).elegirDireccion;
+  if (!elegir) throw new Error('elegirDireccionDelEvento: este paso no pide elegir dirección');
+  const { pasos, sinSalida, ...despues } = elegir;
+  const posibles = direccionesParaAvanzar(t.estado, pasos);
+  if (direccion === null) {
+    if (posibles.length > 0) throw new Error('elegirDireccionDelEvento: hay direcciones posibles: elige una');
+    llegarARama(t, sinSalida ?? {}, dados);
+    return avanzar(t, dados);
+  }
+  if (!posibles.some(p => p.direccion === direccion)) {
+    throw new Error(`elegirDireccionDelEvento: hacia ${direccion} no se pueden avanzar ${pasos} casillas (valen: ${posibles.map(p => p.direccion).join(', ') || 'ninguna'})`);
+  }
+  llegarARama(t, { ...despues, desviar: { direccion, pasos } }, dados);
+  return avanzar(t, dados);
+}
+
 /** Pulsa la opción número "indice" (0 = la primera) del paso actual. */
 export function elegirOpcion(estado: Estado, indice: number, dados: Dados, eventos: readonly Evento[] = EVENTOS): ResultadoMotor {
   const t = trabajoEsperando(estado, eventos, 'elegirOpcion');
@@ -349,12 +385,23 @@ export function tirarDadosDelEvento(
   const t = trabajoEsperando(estado, eventos, 'tirarDadosDelEvento');
   const paso = pasoActual(t);
   const marcoActual = cima(t);
-  if (opciones.resultadoElegido !== undefined && !marcoActual.eligiendoResultado) {
-    throw new Error('tirarDadosDelEvento: para elegir el resultado primero hay que usar el amuleto del destino');
+  // Eligiendo entre los dos dados del navegante (E009): solo vale uno de esos dos números.
+  const dos = marcoActual.dosResultados;
+  if (dos) {
+    if (opciones.resultadoElegido === undefined || !dos.includes(opciones.resultadoElegido)) {
+      throw new Error(`tirarDadosDelEvento: han salido ${dos.join(' y ')}: elige uno de los dos`);
+    }
+    delete marcoActual.dosResultados;
+  } else {
+    if (opciones.resultadoElegido !== undefined && !marcoActual.eligiendoResultado) {
+      throw new Error('tirarDadosDelEvento: para elegir el resultado primero hay que usar el amuleto del destino');
+    }
+    if (opciones.resultadoElegido === undefined && marcoActual.eligiendoResultado) {
+      throw new Error('tirarDadosDelEvento: el amuleto del destino ya está gastado: elige uno de los resultados');
+    }
   }
-  if (opciones.resultadoElegido === undefined && marcoActual.eligiendoResultado) {
-    throw new Error('tirarDadosDelEvento: el amuleto del destino ya está gastado: elige uno de los resultados');
-  }
+  // Con el amuleto se elige la FILA (sin bonificador); con el navegante se elige un DADO (el bonificador se suma).
+  const porAmuleto = opciones.resultadoElegido !== undefined && !dos;
   delete marcoActual.eligiendoResultado;
   if (paso.combate?.encuentro !== undefined && !marcoActual.enemigosDelEncuentro) {
     tirarEncuentro(t, buscarEncuentro(paso.combate.encuentro), dados, opciones);
@@ -362,6 +409,13 @@ export function tirarDadosDelEvento(
   }
   const tirada = paso.tirada;
   if (!tirada) throw new Error('tirarDadosDelEvento: este paso no tiene tirada');
+
+  // "eligeEntreDosCon": con esa ventaja se tiran dos dados y se espera a que el jugador elija (vista
+  // "elegir_resultado"). Con la trampa de prueba o un resultado ya elegido, no.
+  if (!dos && tirada.eligeEntreDosCon && opciones.resultadoElegido === undefined && opciones.resultadoTrucado === undefined && tieneVentaja(t.estado, tirada.eligeEntreDosCon)) {
+    marcoActual.dosResultados = [dados.tirar(tirada.dado).total, dados.tirar(tirada.dado).total];
+    return terminar(t, dados);
+  }
 
   const elegido = opciones.resultadoElegido ?? opciones.resultadoTrucado;
   if (elegido !== undefined) {
@@ -381,10 +435,10 @@ export function tirarDadosDelEvento(
     sacados = elegido !== undefined ? [elegido] : dados.tirar(tirada.dado).dados;
     const suma = elegido !== undefined ? elegido : sacados.reduce((a, b) => a + b, 0);
     // Con el amuleto del destino se elige la FILA: sale esa, sin sumar el bonificador.
-    total = opciones.resultadoElegido !== undefined ? suma : suma + modificador;
+    total = porAmuleto ? suma : suma + modificador;
     // Por debajo de 1 con los bonificadores (la muy mala suerte en el tesoro): su rama, si la tiene.
     // Con el amuleto del destino no: se elige una fila de verdad.
-    fila = total < 1 && tirada.siSaleMenosDe1 && opciones.resultadoElegido === undefined
+    fila = total < 1 && tirada.siSaleMenosDe1 && !porAmuleto
       ? { min: total, max: total, ...tirada.siSaleMenosDe1 }
       : saltarFilasQueYaTiene(t.estado, tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, total), suma));
     if (elegido !== undefined || intento >= 20 || !llevaAEventoYaOcurrido(t, fila)) break;
@@ -392,8 +446,8 @@ export function tirarDadosDelEvento(
 
   // La tirada que decide la cantidad del evento (el soborno del guardia), a la vista.
   if (tirada.guardarCantidad !== undefined) marcoActual.cantidad = total * tirada.guardarCantidad;
-  const marca = opciones.resultadoElegido !== undefined ? { elegida: true } : opciones.resultadoTrucado !== undefined ? { trucada: true } : {};
-  const tiradaLeida = { dados: sacados, modificador: opciones.resultadoElegido !== undefined ? 0 : modificador, total, ...marca };
+  const marca = porAmuleto ? { elegida: true } : opciones.resultadoTrucado !== undefined ? { trucada: true } : {};
+  const tiradaLeida = { dados: sacados, modificador: porAmuleto ? 0 : modificador, total, ...marca };
   llegarARama(t, fila, dados, { tirada: tiradaLeida }, fila.volverATirar ? { tipo: 'repetir' } : undefined);
   return avanzar(t, dados);
 }
@@ -409,6 +463,8 @@ function modificadorDeTirada(estado: Estado, tirada: TiradaDeEvento): number {
  */
 function llevaOTiene(estado: Estado, id: string): boolean {
   if (id.startsWith(PREFIJO_BANDERA)) return estado.mundo.banderas[id.slice(PREFIJO_BANDERA.length)] !== undefined;
+  if (id.startsWith(PREFIJO_VENTAJA)) return tieneVentaja(estado, id.slice(PREFIJO_VENTAJA.length) as VentajaDeTirada);
+  if (id.startsWith(PREFIJO_AGOTADO)) return eventoYaOcurrido(estado, id.slice(PREFIJO_AGOTADO.length));
   const jugador = estado.jugador;
   return tieneCondicion(jugador, id) || jugador.inventario.some(o => o.id === id) || seguidorDeTipo(jugador, [id]) !== undefined;
 }
@@ -726,6 +782,11 @@ function entrarEnEvento(t: Trabajo, marco: MarcoEvento, dados: Dados): void {
       mundo: { ...t.estado.mundo, banderas: { ...t.estado.mundo.banderas, [banderaDeEventoOcurrido(evento.id)]: true } },
     };
   }
+  // "maxVeces": se cuenta una vez más (al llegar al tope, ya no sale: eventoYaOcurrido).
+  if (evento.maxVeces !== undefined) {
+    const veces = vecesDelEvento(t.estado, evento.id) + 1;
+    t.estado = { ...t.estado, mundo: { ...t.estado.mundo, banderas: { ...t.estado.mundo.banderas, [banderaDeVecesDelEvento(evento.id)]: veces } } };
+  }
   entrarEnPaso(t, marco, PASO_INICIAL, dados);
 }
 
@@ -912,7 +973,8 @@ function siguienteDe(rama: Rama): Siguiente {
 
 function esperaAlJugador(paso: Paso): boolean {
   return (
-    paso.opciones !== undefined || paso.tirada !== undefined || paso.chequeo !== undefined || paso.combate !== undefined || paso.combateNaval !== undefined || paso.local !== undefined || paso.tienda !== undefined
+    paso.opciones !== undefined || paso.tirada !== undefined || paso.chequeo !== undefined || paso.combate !== undefined || paso.combateNaval !== undefined || paso.local !== undefined || paso.tienda !== undefined ||
+    paso.elegirDireccion !== undefined
   );
 }
 
@@ -1000,6 +1062,35 @@ function tirarEncuentro(t: Trabajo, encuentro: Encuentro, dados: Dados, opciones
 }
 
 /** Los resultados de la tirada del paso (o de su encuentro), para elegir con el amuleto del destino. */
+/** ¿Tiene el jugador esa ventaja de tirada? (La navegación: sobrenombre o seguidor navegante.) */
+function tieneVentaja(estado: Estado, ventaja: VentajaDeTirada): boolean {
+  switch (ventaja) {
+    case 'navegacion':
+      return tieneNavegacion(estado.jugador);
+  }
+}
+
+/**
+ * Los dos dados del navegante (E009), como resultados para elegir: cada uno con la fila que le toca (con el
+ * bonificador sumado). "numero" es el dado tal como salió. Si los dos son iguales, sale uno solo.
+ */
+function losDosResultados(estado: Estado, tirada: TiradaDeEvento, dos: readonly number[], eventos: readonly Evento[]): ResultadoPosible[] {
+  const modificador = modificadorDeTirada(estado, tirada);
+  return [...new Set(dos)].map(n => {
+    const f = saltarFilasQueYaTiene(estado, tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, n + modificador), n));
+    const destino = f.evento ?? f.llamar;
+    const titulo = destino !== undefined ? eventos.find(e => e.id === destino)?.titulo : undefined;
+    return {
+      numero: n,
+      min: n,
+      max: n,
+      ...(f.texto !== undefined ? { texto: f.texto } : {}),
+      ...(destino !== undefined ? { evento: { id: destino, ...(titulo !== undefined ? { titulo } : {}) } } : {}),
+      ...(f.efectos !== undefined ? { efectos: f.efectos } : {}),
+    };
+  });
+}
+
 function resultadosPosibles(paso: Paso, eventos: readonly Evento[]): ResultadoPosible[] {
   if (paso.combate?.encuentro !== undefined) {
     return buscarEncuentro(paso.combate.encuentro).filas.map(f => ({ numero: f.min, min: f.min, max: f.max, texto: f.texto, enemigos: f.enemigos }));
@@ -1060,7 +1151,7 @@ function juntarRepetidos(t: Trabajo, ids: readonly string[]): { id: string; vece
 /** Un evento de una sola vez que ya está en la pila esperando su turno tampoco se repite. */
 function yaEnLaPilaDeUnaVez(t: Trabajo, id: string): boolean {
   const evento = t.eventos.find(e => e.id === id);
-  return evento?.unaVez === true && t.pila.some(m => m.evento === id);
+  return (evento?.unaVez === true || evento?.maxVeces !== undefined) && t.pila.some(m => m.evento === id);
 }
 
 function apilar(t: Trabajo, marco: MarcoEvento): void {

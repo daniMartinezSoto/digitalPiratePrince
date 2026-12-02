@@ -27,10 +27,35 @@ export function vasABordo(estado: Estado): boolean {
   return mismaCasilla(estado.mundo.posicion, estado.mundo.posicionBarco);
 }
 
-/** El mapa de la partida. */
+/**
+ * El mapa de la partida, con el TERRENO tal como está ahora: el del JSON, salvo las casillas que una marca
+ * "rasgo_cambiado" con "terreno" ha cambiado (E024: la isla que surge del mar es jungla). Una casilla así
+ * deja de ser zona de barcos. Los rasgos cambiados NO van aquí: los da rasgoEn (y mapaActual, para dibujar).
+ * Casi nunca hay terrenos cambiados (como mucho dos por partida): entonces es el mapa del JSON tal cual.
+ */
 export function mapaDeLaPartida(estado: Estado): Mapa {
-  return obtenerMapa(estado.mundo.mapaId);
+  const mapa = obtenerMapa(estado.mundo.mapaId);
+  const cambios = estado.mundo.marcas.filter(m => m.tipo === 'rasgo_cambiado' && m.terreno !== undefined);
+  if (cambios.length === 0) return mapa;
+  // Mismas casillas cambiadas = el MISMO mapa (el mismo objeto): así la pantalla sabe que no tiene que repintarlo.
+  const clave = cambios.map(m => `${m.col},${m.fila}:${m.terreno}`).join('|');
+  const guardado = CON_TERRENO_CAMBIADO.get(mapa);
+  if (guardado && guardado.clave === clave) return guardado.mapa;
+  const terrenoNuevo = new Map<string, Casilla['terreno']>();
+  for (const m of cambios) terrenoNuevo.set(`${m.col},${m.fila}`, m.terreno!);
+  const casillas = mapa.casillas.map(casilla => {
+    const terreno = terrenoNuevo.get(`${casilla.col},${casilla.fila}`);
+    if (terreno === undefined) return casilla;
+    const { eventosDeBarco: _barcos, ...resto } = casilla;
+    return { ...resto, terreno };
+  });
+  const resultado = { ...mapa, casillas };
+  CON_TERRENO_CAMBIADO.set(mapa, { clave, mapa: resultado });
+  return resultado;
 }
+
+// El último mapa con terrenos cambiados de cada mapa base, con la lista de cambios que lo hizo ("clave").
+const CON_TERRENO_CAMBIADO = new WeakMap<Mapa, { clave: string; mapa: Mapa }>();
 
 /** La casilla del mapa en la que está el jugador (terreno, rasgo, nombre...). */
 export function casillaActual(estado: Estado): Casilla {

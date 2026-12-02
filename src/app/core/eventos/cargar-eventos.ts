@@ -24,6 +24,12 @@ import botella from '../../data/eventos/botella.json';
 import nativoDeLaBotella from '../../data/eventos/nativo_de_la_botella.json';
 import naufragoDeLaBotella from '../../data/eventos/naufrago_de_la_botella.json';
 import cartaDeLaHija from '../../data/eventos/carta_de_la_hija.json';
+import mapaMisterioso from '../../data/eventos/mapa_misterioso.json';
+import islaAvistada from '../../data/eventos/isla_avistada.json';
+import vientosFuertes from '../../data/eventos/vientos_fuertes.json';
+import vientosFavorables from '../../data/eventos/vientos_favorables.json';
+import tierra from '../../data/eventos/tierra.json';
+import perdidos from '../../data/eventos/perdidos.json';
 import elMal from '../../data/eventos/el_mal.json';
 import escorbuto from '../../data/eventos/escorbuto.json';
 import tormenta from '../../data/eventos/tormenta.json';
@@ -60,6 +66,9 @@ export const EVENTOS: readonly Evento[] = [
   pandemia as Evento, monstruo as Evento, escondite as Evento, botella as Evento,
   // Las citas de los mensajes de la botella (E035): saltan al entrar en la casilla marcada (27-nov).
   nativoDeLaBotella as Evento, naufragoDeLaBotella as Evento, cartaDeLaHija as Evento,
+  mapaMisterioso as Evento, islaAvistada as Evento,
+  // Sprint 12, bloque 4 (mar con mapa)
+  vientosFuertes as Evento, vientosFavorables as Evento, tierra as Evento, perdidos as Evento,
   // Los que ponen una condición (si ya la tienes, empeora: −1d6 de tripulación; 27-nov)
   elMal as Evento, escorbuto as Evento, tormenta as Evento,
   // Seguidores que llegan: siempre se pregunta y se puede despedir a uno (26-nov)

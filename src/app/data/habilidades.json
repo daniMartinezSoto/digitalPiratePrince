@@ -78,8 +78,8 @@
   {
     "id": "cartografia",
     "nombre": "Cartografía",
-    "descripcion": "Sabe leer los mapas misteriosos: con él ves qué te espera en el destino de cada mapa (sin él, solo ves la X). Nueva acción, Dibujar mapa: por 30 monedas de oro te dibuja un mapa misterioso. +1 cuando estás perdido en la niebla y al cruzar un paso rocoso.",
+    "descripcion": "Sabe leer los mapas misteriosos: con él ves qué te espera en el destino de cada mapa (sin él, solo ves el icono). Nueva acción, Dibujar mapa: por 30 monedas de oro te dibuja un mapa misterioso. +1 cuando estás perdido en la niebla y al cruzar un paso rocoso.",
     "tipo": "activa",
-    "modificadores": { "rocas": 1 }
+    "modificadores": { "rocas": 1, "perdidos": 1 }
   }
 ]

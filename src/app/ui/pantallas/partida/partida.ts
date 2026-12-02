@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { DadosEnElMapa } from '../../componentes/dados-en-el-mapa/dados-en-el-mapa';
 import { MesaDeTiradas } from '../../servicios/mesa-de-tiradas';
@@ -21,6 +21,7 @@ import { hayCombate } from '../../../core/combate/hay-combate';
 import { vasABordo } from '../../../core/mapa/donde-estas';
 import type { Coordenada } from '../../../core/mapa/mapa';
 import { casillasMarcadas, mapaActual } from '../../../core/mapa/sitio-actual';
+import { veElDestinoDeLosMapas } from '../../../core/mapa/citas';
 import { condicionesQueImpidenViajar, destinosDeViaje } from '../../../core/viaje/viajar';
 import { casillasDeEmbarque } from '../../../core/viaje/embarcar';
 import { MapaDelJuego } from '../../componentes/mapa/mapa';
@@ -28,7 +29,9 @@ import { Navegar } from '../../servicios/navegar';
 import { MovimientoEnElMapa } from '../../servicios/movimiento-en-el-mapa';
 import { VentanaDeEvento } from '../../componentes/ventana-de-evento/ventana-de-evento';
 import { VentanaDeCombate } from '../../componentes/ventana-de-combate/ventana-de-combate';
-import { hayEventoEnCurso } from '../../../core/eventos/motor';
+import { hayEventoEnCurso, vistaDelEvento } from '../../../core/eventos/motor';
+import type { Estado } from '../../../core/estado/estado';
+import type { PosicionesEnElMapa } from '../../componentes/mapa/pintor-del-mapa';
 
 type Pestana = 'acciones' | 'personaje' | 'registro' | 'pruebas';
 
@@ -86,11 +89,20 @@ export class PantallaPartida {
   });
   /** El retrato del personaje (hombre o mujer): decide el dibujo del monigote. */
   protected readonly retrato = computed(() => this.store.estado()?.jugador.retrato ?? 'hombre');
-  /** El barco y, si vas a pie, el monigote. */
-  protected readonly posiciones = computed(() => {
-    const estado = this.store.estado();
-    if (!estado) return null;
-    return { barco: estado.mundo.posicionBarco, jugador: vasABordo(estado) ? null : estado.mundo.posicion };
+  /**
+   * El barco y, si vas a pie, el monigote. Si un evento te mueve (el viento de E009, las velas de E011...),
+   * el mapa espera a que se acabe el evento para moverlos: si no, el movimiento queda tapado por la ventana
+   * (pedido por el autor el 1-dic). Por eso, mientras hay un evento en marcha antes Y después del cambio, se
+   * quedan donde estaban; al terminar el evento, se mueven. (Al viajar no: el evento llega con el viaje.)
+   */
+  protected readonly posiciones = linkedSignal<Estado | null, PosicionesEnElMapa | null>({
+    source: () => this.store.estado(),
+    computation: (estado, anterior) => {
+      if (!estado) return null;
+      const ahora = { barco: estado.mundo.posicionBarco, jugador: vasABordo(estado) ? null : estado.mundo.posicion };
+      const seguiaElEvento = !!anterior?.source && hayEventoEnCurso(anterior.source) && hayEventoEnCurso(estado);
+      return seguiaElEvento && anterior.value ? anterior.value : ahora;
+    },
   });
   /**
    * Las casillas a las que se puede viajar, SOLO después de pulsar "Viajar…" (decidido por el autor el
@@ -98,6 +110,9 @@ export class PantallaPartida {
    */
   protected readonly destinos = computed((): Coordenada[] => {
     const estado = this.store.estado();
+    // Un evento que pide elegir dirección (E010): las casillas a las que se puede llegar, para pinchar una.
+    const vista = estado ? vistaDelEvento(estado) : null;
+    if (vista?.modo === 'elegir_direccion') return (vista.direcciones ?? []).map(d => d.destino);
     const sePuede =
       this.navegar.eligiendoViaje() &&
       estado &&
@@ -118,7 +133,8 @@ export class PantallaPartida {
     const estado = this.store.estado();
     if (!estado) return { bloqueadas: [], ofendidas: [] };
     const { bloqueadas, ofendidas, conDibujo } = casillasMarcadas(estado);
-    return { bloqueadas, ofendidas, conDibujo: conDibujo.map(d => ({ ...d, texto: textoDeMarca(d.condicion) })) };
+    const veDestino = veElDestinoDeLosMapas(estado);
+    return { bloqueadas, ofendidas, conDibujo: conDibujo.map(d => ({ ...d, texto: textoDeMarca(d.condicion, d.evento, veDestino) })) };
   });
   /** Barco 3D o 2D (de momento se puede cambiar para probar). */
   protected readonly tipoDeBarco = signal<'3d' | '2d'>('2d');
@@ -159,6 +175,8 @@ export class PantallaPartida {
   }
 
   protected viajarA(casilla: Coordenada): void {
+    // Si un evento pide elegir dirección (E010), la casilla pinchada es esa elección, no un viaje.
+    if (this.navegar.elegirDireccionPorCasilla(casilla)) return;
     this.navegar.viajar(casilla);
   }
 

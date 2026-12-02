@@ -20,12 +20,13 @@ describe('cargar eventos', () => {
   it('existeEvento distingue los programados de los pendientes', () => {
     expect(existeEvento('deseo')).toBe(true);
     expect(existeEvento('tesoro_magico')).toBe(true);
-    expect(existeEvento('mapa_misterioso')).toBe(false);
+    expect(existeEvento('mapa_misterioso')).toBe(true);
+    expect(existeEvento('traicion')).toBe(false);
   });
 
   // No es un error (salen como "pendiente"), pero así se ve qué falta por escribir.
   it('los eventos a los que se salta y aún no existen son los esperados', () => {
-    expect(eventosQueFaltan(EVENTOS)).toEqual(['arrestado', 'contrabandista', 'fugitivo', 'hija_del_gobernador', 'mapa_misterioso', 'perdidos', 'subasta_secreta', 'tierra', 'traicion']);
+    expect(eventosQueFaltan(EVENTOS)).toEqual(['arrestado', 'contrabandista', 'fugitivo', 'hija_del_gobernador', 'islote', 'subasta_secreta', 'traicion']);
   });
 
   describe('el deseo (E041)', () => {

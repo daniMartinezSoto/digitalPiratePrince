@@ -19,9 +19,24 @@ export function banderaDeEventoOcurrido(idEvento: string): string {
   return `evento_ocurrido_${idEvento}`;
 }
 
-/** ¿Es un evento de una sola vez que ya ha salido en esta partida? (Entonces no vuelve a salir.) */
+/** La bandera que cuenta cuántas veces ha salido un evento con "maxVeces" (un número). */
+export function banderaDeVecesDelEvento(idEvento: string): string {
+  return `evento_veces_${idEvento}`;
+}
+
+/** Cuántas veces ha salido ya un evento con "maxVeces" en esta partida. */
+export function vecesDelEvento(estado: Estado, idEvento: string): number {
+  const veces = estado.mundo.banderas[banderaDeVecesDelEvento(idEvento)];
+  return typeof veces === 'number' ? veces : 0;
+}
+
+/**
+ * ¿Es un evento de una sola vez que ya ha salido en esta partida, o uno con "maxVeces" que ya llegó a su tope?
+ * (Entonces no vuelve a salir.)
+ */
 export function eventoYaOcurrido(estado: Estado, idEvento: string, eventos: readonly Evento[] = EVENTOS): boolean {
   const evento = eventos.find(e => e.id === idEvento);
+  if (evento?.maxVeces !== undefined) return vecesDelEvento(estado, idEvento) >= evento.maxVeces;
   return evento?.unaVez === true && estado.mundo.banderas[banderaDeEventoOcurrido(idEvento)] === true;
 }
 

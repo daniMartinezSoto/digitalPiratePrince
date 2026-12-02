@@ -50,8 +50,15 @@
           {
             "min": 4,
             "max": 4,
-            "texto": "Problemas con el equipo de navegación.",
-            "paso": "navegacion"
+            "texto": "Problemas con el equipo de navegación: la brújula se ha vuelto loca y nadie sabe dónde estáis. La niebla empieza a cerrarse sobre el barco...",
+            "salvaSi": {
+              "seguidores": [
+                "navegante",
+                "cartografo"
+              ],
+              "texto": "Pero {seguidor} sube a cubierta, mira las estrellas entre la bruma y en un momento os devuelve al rumbo. {seguidor} te ha librado de «¡Perdidos!»."
+            },
+            "evento": "perdidos"
           },
           {
             "min": 5,
@@ -143,33 +150,6 @@
               "direccion": "N",
               "pasos": 3
             }
-          }
-        ]
-      }
-    },
-    "navegacion": {
-      "tirada": {
-        "dado": "1d6",
-        "boton": "Consultar la brújula",
-        "filas": [
-          {
-            "min": 1,
-            "max": 3,
-            "texto": "La brújula se ha vuelto loca y nadie sabe dónde estáis. La niebla empieza a cerrarse sobre el barco...",
-            "evento": "perdidos",
-            "salvaSi": {
-              "seguidores": [
-                "navegante",
-                "cartografo"
-              ],
-              "texto": "Pero {seguidor} sube a cubierta, mira las estrellas entre la bruma y en un momento os devuelve al rumbo. {seguidor} te ha librado de «¡Perdidos!»."
-            }
-          },
-          {
-            "min": 4,
-            "max": 6,
-            "texto": "Mientras intentáis orientaros, el vigía grita desde la cofa...",
-            "evento": "tierra"
           }
         ]
       }

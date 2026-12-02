@@ -64,6 +64,22 @@ export function distancia(a: Coordenada, b: Coordenada): number {
   return Math.max(Math.abs(p.x - q.x), Math.abs(p.y - q.y), Math.abs(p.z - q.z));
 }
 
+/** Los 8 rumbos de la rosa de los vientos, para contar hacia dónde queda algo ("al noreste"). */
+export type Rumbo = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SO' | 'O' | 'NO';
+const RUMBOS: readonly Rumbo[] = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
+/**
+ * Hacia dónde queda "hasta" visto desde "desde", redondeado al rumbo más cercano de los 8 (E024: "a unas
+ * 5 casillas al noreste"). Mira la posición real de los centros (las columnas impares bajan media casilla).
+ * Desde la misma casilla, "N".
+ */
+export function rumboAproximado(desde: Coordenada, hasta: Coordenada): Rumbo {
+  const centro = (c: Coordenada) => ({ x: 1.5 * c.col, y: Math.sqrt(3) * (c.fila + (c.col % 2 === 1 ? 0.5 : 0)) });
+  const a = centro(desde), b = centro(hasta);
+  const grados = (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180) / Math.PI; // 0 = norte, en el sentido del reloj
+  return RUMBOS[Math.round(((grados + 360) % 360) / 45) % 8];
+}
+
 /** Las direcciones del libro de papel (1d6): 1 SE · 2 S · 3 NE · 4 SO · 5 NO · 6 N. */
 export const DIRECCIONES_DEL_LIBRO: Record<number, Direccion> = { 1: 'SE', 2: 'S', 3: 'NE', 4: 'SO', 5: 'NO', 6: 'N' };
 

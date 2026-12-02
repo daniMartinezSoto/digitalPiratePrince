@@ -132,6 +132,14 @@ export interface Paso extends Rama {
   // hasta que el jugador sale; entonces el evento termina. Ver core/tiendas/tienda.ts.
   tienda?: string;
 
+  // ELEGIR DIRECCIÓN (E010, decidido por el autor el 1-dic): el jugador elige hacia dónde avanzar exactamente
+  // "pasos" casillas en línea recta (en el mapa o con botones). Solo se ofrecen las direcciones en las que
+  // caben enteras; una isla por descubrir en el camino también vale (se para al lado y la avista). No se
+  // puede rechazar. Tras moverse sigue su rama (texto, efectos, paso...). Si no cabe en ninguna dirección,
+  // "sinSalida" (sin ella, termina sin más).
+  //   "elegirDireccion": { "pasos": 3, "texto": "Avanzáis a toda vela.", "sinSalida": { "texto": "…" } }
+  elegirDireccion?: ElegirDireccion;
+
   // Otra imagen desde este paso (ruta en public/), en lugar de la del evento. Se queda para los pasos
   // siguientes del mismo evento. Barco a la vista (E008, 30-nov): una imagen por barco.
   imagen?: string;
@@ -209,6 +217,16 @@ export interface Requisitos {
 export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno'] as const;
 
 /** Una tirada del evento: se tira "dado" (más el bonificador) y manda la fila que sale. */
+/** Un paso de "elegir dirección": cuántas casillas, lo que pasa después (su rama) y si no hay salida. */
+export interface ElegirDireccion extends Rama {
+  pasos: number;
+  sinSalida?: Rama;
+}
+
+/** Lo que deja tirar dos veces y elegir en una tirada de evento ("eligeEntreDosCon"). */
+export const VENTAJAS_DE_TIRADA = ['navegacion'] as const;
+export type VentajaDeTirada = (typeof VENTAJAS_DE_TIRADA)[number];
+
 export interface TiradaDeEvento {
   dado: string;
 
@@ -240,6 +258,11 @@ export interface TiradaDeEvento {
   // (E027): sus dos dados son la bendición y la maldición; elegir un total no tiene sentido (26-nov).
   sinAmuletoDelDestino?: boolean;
 
+  // Con esta ventaja, al pulsar el botón se tiran DOS dados y el jugador elige cuál vale (los vientos
+  // fuertes, E009, decidido por el autor el 1-dic: con navegación eliges entre dos rumbos). Sin ella, la
+  // tirada es normal. Los valores, en VENTAJAS_DE_TIRADA.
+  eligeEntreDosCon?: VentajaDeTirada;
+
   // Las filas, como en las tablas: sin huecos ni solapes y cubriendo lo que saca el dado.
   // Si el resultado se sale (con bonificadores), cuenta la primera o la última fila.
   filas: FilaDeEvento[];
@@ -256,6 +279,7 @@ export interface FilaDeEvento extends Rama {
   // Id de una condición o de un objeto: si el jugador YA lo tiene, esta fila no cuenta y pasa a la
   // siguiente (y así hasta una que valga; si es la última, a la anterior). La maldición (E022): si ya
   // tienes el maleficio del pirata y sale el 1, cuenta el 2. El tesoro mágico: el ídolo y la lira, uno solo.
+  // También "bandera:<nombre>" (E024: si la ciudad perdida ya tiene su mapa, cuenta la isla, y al revés).
   saltarSiTiene?: string;
 
   // Un seguidor te libra de esta fila (E011, decidido por el autor el 26-nov: siempre, y si valen
@@ -339,6 +363,9 @@ export interface Evento {
   // true = solo puede salir una vez por partida. Después desaparece de las listas de terreno y
   // de las tiradas de otros eventos.
   unaVez?: boolean;
+  // Como "unaVez", pero puede salir hasta este número de veces por partida (E028, tierra a la vista: 3 islas
+  // nuevas como mucho, decidido por el autor el 1-dic). Se cuenta al empezar el evento.
+  maxVeces?: number;
 
   // true = si sale varias veces seguidas a la vez, se juega UNA sola vez con sus efectos repetidos (29-nov):
   // dos barcos piratas derrotados = una ventana de "Recompensa del gobernador" con dos pagos de 1d6×10,
@@ -360,3 +387,7 @@ export const PASO_INICIAL = 'inicio';
 
 /** En "siTiene", un id que empieza así mira una bandera de la partida: "bandera:esclavos_liberados". */
 export const PREFIJO_BANDERA = 'bandera:';
+// En "siTiene": "ventaja:navegacion" = ¿tiene navegación? (sobrenombre o seguidor navegante; E013, 2-dic).
+export const PREFIJO_VENTAJA = 'ventaja:';
+// En "siTiene": "agotado:tierra" = ese evento ya no puede salir (de una vez o con "maxVeces" llegado al tope; E013, 2-dic).
+export const PREFIJO_AGOTADO = 'agotado:';

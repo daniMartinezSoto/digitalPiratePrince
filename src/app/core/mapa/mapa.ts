@@ -8,8 +8,13 @@ import type { Terreno } from '../turno/lugar';
 // Casillas: hexágonos de lado plano arriba, en columnas; las columnas impares bajan media casilla.
 
 /** El icono de la casilla: decide qué acciones hay. Un lugar por casilla. */
-export const RASGOS_DEL_MAPA = ['puerto', 'aldea', 'monasterio', 'naufragio', 'ruinas', 'guarida_pirata'] as const;
+// ciudad_perdida e isla_misteriosa (E024, 1-dic): no vienen en el mapa; las pone el mapa misterioso al descubrirlas
+// (marca "rasgo_cambiado"). Solo cambian el dibujo: por lo demás, la casilla es tierra salvaje.
+export const RASGOS_DEL_MAPA = ['puerto', 'aldea', 'monasterio', 'naufragio', 'ruinas', 'guarida_pirata', 'ciudad_perdida', 'isla_misteriosa'] as const;
 export type RasgoDelMapa = (typeof RASGOS_DEL_MAPA)[number];
+
+/** Lo que puede haber en una isla nueva de "tierra a la vista" (E028, efecto crear_isla). */
+export const RASGOS_DE_ISLA_NUEVA = ['puerto', 'aldea', 'naufragio', 'ruinas', 'guarida_pirata', 'monasterio', 'isla_misteriosa', 'ciudad_perdida'] as const;
 
 export interface Coordenada {
   col: number;

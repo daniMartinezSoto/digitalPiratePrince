@@ -1,0 +1,188 @@
+{
+  "id": "mapa_misterioso",
+  "titulo": "Mapa misterioso",
+  "libro": "E024",
+  "pasos": {
+    "inicio": {
+      "texto": "Estudias el mapa con atención. Las líneas están borrosas y las anotaciones, casi ilegibles, pero al compararlo con tus cartas de navegación reconoces la costa: el mapa señala un lugar no muy lejos de aquí. Lo apuntas en tu carta para no olvidarlo.",
+      "paso": "descifrar"
+    },
+    "descifrar": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Descifrar el mapa",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "mapa_misterioso",
+                "evento": "escondite"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "mapa_misterioso",
+                "evento": "cofre"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "mapa_misterioso",
+                "evento": "ruinas"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "mapa_misterioso",
+                "evento": "guarida_pirata"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "mapa_misterioso",
+                "evento": "cueva"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "leyenda"
+          }
+        ]
+      }
+    },
+    "leyenda": {
+      "siTiene": {
+        "id": "bandera:leyendas_del_mapa_agotadas",
+        "si": {
+          "paso": "descifrar"
+        },
+        "no": {
+          "paso": "cual_leyenda"
+        }
+      }
+    },
+    "cual_leyenda": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Descifrar la leyenda",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "saltarSiTiene": "bandera:ciudad_perdida_en_el_mapa",
+            "paso": "ciudad"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "saltarSiTiene": "bandera:isla_misteriosa_en_el_mapa",
+            "paso": "isla"
+          }
+        ]
+      }
+    },
+    "ciudad": {
+      "siTiene": {
+        "id": "bandera:isla_misteriosa_en_el_mapa",
+        "si": {
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "mapa_misterioso",
+              "evento": "ciudad_perdida",
+              "rasgoAlDescubrir": "ciudad_perdida"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "ciudad_perdida_en_el_mapa"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "leyendas_del_mapa_agotadas"
+            }
+          ]
+        },
+        "no": {
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "mapa_misterioso",
+              "evento": "ciudad_perdida",
+              "rasgoAlDescubrir": "ciudad_perdida"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "ciudad_perdida_en_el_mapa"
+            }
+          ]
+        }
+      }
+    },
+    "isla": {
+      "siTiene": {
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "mapa_misterioso",
+              "evento": "isla_misteriosa",
+              "rasgoAlDescubrir": "isla_misteriosa",
+              "enMarAbierto": true
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "isla_misteriosa_en_el_mapa"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "leyendas_del_mapa_agotadas"
+            }
+          ]
+        },
+        "no": {
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "mapa_misterioso",
+              "evento": "isla_misteriosa",
+              "rasgoAlDescubrir": "isla_misteriosa",
+              "enMarAbierto": true
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "isla_misteriosa_en_el_mapa"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

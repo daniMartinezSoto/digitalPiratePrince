@@ -71,13 +71,9 @@
           {
             "min": 7,
             "max": 7,
-            "texto": "Una brújula mágica.",
-            "efectos": [
-              {
-                "tipo": "ganar_objeto",
-                "objeto": "brujula_magica"
-              }
-            ]
+            "texto": "Parecía mágico, pero no lo es. Aun así, algo de valor hay.",
+            "evento": "tesoro",
+            "tiradaOculta": true
           },
           {
             "min": 8,

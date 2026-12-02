@@ -10,7 +10,6 @@
     { "evento": "imprevisto", "peso": 2, "libro": "E011" },
     { "evento": "vientos_fuertes", "peso": 2, "libro": "E009" },
     { "evento": "escondite", "peso": 2, "libro": "E031" },
-    { "evento": "tierra", "peso": 1, "libro": "E028" },
     { "evento": "pandemia", "peso": 1, "libro": "E020" },
     { "evento": "polizon", "peso": 1, "libro": "E016" },
     { "evento": "perdidos", "peso": 1, "libro": "E013" },

@@ -188,12 +188,21 @@ function validarCita(cita: unknown, nombre: string): string[] {
   if (!esFicha(cita)) {
     return [`${donde}: debe ser { "lugar": "aldea", "evento": "..." }.`];
   }
-  const errores: string[] = [...camposQueSobran(cita, ['lugar', 'evento'], donde)];
+  const errores: string[] = [...camposQueSobran(cita, ['lugar', 'evento', 'distancia'], donde)];
   if (typeof cita['lugar'] !== 'string' || !(LUGARES_DE_CITA as readonly string[]).includes(cita['lugar'])) {
     errores.push(`${donde}: el lugar "${String(cita['lugar'])}" no vale (válidos: ${LUGARES_DE_CITA.join(', ')}).`);
   }
-  if (typeof cita['evento'] !== 'string' || !FORMATO_ID.test(cita['evento'])) {
+  const lejos = cita['lugar'] === 'lejos';
+  // "lejos": el evento lo pone cada mapa (opcional aquí); en los demás lugares es obligatorio.
+  if ((!lejos || cita['evento'] !== undefined) && (typeof cita['evento'] !== 'string' || !FORMATO_ID.test(cita['evento']))) {
     errores.push(`${donde}: falta el "evento" (en minúsculas y con guiones bajos).`);
+  }
+  const d = cita['distancia'];
+  if (lejos) {
+    const valida = Array.isArray(d) && d.length === 2 && d.every(n => Number.isInteger(n)) && (d[0] as number) >= 1 && (d[0] as number) <= (d[1] as number);
+    if (!valida) errores.push(`${donde}: "lejos" necesita "distancia": [mínima, máxima] (enteros, la mínima 1 o más y no mayor que la máxima).`);
+  } else if (d !== undefined) {
+    errores.push(`${donde}: "distancia" solo vale con el lugar "lejos".`);
   }
   return errores;
 }

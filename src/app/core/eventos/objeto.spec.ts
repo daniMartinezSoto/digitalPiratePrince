@@ -91,10 +91,11 @@ describe('objeto flotante no identificado (E014)', () => {
       llegaALaPandemia(r);
     });
 
-    it('lo que lleva a otro evento (el mapa, aún pendiente) vuelve y después se tira el contagio', () => {
+    it('lo que lleva a otro evento (el mapa misterioso) vuelve y después se tira el contagio', () => {
       const r = tirar(investigar(4), 4, new Dados(1));
-      const { pendientes } = hastaElFinal(r);
-      expect(pendientes[0]).toBe('mapa_misterioso');
+      const { r: final } = hastaElFinal(r);
+      expect(final.estado.jugador.condiciones.map(c => c.id)).toContain('mapa_misterioso');
+      expect(final.terminado).toBe(true);
     });
   });
 
@@ -113,8 +114,10 @@ describe('objeto flotante no identificado (E014)', () => {
     expect(r.estado.jugador.oro).toBe(100);
   });
 
-  it('10: el mapa en un frasco (pendiente)', () => {
-    expect(hastaElFinal(investigar(10)).pendientes).toEqual(['mapa_misterioso']);
+  it('10: el mapa en un frasco (el mapa misterioso, E024)', () => {
+    const { r, pendientes } = hastaElFinal(investigar(10));
+    expect(pendientes).toEqual([]);
+    expect(r.estado.jugador.condiciones.map(c => c.id)).toEqual(['mapa_misterioso']);
   });
 
   describe('11-12: el náufrago', () => {

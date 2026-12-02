@@ -50,7 +50,16 @@ export function leerPartida(
   if (adaptados === null || !tieneFormaDePartida(adaptados)) {
     return { ok: false, motivo: 'no_es_una_partida' };
   }
-  return { ok: true, estado: adaptados as unknown as Estado };
+  return { ok: true, estado: sinObjetosRetirados(adaptados as unknown as Estado) };
+}
+
+// Objetos que ya no existen en el juego (la brújula mágica, quitada por el autor el 2-dic). Si una partida guardada
+// lleva alguno, al leerla desaparece del inventario: el juego ya no sabría qué es.
+const OBJETOS_RETIRADOS: readonly string[] = ['brujula_magica'];
+
+function sinObjetosRetirados(estado: Estado): Estado {
+  const inventario = estado.jugador.inventario.filter(o => !OBJETOS_RETIRADOS.includes(o.id));
+  return inventario.length === estado.jugador.inventario.length ? estado : { ...estado, jugador: { ...estado.jugador, inventario } };
 }
 
 /**

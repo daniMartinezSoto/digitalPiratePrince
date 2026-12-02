@@ -107,20 +107,35 @@ export function mapaActual(estado: Estado): Mapa {
   const mapa = mapaDeLaPartida(estado);
   const cambiadas = estado.mundo.marcas.filter(m => m.tipo === 'rasgo_cambiado');
   if (cambiadas.length === 0) return mapa;
+  // Mismas casillas cambiadas = el MISMO mapa (el mismo objeto). Si no, cada clic (una fase, una trampa...) daría
+  // un mapa "nuevo" aunque fuera idéntico, y la pantalla lo repintaría entero (se veía borroso un momento, 1-dic).
+  const clave = cambiadas.map(m => `${m.col},${m.fila}:${m.rasgo ?? ''}:${m.nombre ?? ''}`).join('|');
+  const guardado = MAPA_ACTUAL.get(mapa);
+  if (guardado && guardado.clave === clave) return guardado.mapa;
   const casillas = mapa.casillas.map(casilla => {
     if (!cambiadas.some(m => m.col === casilla.col && m.fila === casilla.fila)) return casilla;
     const rasgo = rasgoEn(estado, casilla);
     const { rasgo: _antes, ...sinRasgo } = casilla;
-    return rasgo ? { ...sinRasgo, rasgo } : sinRasgo;
+    // El nombre (un puerto nuevo, E028): el de la última marca de esa casilla que lo lleve.
+    const nombre = cambiadas.filter(m => m.col === casilla.col && m.fila === casilla.fila && m.nombre !== undefined).pop()?.nombre;
+    const conNombre = nombre !== undefined ? { ...sinRasgo, nombre } : sinRasgo;
+    return rasgo ? { ...conNombre, rasgo } : conNombre;
   });
-  return { ...mapa, casillas };
+  const resultado = { ...mapa, casillas };
+  MAPA_ACTUAL.set(mapa, { clave, mapa: resultado });
+  return resultado;
 }
+
+// El último mapa dibujable de cada mapa (con terrenos ya cambiados), con la lista de rasgos cambiados que lo hizo.
+const MAPA_ACTUAL = new WeakMap<Mapa, { clave: string; mapa: Mapa }>();
 
 /** Una marca de evento que se dibuja en el mapa (la carta de un mensaje de la botella, E035). */
 export interface MarcaConDibujo extends Coordenada {
   icono: string;
   // La condición a la que va unida, si la hay (para que la interfaz diga "Mensaje del nativo: ...").
   condicion?: string;
+  // El evento que salta al llegar (el mapa misterioso: la interfaz lo dice solo con cartógrafo, E024).
+  evento?: string;
 }
 
 /**
@@ -136,7 +151,9 @@ export function casillasMarcadas(estado: Estado): { bloqueadas: Coordenada[]; of
     const c = { col: m.col, fila: m.fila };
     if (m.tipo === 'casilla_bloqueada' && !ya(bloqueadas, c)) bloqueadas.push(c);
     if ((m.tipo === 'echado_de_la_aldea' || m.tipo === 'audiencia_vetada') && aldeaOfendida(estado, c) && !ya(ofendidas, c)) ofendidas.push(c);
-    if (m.tipo === 'evento' && m.icono !== undefined) conDibujo.push({ ...c, icono: m.icono, ...(m.condicion !== undefined ? { condicion: m.condicion } : {}) });
+    if (m.tipo === 'evento' && m.icono !== undefined) {
+      conDibujo.push({ ...c, icono: m.icono, ...(m.condicion !== undefined ? { condicion: m.condicion } : {}), ...(m.evento !== undefined ? { evento: m.evento } : {}) });
+    }
   }
   return { bloqueadas, ofendidas, conDibujo };
 }

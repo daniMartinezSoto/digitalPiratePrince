@@ -1,0 +1,181 @@
+{
+  "id": "perdidos",
+  "titulo": "¡Perdidos!",
+  "libro": "E013",
+  "imagen": "eventos/perdidos.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Una niebla espesa envuelve el barco. No se ve la proa desde el timón, ni una estrella, ni un pedazo de costa: estáis perdidos en mitad del océano. Un cartógrafo sabría orientarse mejor (+1).",
+      "paso": "buscar"
+    },
+    "buscar": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Buscar el rumbo entre la niebla",
+        "idTirada": "perdidos",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Vagáis perdidos tanto tiempo que el barco consume hasta la última de sus provisiones. Cuando por fin se levanta la niebla, la bodega está vacía y la tripulación, agotada.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "operacion": "todo"
+              },
+              {
+                "tipo": "perder_turnos",
+                "cantidad": 1
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Pasáis diez días perdidos en la niebla antes de encontrar el rumbo: diez días de raciones que se van por la borda.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "cantidad": -10
+              },
+              {
+                "tipo": "perder_turnos",
+                "cantidad": 1
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "texto": "La aguja de la brújula baila sin rumbo y nadie sabe hacia dónde queda el norte.",
+            "paso": "sin_rumbo"
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "texto": "La niebla os lleva hasta la visión de una isla lejana en el horizonte. Podríais ir hacia ella, aunque podría ser peligroso.",
+            "paso": "vision"
+          }
+        ]
+      }
+    },
+    "sin_rumbo": {
+      "siTiene": {
+        "id": "cartografo",
+        "si": {
+          "texto": "Pero {seguidor}, tu cartógrafo, extiende sus cartas sobre la cubierta, hace un par de cálculos y señala con el dedo: «Por allí». Tenía razón: recuperáis el rumbo sin perder tiempo."
+        },
+        "no": {
+          "paso": "sin_rumbo_navegacion"
+        }
+      }
+    },
+    "vision": {
+      "opciones": [
+        {
+          "texto": "Poner rumbo a la isla",
+          "paso": "hacia_la_isla"
+        },
+        {
+          "texto": "Dejarla pasar",
+          "paso": "dejarla"
+        }
+      ]
+    },
+    "hacia_la_isla": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Acercarse a la isla",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "La isla se esfuma ante tus ojos como un sueño, pero la niebla sigue cerrada un buen rato."
+          },
+          {
+            "min": 2,
+            "max": 4,
+            "texto": "La isla se esfuma ante tus ojos como un sueño... y con ella, la niebla."
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "paso": "tierra_o_islote"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "saltarSiTiene": "bandera:isla_misteriosa_en_el_mapa",
+            "paso": "isla_misteriosa"
+          }
+        ]
+      }
+    },
+    "isla_misteriosa": {
+      "texto": "De la bruma surge una isla cubierta de selva espesa, rodeada de un silencio extraño...",
+      "siTiene": {
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "efectos": [
+            {
+              "tipo": "crear_isla",
+              "rasgo": "isla_misteriosa",
+              "evento": "isla_misteriosa",
+              "bandera": "isla_misteriosa_en_el_mapa"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "leyendas_del_mapa_agotadas"
+            }
+          ]
+        },
+        "no": {
+          "efectos": [
+            {
+              "tipo": "crear_isla",
+              "rasgo": "isla_misteriosa",
+              "evento": "isla_misteriosa",
+              "bandera": "isla_misteriosa_en_el_mapa"
+            }
+          ]
+        }
+      }
+    },
+    "dejarla": {
+      "texto": "Dejas que la visión se pierda en la bruma. Poco a poco, la niebla se disipa y seguís vuestro viaje."
+    },
+    "tierra_o_islote": {
+      "siTiene": {
+        "id": "agotado:tierra",
+        "si": {
+          "texto": "No era un sueño, aunque la isla resulta ser poco más que un islote perdido en el océano.",
+          "evento": "islote"
+        },
+        "no": {
+          "texto": "No era un sueño: la isla sigue ahí cuando os acercáis.",
+          "evento": "tierra"
+        }
+      }
+    },
+    "sin_rumbo_navegacion": {
+      "siTiene": {
+        "id": [
+          "navegante",
+          "ventaja:navegacion"
+        ],
+        "si": {
+          "texto": "Pero a bordo hay buen ojo de navegante: en cuanto clarea un poco, recuperáis el rumbo sin perder tiempo."
+        },
+        "no": {
+          "texto": "Pierdes un día entero intentando encontrar el norte.",
+          "efectos": [
+            {
+              "tipo": "perder_turnos",
+              "cantidad": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}

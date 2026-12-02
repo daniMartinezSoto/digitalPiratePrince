@@ -5,7 +5,7 @@ import type { ResultadoMotor } from './motor';
 import { continuarEvento, elegirOpcion, lanzarEventos, tirarDadosDelEvento, vistaDelEvento } from './motor';
 
 // Mensaje en una botella (E035), decidido por el autor el 27-nov:
-//   1: ilegible · 2-3: mapa misterioso (pendiente) · 4: mensaje del nativo · 5: del náufrago · 6: carta de la hija.
+//   1: ilegible · 2-3: mapa misterioso (E024) · 4: mensaje del nativo · 5: del náufrago · 6: carta de la hija.
 //   Cada mensaje es una condición con cita: marca con la carta en una aldea / naufragio / puerto al azar.
 //   Nunca dos del mismo tipo: si ya lo tienes, cuenta la fila siguiente (el 6, la anterior).
 //   Al llegar a la cita: +1 de fama y el nativo (joven guerrero), el náufrago (seguidor inseparable) o la hija (E044).
@@ -49,9 +49,12 @@ describe('mensaje en una botella (E035)', () => {
     expect(r.estado.mundo.marcas).toEqual([]);
   });
 
-  it('2-3: el mapa misterioso (todavía pendiente)', () => {
-    expect(abrir(2).pendientes).toEqual(['mapa_misterioso']);
-    expect(abrir(3).pendientes).toEqual(['mapa_misterioso']);
+  it('2-3: el mapa misterioso (E024): apunta un mapa en la carta', () => {
+    for (const resultado of [2, 3]) {
+      const { r, pendientes } = abrir(resultado);
+      expect(pendientes).toEqual([]);
+      expect(r.estado.jugador.condiciones.map(c => c.id)).toEqual(['mapa_misterioso']);
+    }
   });
 
   it.each([
@@ -77,7 +80,8 @@ describe('mensaje en una botella (E035)', () => {
   it('con los tres mensajes ya, no se repite ninguno (acaba en el mapa misterioso)', () => {
     const { r, pendientes } = abrir(5, estadoCon(MENSAJES));
     expect(mensajes(r.estado)).toEqual(MENSAJES);
-    expect(pendientes).toEqual(['mapa_misterioso']);
+    expect(pendientes).toEqual([]);
+    expect(r.estado.jugador.condiciones.map(c => c.id)).toContain('mapa_misterioso');
   });
 });
 

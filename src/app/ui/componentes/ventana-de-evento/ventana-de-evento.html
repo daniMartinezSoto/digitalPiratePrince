@@ -3,7 +3,7 @@
     @if (plegada()) {
       <button type="button" class="desplegar" (click)="plegada.set(false)">Evento: {{ v.titulo }} (volver a la ventana)</button>
     } @else {
-      <section class="ventana" role="dialog" [attr.aria-label]="'Evento: ' + v.titulo">
+      <section class="ventana" [class.en-el-mapa]="v.modo === 'elegir_direccion'" role="dialog" [attr.aria-label]="'Evento: ' + v.titulo">
         <header>
           @if (v.miga.length > 1) {
             <p class="miga">{{ v.miga.join(' › ') }}</p>
@@ -62,9 +62,23 @@
                   }
                 }
                 @case ('elegir_resultado') {
-                  <p><strong>Amuleto del destino:</strong> elige el resultado.</p>
+                  @if (v.eleccion === 'navegacion') {
+                    <p><strong>Tu navegante lee el viento:</strong> han salido dos dados, elige cuál vale.</p>
+                  } @else {
+                    <p><strong>Amuleto del destino:</strong> elige el resultado.</p>
+                  }
                   @for (r of v.resultados; track r.min) {
-                    <button type="button" (click)="elegirResultado(r.numero, r)">{{ etiqueta(r) }}</button>
+                    <button type="button" (click)="elegirResultado(r.numero, r, v.eleccion)">{{ etiqueta(r) }}</button>
+                  }
+                }
+                @case ('elegir_direccion') {
+                  @if (v.direcciones!.length > 0) {
+                    <p><strong>Elige en el mapa hacia dónde navegar</strong> (las casillas marcadas), o aquí:</p>
+                    @for (d of v.direcciones; track d.direccion) {
+                      <button type="button" (click)="elegirDireccion(d.direccion)">Hacia {{ nombreDeDireccion[d.direccion] }}@if (d.isla) { (¡algo asoma en el horizonte!)}</button>
+                    }
+                  } @else {
+                    <button type="button" (click)="elegirDireccion(null)">Continuar</button>
                   }
                 }
                 @case ('chequeo') {

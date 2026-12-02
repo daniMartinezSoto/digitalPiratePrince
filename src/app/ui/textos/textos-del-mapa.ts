@@ -15,6 +15,8 @@ const NOMBRE_DEL_RASGO_DEL_MAPA: Record<RasgoDelMapa, string> = {
   naufragio: 'Naufragio',
   ruinas: 'Ruinas',
   guarida_pirata: 'Guarida pirata',
+  ciudad_perdida: 'La ciudad perdida',
+  isla_misteriosa: 'La isla misteriosa',
 };
 
 /** "La Habana (puerto principal)", "Aldea · Jungla profunda", "Guarida pirata (sin explorar)", "Costa". */

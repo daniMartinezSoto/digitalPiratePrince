@@ -216,33 +216,33 @@ describe('aplicarEfectos', () => {
     });
 
     it('un objeto mágico da +1 de fama; uno normal no', () => {
-      expect(aplicar(estadoCon({ fama: 0 }), { tipo: 'ganar_objeto', objeto: 'brujula_magica' }).fama).toBe(1);
+      expect(aplicar(estadoCon({ fama: 0 }), { tipo: 'ganar_objeto', objeto: 'hogaza_magica' }).fama).toBe(1);
       expect(aplicar(estadoCon({ fama: 0 }), { tipo: 'ganar_objeto', objeto: 'amuleto_kalinago' }).fama).toBe(0);
     });
 
     it('si no cabe, no entra (y un mágico que no entra no da fama)', () => {
       // Capacidad 5: el ídolo dorado ocupa 4 y la mano de mono 1 → lleno.
       const lleno = estadoCon({ capacidadInventario: 5, inventario: [{ id: 'idolo_dorado' }, { id: 'mano_de_mono', usosRestantes: 2 }] });
-      const j = aplicar(lleno, { tipo: 'ganar_objeto', objeto: 'brujula_magica' });
+      const j = aplicar(lleno, { tipo: 'ganar_objeto', objeto: 'hogaza_magica' });
       expect(j.inventario).toHaveLength(2);
       expect(j.fama).toBe(0);
     });
 
     it('cuenta los espacios de cada objeto: el ídolo dorado (4) no cabe si solo quedan 3 huecos', () => {
-      const j = aplicar(estadoCon({ capacidadInventario: 5, inventario: [{ id: 'amuleto_kalinago' }, { id: 'brujula_magica' }] }),
+      const j = aplicar(estadoCon({ capacidadInventario: 5, inventario: [{ id: 'amuleto_kalinago' }, { id: 'hogaza_magica' }] }),
         { tipo: 'ganar_objeto', objeto: 'idolo_dorado' });
       expect(j.inventario.map(o => o.id)).not.toContain('idolo_dorado');
     });
 
     it('perder un objeto lo saca del inventario (solo uno si hay varios iguales)', () => {
-      const j = aplicar(estadoCon({ inventario: [{ id: 'amuleto_kalinago' }, { id: 'brujula_magica' }, { id: 'amuleto_kalinago' }] }),
+      const j = aplicar(estadoCon({ inventario: [{ id: 'amuleto_kalinago' }, { id: 'hogaza_magica' }, { id: 'amuleto_kalinago' }] }),
         { tipo: 'perder_objeto', objeto: 'amuleto_kalinago' });
-      expect(j.inventario.map(o => o.id)).toEqual(['brujula_magica', 'amuleto_kalinago']);
+      expect(j.inventario.map(o => o.id)).toEqual(['hogaza_magica', 'amuleto_kalinago']);
     });
 
     it('perder un objeto que no tienes no hace nada', () => {
-      const j = aplicar(estadoCon({ inventario: [{ id: 'brujula_magica' }] }), { tipo: 'perder_objeto', objeto: 'idolo_dorado' });
-      expect(j.inventario).toEqual([{ id: 'brujula_magica' }]);
+      const j = aplicar(estadoCon({ inventario: [{ id: 'hogaza_magica' }] }), { tipo: 'perder_objeto', objeto: 'idolo_dorado' });
+      expect(j.inventario).toEqual([{ id: 'hogaza_magica' }]);
     });
 
     it('lanza un error si el objeto no está en el catálogo', () => {
@@ -397,9 +397,9 @@ describe('aplicarEfectos', () => {
     });
 
     it('objetos: ganado (con su fama si es mágico), perdido y "no cabe"', () => {
-      expect(cambiosDe(estadoCon({ fama: 0 }), { tipo: 'ganar_objeto', objeto: 'brujula_magica' })).toEqual([
-        { tipo: 'objeto_ganado', objeto: 'brujula_magica' },
-        { tipo: 'recurso', recurso: 'fama', antes: 0, despues: 1, motivo: 'objeto_magico', objeto: 'brujula_magica' },
+      expect(cambiosDe(estadoCon({ fama: 0 }), { tipo: 'ganar_objeto', objeto: 'hogaza_magica' })).toEqual([
+        { tipo: 'objeto_ganado', objeto: 'hogaza_magica' },
+        { tipo: 'recurso', recurso: 'fama', antes: 0, despues: 1, motivo: 'objeto_magico', objeto: 'hogaza_magica' },
       ]);
       expect(cambiosDe(estadoCon({ inventario: [{ id: 'amuleto_kalinago' }] }), { tipo: 'perder_objeto', objeto: 'amuleto_kalinago' }))
         .toEqual([{ tipo: 'objeto_perdido', objeto: 'amuleto_kalinago' }]);

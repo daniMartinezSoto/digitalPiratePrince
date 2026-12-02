@@ -1,0 +1,93 @@
+{
+  "id": "vientos_fuertes",
+  "titulo": "Vientos fuertes",
+  "libro": "E009",
+  "pasos": {
+    "inicio": {
+      "texto": "El cielo se oscurece y un viento furioso empieza a azotar las velas. El barco cruje y escora: no hay forma de mantener el rumbo. Tienes que decidir rápido.",
+      "opciones": [
+        {
+          "texto": "Arriar las velas y capear el temporal",
+          "paso": "arriar"
+        },
+        {
+          "texto": "Dejarse llevar por el viento",
+          "paso": "con_el_viento"
+        }
+      ]
+    },
+    "con_el_viento": {
+      "texto": "Sueltas el timón al capricho del viento. ¿Hacia dónde os llevará?",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Dejarse llevar por el viento",
+        "eligeEntreDosCon": "navegacion",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "El viento os arrastra 3 casillas hacia el sudeste.",
+            "desviar": {
+              "direccion": "SE",
+              "pasos": 3
+            }
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "El viento os arrastra 3 casillas hacia el sur.",
+            "desviar": {
+              "direccion": "S",
+              "pasos": 3
+            }
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "El viento os arrastra 3 casillas hacia el nordeste.",
+            "desviar": {
+              "direccion": "NE",
+              "pasos": 3
+            }
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "El viento os arrastra 3 casillas hacia el suroeste.",
+            "desviar": {
+              "direccion": "SO",
+              "pasos": 3
+            }
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "El viento os arrastra 3 casillas hacia el noroeste.",
+            "desviar": {
+              "direccion": "NO",
+              "pasos": 3
+            }
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "El viento os arrastra 3 casillas hacia el norte.",
+            "desviar": {
+              "direccion": "N",
+              "pasos": 3
+            }
+          }
+        ]
+      }
+    },
+    "arriar": {
+      "texto": "Recogéis las velas y aguantáis el temporal con el barco al pairo. No os movéis, pero el día de mañana se va en reparar cabos y achicar agua: pierdes tu próxima acción.",
+      "efectos": [
+        {
+          "tipo": "perder_turnos",
+          "cantidad": 1
+        }
+      ]
+    }
+  }
+}

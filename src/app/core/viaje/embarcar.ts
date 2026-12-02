@@ -100,14 +100,23 @@ export function desembarcar(estado: Estado, destino: Coordenada, dados: Dados): 
   return { estado: final, cambios, eventos, puertoNuevo: llegada.puertoNuevo };
 }
 
-export function embarcar(estado: Estado): ResultadoEmbarque {
+/**
+ * Subir al barco. Si en la casilla del barco hay una marca de evento (un mapa misterioso que cayó justo ahí,
+ * decidido por el autor el 1-dic), salta al subir, como al entrar en cualquier casilla. Las que se descubren
+ * (la isla o la ciudad, con "rasgoAlDescubrir") no: esas solo se avistan navegando (y ya no caen bajo el barco).
+ */
+export function embarcar(estado: Estado, dados: Dados): ResultadoEmbarque {
   const opciones = opcionesDeEmbarque(estado);
   if (!opciones.embarcar) {
     throw new Error(`embarcar: no se puede subir al barco (${opciones.motivo ?? 'ya vas a bordo'})`);
   }
-  const final: Estado = {
+  const barco = estado.mundo.posicionBarco;
+  const aBordo: Estado = {
     ...estado,
-    mundo: { ...estado.mundo, posicion: { ...estado.mundo.posicionBarco }, diaDeEmbarque: estado.mundo.dia },
+    mundo: { ...estado.mundo, posicion: { ...barco }, diaDeEmbarque: estado.mundo.dia },
   };
-  return { estado: final, cambios: [], eventos: [], puertoNuevo: false };
+  const hayMarca = aBordo.mundo.marcas.some(m => m.tipo === 'evento' && m.rasgoAlDescubrir === undefined && mismaCasilla(m, barco));
+  if (!hayMarca) return { estado: aBordo, cambios: [], eventos: [], puertoNuevo: false };
+  const marcadas = saltarMarcasDeEvento(aBordo, barco, dados, m => m.rasgoAlDescubrir === undefined);
+  return { estado: marcadas.estado, cambios: marcadas.cambios, eventos: marcadas.eventos, puertoNuevo: false };
 }

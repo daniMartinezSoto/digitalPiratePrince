@@ -1,4 +1,5 @@
 import type { AccionDisponible, MotivoNoDisponible } from '../../core/acciones/acciones-disponibles';
+import type { Direccion, Rumbo } from '../../core/mapa/hexagonos';
 import type { IdAccion, TiradaDeAccion } from '../../core/acciones/accion';
 import { CONDICIONES } from '../../core/catalogos/cargar-condiciones';
 import { HABILIDADES } from '../../core/catalogos/cargar-habilidades';
@@ -45,6 +46,7 @@ export const NOMBRE_DE_ACCION: Record<IdAccion, string> = {
   registrar_ruinas: 'Registrar ruinas',
   mendigar: 'Mendigar',
   reparar: 'Reparar el barco',
+  dibujar_mapa: 'Dibujar un mapa (30 de oro)',
 };
 
 export const NOMBRE_DE_LUGAR: Record<Lugar, string> = {
@@ -182,6 +184,7 @@ const TEXTO_DE_MOTIVO: Record<MotivoNoDisponible, string> = {
   sin_artista: 'Necesitas un artista en el grupo',
   sin_kit: 'Necesitas el kit de cabos, tablones y herramientas',
   solo_a_bordo: 'Solo a bordo de tu barco',
+  sin_cartografo: 'Necesitas un cartógrafo en tu grupo',
   no_es_momento: 'No es el momento',
   combate_en_curso: 'Hay un combate en curso',
   evento_en_curso: 'Hay un evento en curso',
@@ -251,8 +254,55 @@ export function nombreDeCondicion(id: string): string {
 
 /** "taberna_clandestina" → "taberna clandestina" (los eventos aún no tienen ficha con nombre). */
 /** Lo que sale al hacer clic en una casilla con una marca dibujada (la carta de una cita, E035). */
-export function textoDeMarca(condicion: string | undefined): string {
+/**
+ * El texto de una marca con dibujo al hacer clic. Las de un mapa misterioso (E024) dicen adónde llevan solo si
+ * llevas un cartógrafo AHORA (veDestino): "Mapa misterioso: Ruinas antiguas".
+ */
+export function textoDeMarca(condicion: string | undefined, evento?: string, veDestino = false): string {
+  if (condicion === CONDICION_MAPA_MISTERIOSO) {
+    return veDestino && evento !== undefined ? `${nombreDeCondicion(condicion)}: ${nombreDeDestinoDelMapa(evento)}` : `${nombreDeCondicion(condicion)}: un lugar señalado`;
+  }
   return condicion !== undefined ? `${nombreDeCondicion(condicion)}: aquí debes reunirte con alguien` : 'Aquí hay algo señalado';
+}
+
+const CONDICION_MAPA_MISTERIOSO = 'mapa_misterioso';
+
+// Adónde puede llevar un mapa misterioso (E024), con el nombre que le pone el cartógrafo.
+const DESTINOS_DEL_MAPA: Record<string, string> = {
+  escondite: 'Escondite entre las rocas',
+  cofre: 'Un cofre escondido',
+  ruinas: 'Ruinas antiguas',
+  guarida_pirata: 'Una cueva pirata',
+  cueva: 'Una cueva natural',
+  ciudad_perdida: 'La ciudad perdida',
+  isla_misteriosa: 'La isla misteriosa',
+};
+
+export function nombreDeDestinoDelMapa(evento: string): string {
+  return DESTINOS_DEL_MAPA[evento] ?? nombreDeEvento(evento);
+}
+
+/** Lo que hay en una isla nueva de "tierra a la vista" (E028). */
+const QUE_HAY_EN_LA_ISLA: Partial<Record<string, string>> = {
+  puerto: 'un puerto',
+  aldea: 'una aldea nativa',
+  naufragio: 'los restos de un naufragio',
+  ruinas: 'unas ruinas antiguas',
+  guarida_pirata: 'una guarida pirata',
+  monasterio: 'un monasterio',
+};
+
+/** Las seis direcciones del mapa, para los botones ("Hacia el nordeste"). Elegir dirección, E010. */
+export const NOMBRE_DE_DIRECCION: Record<Direccion, string> = { N: 'el norte', NE: 'el nordeste', SE: 'el sudeste', S: 'el sur', SO: 'el suroeste', NO: 'el noroeste' };
+
+const NOMBRE_DE_RUMBO: Record<Rumbo, string> = { N: 'norte', NE: 'noreste', E: 'este', SE: 'sureste', S: 'sur', SO: 'suroeste', O: 'oeste', NO: 'noroeste' };
+
+/** "Apuntas el mapa en tu carta: a unas 5 casillas al noreste. En mitad del mar: debe de ser un islote. Tu cartógrafo lo reconoce: Ruinas antiguas." */
+function textoDeMapaApuntado(cambio: { distancia?: number; rumbo?: Rumbo; enElAgua?: boolean; destinoVisible?: boolean; evento?: string }): string {
+  const donde = `Apuntas el lugar en tu carta: a unas ${cambio.distancia} casillas al ${NOMBRE_DE_RUMBO[cambio.rumbo!]}.`;
+  const islote = cambio.enElAgua ? ' Está en mitad del mar: debe de ser un islote.' : '';
+  const destino = cambio.destinoVisible && cambio.evento !== undefined ? ` Tu cartógrafo lo reconoce: ${nombreDeDestinoDelMapa(cambio.evento)}.` : '';
+  return donde + islote + destino;
 }
 
 export function nombreDeEvento(id: string): string {
@@ -365,8 +415,18 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
       return `Ahora tienes: ${nombreDeCondicion(cambio.condicion)}${veces}${turnos}${partes}`;
     }
     case 'cita_marcada':
+      if (cambio.distancia !== undefined && cambio.rumbo !== undefined) return textoDeMapaApuntado(cambio);
       return `${nombreDeCondicion(cambio.condicion)}: la cita está marcada en el mapa (casilla ${cambio.col},${cambio.fila})`;
+    case 'isla_creada':
+      if (cambio.rasgo === 'isla_misteriosa') return 'Es una isla cubierta de selva y rodeada de leyendas: ¡la isla misteriosa! Queda apuntada en tu carta; desembarca en ella si te atreves.';
+      if (cambio.rasgo === 'ciudad_perdida') return 'Entre la selva de la isla asoman las torres de una ciudad olvidada: ¡la ciudad perdida! Queda apuntada en tu carta.';
+      return `En la isla hay ${QUE_HAY_EN_LA_ISLA[cambio.rasgo] ?? 'algo'}${cambio.nombre ? ` (${cambio.nombre})` : ''}. Queda apuntada en tu carta para el resto de la partida.`;
+    case 'isla_sin_sitio':
+      return 'Pero al acercaros, la isla se desvanece entre la bruma: no era más que un espejismo.';
+    case 'desvio_bloqueado':
+      return cambio.aBordo ? 'La costa os corta el paso en esa dirección: conseguís mantener el barco donde estaba.' : 'No hay por dónde seguir en esa dirección: te quedas donde estabas.';
     case 'condicion_quitada':
+      if (cambio.quedan !== undefined) return `Gastas uno: ${nombreDeCondicion(cambio.condicion)} (te quedan ${cambio.quedan})`;
       return `Ya no tienes: ${nombreDeCondicion(cambio.condicion)}`;
     case 'condicion_no_puesta':
       return `No puedes recibir otro: ${nombreDeCondicion(cambio.condicion)} (ya lo llevas)`;

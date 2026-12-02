@@ -29,14 +29,6 @@
     "magico": true
   },
   {
-    "id": "brujula_magica",
-    "nombre": "Brújula mágica",
-    "descripcion": "Puedes mover 1 hexágono más al viajar en barco y el evento \"perdidos\" no te afecta.",
-    "tipo": "pasivo",
-    "precioVenta": 100,
-    "magico": true
-  },
-  {
     "id": "amuleto_kalinago",
     "nombre": "Amuleto kalinago",
     "descripcion": "Los nativos te reciben mejor: +1 al solicitar audiencia y al buscar información en las aldeas. Te da el vínculo nativo.",

@@ -28,7 +28,7 @@ import { validarRastrillo } from './validar-rastrillo';
 // botón aparte (comprar o vender comida de una en una, vender objetos, el rastrillo) hasta salir.
 
 const EN_PUERTO: Sitio = { lugar: 'puerto' };
-const BRUJULA_HOY: Rastrillo = { objetos: [{ objeto: 'brujula_magica', peso: 1, precio: 200 }] };
+const HOGAZA_HOY: Rastrillo = { objetos: [{ objeto: 'hogaza_magica', peso: 1, precio: 200 }] };
 
 /** Partida del influyente en la fase de acción, con lo que se le cambie. */
 function estadoCon(cambios: Partial<Jugador> = {}): Estado {
@@ -39,14 +39,14 @@ function estadoCon(cambios: Partial<Jugador> = {}): Estado {
 
 /** Ya dentro del mercado, con la brújula en el rastrillo. */
 function dentro(cambios: Partial<Jugador> = {}): Estado {
-  return irAlMercado(estadoCon(cambios), EN_PUERTO, new Dados(1), BRUJULA_HOY).estado;
+  return irAlMercado(estadoCon(cambios), EN_PUERTO, new Dados(1), HOGAZA_HOY).estado;
 }
 
 describe('irAlMercado', () => {
   it('entra en el mercado con el objeto del rastrillo de hoy; sigue en la fase de acción', () => {
-    const { estado } = irAlMercado(estadoCon(), EN_PUERTO, new Dados(1), BRUJULA_HOY);
+    const { estado } = irAlMercado(estadoCon(), EN_PUERTO, new Dados(1), HOGAZA_HOY);
 
-    expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: { objeto: 'brujula_magica', precio: 200 } });
+    expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: { objeto: 'hogaza_magica', precio: 200 } });
     expect(estado.mundo.fase).toBe('accion');
   });
 
@@ -108,7 +108,7 @@ describe('comprar y vender comida, de una en una', () => {
 
     expect(estado.jugador.oro).toBe(50 - AJUSTES.precioComprarComida);
     expect(estado.jugador.comida).toBe(4);
-    expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: { objeto: 'brujula_magica', precio: 200 } });
+    expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: { objeto: 'hogaza_magica', precio: 200 } });
     expect(cambios).toEqual([
       { tipo: 'recurso', recurso: 'oro', antes: 50, despues: 45 },
       { tipo: 'recurso', recurso: 'comida', antes: 3, despues: 4 },
@@ -152,13 +152,13 @@ describe('comprar y vender comida, de una en una', () => {
 
 describe('vender objetos, uno a uno', () => {
   it('sale del inventario y le dan su precio de venta', () => {
-    const inicial = dentro({ oro: 10, inventario: [{ id: 'idolo_dorado' }, { id: 'brujula_magica' }] });
+    const inicial = dentro({ oro: 10, inventario: [{ id: 'idolo_dorado' }, { id: 'hogaza_magica' }] });
     const { estado, cambios } = venderObjeto(inicial, 1, new Dados(1));
 
     expect(estado.jugador.inventario).toEqual([{ id: 'idolo_dorado' }]);
     expect(estado.jugador.oro).toBe(110);
     expect(cambios).toEqual([
-      { tipo: 'objeto_vendido', objeto: 'brujula_magica' },
+      { tipo: 'objeto_vendido', objeto: 'hogaza_magica' },
       { tipo: 'recurso', recurso: 'oro', antes: 10, despues: 110 },
     ]);
   });
@@ -184,7 +184,7 @@ describe('el rastrillo', () => {
   it('comprarlo: entra en el inventario, se cobra, y el rastrillo se queda vacío', () => {
     const { estado, cambios } = comprarEnRastrillo(dentro({ oro: 250 }), new Dados(1));
 
-    expect(estado.jugador.inventario).toEqual([{ id: 'brujula_magica' }]);
+    expect(estado.jugador.inventario).toEqual([{ id: 'hogaza_magica' }]);
     expect(estado.jugador.oro).toBe(50);
     expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: null });
     expect(cambios.map(c => c.tipo)).toEqual(['objeto_ganado', 'recurso', 'recurso']); // objeto, +1 fama (mágico), −oro
@@ -206,15 +206,15 @@ describe('el rastrillo', () => {
     const { estado, cambios } = comprarEnRastrillo(lleno, new Dados(1));
 
     expect(estado.jugador.oro).toBe(250);
-    expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: { objeto: 'brujula_magica', precio: 200 } });
-    expect(cambios).toEqual([{ tipo: 'objeto_no_cabe', objeto: 'brujula_magica' }]);
+    expect(estado.mundo.accionEnCurso).toEqual({ tipo: 'mercado', rastrillo: { objeto: 'hogaza_magica', precio: 200 } });
+    expect(cambios).toEqual([{ tipo: 'objeto_no_cabe', objeto: 'hogaza_magica' }]);
   });
 
   it('si no cabe, tirando lo elegido entra', () => {
     const lleno = dentro({ oro: 250, inventario: [{ id: 'idolo_dorado' }, { id: 'amuleto_kalinago' }] });
     const { estado } = comprarEnRastrillo(lleno, new Dados(1), [1]);
 
-    expect(estado.jugador.inventario.map(o => o.id)).toEqual(['idolo_dorado', 'brujula_magica']);
+    expect(estado.jugador.inventario.map(o => o.id)).toEqual(['idolo_dorado', 'hogaza_magica']);
     expect(estado.jugador.oro).toBe(50);
   });
 });
@@ -244,7 +244,7 @@ describe('opcionesDelMercado (para la interfaz)', () => {
       comprarComida: { precio: 5, disponible: true },
       venderComida: { precio: 2, disponible: true },
       venderObjetos: [{ posicion: 0, objeto: 'amuleto_kalinago', precio: 40 }],
-      rastrillo: { precio: 200, disponible: true, objeto: 'brujula_magica', espaciosQueFaltan: 0 },
+      rastrillo: { precio: 200, disponible: true, objeto: 'hogaza_magica', espaciosQueFaltan: 0 },
     });
   });
 
@@ -301,7 +301,7 @@ describe('validarRastrillo', () => {
   it('avisa de objetos que no existen, repetidos, pesos mal y campos que sobran', () => {
     const errores = validarRastrillo({
       objetos: [
-        { objeto: 'brujula_magicaa', peso: 1, precio: 200 },
+        { objeto: 'hogaza_magicaa', peso: 1, precio: 200 },
         { objeto: 'mano_de_mono', peso: 0, precio: 160 },
         { objeto: 'mano_de_mono', peso: 1, precio: 160, nombre: 'Mano' },
       ],
@@ -314,9 +314,9 @@ describe('validarRastrillo', () => {
   });
 
   it('un objeto del rastrillo tiene que costar más de lo que te dan al venderlo', () => {
-    const venta = OBJETOS.find(o => o.id === 'brujula_magica')!.precioVenta;
+    const venta = OBJETOS.find(o => o.id === 'hogaza_magica')!.precioVenta;
 
-    expect(validarRastrillo({ objetos: [{ objeto: 'brujula_magica', peso: 1, precio: venta }] })[0]).toContain('tiene que costar más');
+    expect(validarRastrillo({ objetos: [{ objeto: 'hogaza_magica', peso: 1, precio: venta }] })[0]).toContain('tiene que costar más');
   });
 
   it('avisa si la lista falta o está vacía', () => {
