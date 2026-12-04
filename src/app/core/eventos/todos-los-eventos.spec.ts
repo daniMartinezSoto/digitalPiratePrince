@@ -100,7 +100,8 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       seguidores: s.objetos ? [BARBERO, CARTOGRAFO] : [],
       condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }] : estado.jugador.condiciones,
     },
-    mundo: { ...estado.mundo, fase: 'accion', posicion },
+    // Con objetos, también la hazaña del paso rocoso ya hecha (E012, 3-dic: su otra elección).
+    mundo: { ...estado.mundo, fase: 'accion', posicion, banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true } : estado.mundo.banderas },
   };
 }
 

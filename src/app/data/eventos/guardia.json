@@ -41,6 +41,10 @@
           "paso": "pagado"
         },
         {
+          "texto": "Darle palique (chequeo de Ingenio)",
+          "paso": "palique"
+        },
+        {
           "texto": "No pagar y enfrentarte a él",
           "paso": "pelea"
         }
@@ -59,6 +63,10 @@
             "oro": "cantidad"
           },
           "paso": "pagado"
+        },
+        {
+          "texto": "Darle palique (chequeo de Ingenio)",
+          "paso": "palique"
         },
         {
           "texto": "No pagar y enfrentarte a él",
@@ -83,6 +91,19 @@
           "cantidad": "-cantidad"
         }
       ]
+    },
+    "palique": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Le enredas con una historia tan larga y tan enrevesada que el guardia acaba bostezando. «Anda, largo de aquí, que me das dolor de cabeza.»"
+        },
+        "fallo": {
+          "texto": "El guardia frunce el ceño. «¿Me tomas por tonto?» Ya no quiere tu dinero.",
+          "paso": "pelea"
+        }
+      }
     },
     "pelea": {
       "texto": "El guardia desenvaina. No hay forma de escabullirse: tendrás que vencerle.",

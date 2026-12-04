@@ -13,6 +13,8 @@ import { cerrarCombateDelEvento, continuarEvento, elegirOpcion, empezarCombateDe
 // 3 impuesto de 25 (pagar, o Ingenio para escaquearte; si fallas, el guardaespaldas) · 4 +50 · 5 +50 y
 // tripulación al máximo · 6 +100 y tripulación al máximo. De 4 a 6: +1 fama la primera vez en toda la
 // partida; las siguientes, +30 de oro más.
+// Cambiado el 3-dic (repaso de decisiones): 5 = eliges hombres (tripulación al máximo) u oro (+100) ·
+// 6 = eliges una mejora del barco (las que ya tienes, desactivadas; con las tres, +200 de oro).
 const GUARIDA = { col: 18, fila: 2 };
 
 function estadoEn(donde: 'guarida' | 'barco', cambios: Partial<Estado['jugador']> = {}): Estado {
@@ -121,13 +123,34 @@ describe('audiencia con el capitán pirata (E045)', () => {
       expect(r.estado.mundo.banderas['aliado_de_un_capitan_pirata']).toBe(true);
     });
 
-    it('5: +50 y la tripulación al máximo · 6: +100 y la tripulación al máximo', () => {
-      const cinco = continuar(audiencia(estadoEn('barco'), 5));
-      expect(cinco.estado.jugador.oro).toBe(150);
-      expect(cinco.estado.jugador.tripulacion).toBe(tripulacionMaxActual(cinco.estado.jugador));
-      const seis = continuar(audiencia(estadoEn('barco'), 6));
-      expect(seis.estado.jugador.oro).toBe(200);
-      expect(seis.estado.jugador.tripulacion).toBe(tripulacionMaxActual(seis.estado.jugador));
+    it('5: eliges hombres (tripulación al máximo) u oro (+100), y +1 fama', () => {
+      const cinco = audiencia(estadoEn('barco'), 5);
+      expect(vista(cinco).opciones!.map(o => o.texto)).toEqual(['Hombres (tripulación al máximo)', 'Oro (+100)']);
+      const hombres = continuar(elegirOpcion(cinco.estado, 0, new Dados(1)));
+      expect(hombres.estado.jugador).toMatchObject({ oro: 100, fama: 1 });
+      expect(hombres.estado.jugador.tripulacion).toBe(tripulacionMaxActual(hombres.estado.jugador));
+      const oro = continuar(elegirOpcion(cinco.estado, 1, new Dados(1)));
+      expect(oro.estado.jugador).toMatchObject({ oro: 200, tripulacion: 10, fama: 1 });
+    });
+
+    it('6: eliges una mejora del barco, y +1 fama', () => {
+      const seis = audiencia(estadoEn('barco'), 6);
+      expect(vista(seis).opciones!.map(o => o.texto)).toEqual(['Cañones buenos', 'Casco reforzado', 'Velas nuevas']);
+      const r = continuar(elegirOpcion(seis.estado, 1, new Dados(1)));
+      expect(r.estado.jugador.condiciones.map(c => c.id)).toContain('casco_reforzado');
+      expect(r.estado.jugador).toMatchObject({ oro: 100, fama: 1 });
+    });
+
+    it('6: las mejoras que ya tienes salen desactivadas', () => {
+      const v = vista(audiencia(estadoEn('barco', { condiciones: [{ id: 'canones_buenos' }] }), 6));
+      expect(v.opciones![0]).toMatchObject({ disponible: false, motivo: 'ya_lo_tienes' });
+      expect(v.opciones![1].disponible).toBe(true);
+    });
+
+    it('6 con las tres mejoras: +200 de oro', () => {
+      const todas = estadoEn('barco', { condiciones: [{ id: 'canones_buenos' }, { id: 'casco_reforzado' }, { id: 'velas_nuevas' }] });
+      const r = continuar(audiencia(todas, 6));
+      expect(r.estado.jugador).toMatchObject({ oro: 300, fama: 1 });
     });
 
     it('ya aliado de otro capitán: sin fama, pero 30 de oro más', () => {

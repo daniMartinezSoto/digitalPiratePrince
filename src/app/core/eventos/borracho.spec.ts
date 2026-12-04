@@ -3,13 +3,16 @@ import { dadosTrucados } from '../dados/dados-trucados';
 import type { Estado } from '../estado/estado';
 import { crearPartida } from '../partida/crear-partida';
 import type { ResultadoMotor } from './motor';
-import { cerrarCombateDelEvento, continuarEvento, empezarCombateDelEvento, hacerChequeo, lanzarEventos, tirarDadosDelEvento, vistaDelEvento } from './motor';
+import { cerrarCombateDelEvento, continuarEvento, elegirOpcion, empezarCombateDelEvento, hacerChequeo, lanzarEventos, tirarDadosDelEvento, vistaDelEvento } from './motor';
 
 // Borracho (E077), paso 7b. Decidido por el autor el 22-nov: todo POCO A POCO, para dar tensión (cada
 // chequeo con su dado y su mensaje; después, para que no frene, sin "Continuar": el resultado se queda
 // arriba y debajo sale el paso siguiente); la pelea sale con 1-2 y no es mortal; después de
 // la pelea manda DÓNDE estás (paso "segun"): a bordo y ganando, −1 de tripulación; en un puerto, 1d6 y
 // con un 1 te arrestan; en otro sitio, solo la pelea. No se puede evitar con el diplomático.
+// Cambiado el 3-dic (repaso de decisiones): un solo traspié (Fuerza, −2 PV) y la pelea ya no es al azar:
+// siempre te encaran y eliges "Partirle la cara" (la pelea de antes) o invitarle a una ronda (−5 de oro;
+// sin 5 de oro, desactivada).
 
 // La partida de prueba empieza en 6,0 (jungla); 6,2 es La Habana (puerto).
 type Donde = 'barco' | 'puerto' | 'otro';
@@ -29,16 +32,18 @@ const continuar = (r: ResultadoMotor) => continuarEvento(r.estado, dados());
 const chequeo = (r: ResultadoMotor, dado: number) => hacerChequeo(r.estado, dados(), { dadoTrucado: dado });
 const vista = (r: ResultadoMotor) => vistaDelEvento(r.estado)!;
 
-/** Los tres chequeos superados (con un 1) hasta la tirada de la pelea. */
-function hastaElJaleo(donde: Donde): ResultadoMotor {
-  let r = lanzarEventos(estadoEn(donde), ['borracho'], dados());
-  for (let i = 0; i < 3; i++) r = chequeo(r, 1);
+/** Los dos chequeos superados (con un 1) hasta que te encaran. */
+function hastaElJaleo(donde: Donde, oro = 50): ResultadoMotor {
+  let r = lanzarEventos(estadoEn(donde, oro), ['borracho'], dados());
+  for (let i = 0; i < 2; i++) r = chequeo(r, 1);
   return r;
 }
 
+const partirleLaCara = (r: ResultadoMotor) => elegirOpcion(r.estado, 0, dados());
+
 /** Hasta el final de la pelea (sale con un 1 en el jaleo y un 6 en el encuentro: el pirata de la cuchara). */
 function pelea(donde: Donde, resultado: 'victoria' | 'derrota'): ResultadoMotor {
-  let r = tirarDadosDelEvento(hastaElJaleo(donde).estado, dadosTrucados([1]));
+  let r = partirleLaCara(hastaElJaleo(donde));
   r = tirarDadosDelEvento(r.estado, dadosTrucados([6]));
   const enCombate = empezarCombateDelEvento(r.estado, dados()).estado;
   const combate = enCombate.mundo.combate!;
@@ -64,49 +69,40 @@ describe('borracho (E077)', () => {
   it('va chequeo a chequeo: el resultado se queda arriba y el siguiente sale debajo, sin "Continuar"', () => {
     let r = lanzarEventos(estadoEn('otro'), ['borracho'], dados());
 
-    // 1.º de Fuerza, fallado: −1 de vida, y en la misma pantalla el 2.º chequeo.
+    // El traspié (Fuerza), fallado: −2 de vida, y en la misma pantalla el de Ingenio.
     r = chequeo(r, 6);
-    expect(vista(r)).toMatchObject({ modo: 'chequeo', chequeo: { caracteristica: 'fuerza' } });
-    expect(vista(r).anteriores.map(l => l.texto)).toEqual(['Pierdes 1 punto de vida por tropiezos y caídas.']);
-    expect(vista(r).anteriores[0].chequeo!.superado).toBe(false);
-    expect(vista(r).texto).toContain('Otro traspié');
-    expect(r.estado.jugador.vida).toBe(9);
-
-    // 2.º de Fuerza, superado: lo anterior se borra y sale este resultado con el de Ingenio debajo.
-    r = chequeo(r, 1);
     expect(vista(r)).toMatchObject({ modo: 'chequeo', chequeo: { caracteristica: 'ingenio' } });
-    expect(vista(r).anteriores.map(l => l.texto)).toEqual(['Consigues mantener el equilibrio y no te partes la crisma.']);
-    expect(r.estado.jugador.vida).toBe(9);
+    expect(vista(r).anteriores[0].texto).toContain('pierdes 2 puntos de vida');
+    expect(vista(r).anteriores[0].chequeo!.superado).toBe(false);
+    expect(r.estado.jugador.vida).toBe(8);
 
-    // El de Ingenio, y debajo la tirada de la pelea con su botón.
+    // El de Ingenio, y debajo te encaran: las dos opciones.
     r = chequeo(r, 1);
-    expect(vista(r)).toMatchObject({ modo: 'tirada', tirada: { dado: '1d6', boton: '¿Aquel mentecato te está mirando mal?' } });
+    expect(vista(r).modo).toBe('opciones');
+    expect(vista(r).opciones!.map(o => o.texto)).toEqual(['Partirle la cara', 'Evitar el problema invitándole a una ronda (−5 de oro)']);
     expect(vista(r).anteriores[0].texto).toContain('tu bolsa sigue en su sitio');
   });
 
   it('morir de una caída: la ventana se queda, con lo que ha pasado y su mensaje de muerte', () => {
-    const r = chequeo(lanzarEventos(estadoEn('otro', 50, 1), ['borracho'], dados()), 6);
+    const r = chequeo(lanzarEventos(estadoEn('otro', 50, 2), ['borracho'], dados()), 6);
 
     expect(r.estado.mundo.finPartida).toEqual({
       resultado: 'derrota',
       motivo: 'vida',
       causa: { tipo: 'evento', evento: 'borracho', texto: expect.stringContaining('te abres la cabeza contra un barril') },
     });
-    expect(vista(r)).toMatchObject({ modo: 'muerte', texto: 'Pierdes 1 punto de vida por tropiezos y caídas.' });
+    expect(vista(r)).toMatchObject({ modo: 'muerte', texto: expect.stringContaining('pierdes 2 puntos de vida') });
     expect(vista(r).lectura!.chequeo!.superado).toBe(false);
   });
 
-  it('fallar los dos de Fuerza quita 2 de vida', () => {
-    let r = lanzarEventos(estadoEn('otro'), ['borracho'], dados());
-    r = chequeo(r, 6);
-    r = chequeo(r, 6);
-    expect(r.estado.jugador.vida).toBe(8);
+  it('superar el traspié no quita vida', () => {
+    const r = chequeo(lanzarEventos(estadoEn('otro'), ['borracho'], dados()), 1);
+    expect(r.estado.jugador.vida).toBe(10);
   });
 
   it('fallar el de Ingenio quita 10 de oro (o todo, si llevas menos)', () => {
     const conOro = (oro: number) => {
       let r = lanzarEventos(estadoEn('otro', oro), ['borracho'], dados());
-      r = chequeo(r, 1);
       r = chequeo(r, 1);
       return chequeo(r, 6).estado.jugador.oro;
     };
@@ -114,20 +110,24 @@ describe('borracho (E077)', () => {
     expect(conOro(4)).toBe(0);
   });
 
-  it('del 3 al 6 no hay pelea: la noche termina sin más', () => {
-    const r = tirarDadosDelEvento(hastaElJaleo('puerto').estado, dadosTrucados([3]));
+  it('invitarle a una ronda: −5 de oro y la noche termina en paz', () => {
+    const r = elegirOpcion(hastaElJaleo('puerto').estado, 1, dados());
+    expect(r.estado.jugador.oro).toBe(45);
     expect(vista(r).lectura!.texto).toContain('sin más incidentes');
     expect(continuar(r).terminado).toBe(true);
   });
 
-  it('con 1-2 te metes en una pelea con piratas hostiles (el encuentro) y no es mortal', () => {
-    for (const dado of [1, 2]) {
-      const r = tirarDadosDelEvento(hastaElJaleo('otro').estado, dadosTrucados([dado]));
-      expect(vista(r).tirada).toMatchObject({ paraEncuentro: true, boton: '¿Con quién te has metido?' });
-      expect(vista(r).anteriores[0].texto).toContain('Te metes en una pelea');
-      const conEnemigos = tirarDadosDelEvento(r.estado, dadosTrucados([6]));
-      expect(empezarCombateDelEvento(conEnemigos.estado, dados()).estado.mundo.combate!.noMortal).toBe(true);
-    }
+  it('sin 5 de oro no puedes invitarle: solo queda pelear', () => {
+    const v = vista(hastaElJaleo('otro', 4));
+    expect(v.opciones![0].disponible).toBe(true);
+    expect(v.opciones![1]).toMatchObject({ disponible: false, motivo: 'sin_oro' });
+  });
+
+  it('partirle la cara: pelea con piratas hostiles (el encuentro), no mortal', () => {
+    const r = partirleLaCara(hastaElJaleo('otro'));
+    expect(vista(r).tirada).toMatchObject({ paraEncuentro: true, boton: '¿Con quién te has metido?' });
+    const conEnemigos = tirarDadosDelEvento(r.estado, dadosTrucados([6]));
+    expect(empezarCombateDelEvento(conEnemigos.estado, dados()).estado.mundo.combate!.noMortal).toBe(true);
   });
 
   describe('después de la pelea, según dónde estés', () => {

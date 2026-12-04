@@ -33,29 +33,24 @@
             "max": 4,
             "texto": "Le cuentas tus planes y al capitán le brillan los ojos. Se levanta, te da una palmada en la espalda y te lanza una bolsa: «Para que no me hagas quedar mal».",
             "efectos": [
-              { "tipo": "oro", "cantidad": 50 }
+              {
+                "tipo": "oro",
+                "cantidad": 50
+              }
             ],
             "paso": "aliado"
           },
           {
             "min": 5,
             "max": 5,
-            "texto": "Brindáis por los viejos tiempos y por los que vendrán. El capitán te entrega una bolsa de oro y llama a gritos a unos cuantos de sus hombres: «Desde hoy navegáis con este».",
-            "efectos": [
-              { "tipo": "oro", "cantidad": 50 },
-              { "tipo": "tripulacion", "operacion": "maximo" }
-            ],
-            "paso": "aliado"
+            "texto": "Brindáis por los viejos tiempos y por los que vendrán. «Me caes bien», dice el capitán. «Pídeme lo que necesites: hombres u oro».",
+            "paso": "hombres_u_oro"
           },
           {
             "min": 6,
             "max": 6,
-            "texto": "El capitán te escucha en silencio y, al terminar, suelta una carcajada que hace temblar las copas. «Hacía años que no oía a nadie con tantas agallas». Te llena las manos de oro y te cede lo mejor de su tripulación.",
-            "efectos": [
-              { "tipo": "oro", "cantidad": 100 },
-              { "tipo": "tripulacion", "operacion": "maximo" }
-            ],
-            "paso": "aliado"
+            "texto": "El capitán te escucha en silencio y, al terminar, suelta una carcajada que hace temblar las copas. «Hacía años que no oía a nadie con tantas agallas. Mis carpinteros pondrán tu barco a punto: elige qué quieres».",
+            "paso": "mejora"
           }
         ]
       }
@@ -75,7 +70,11 @@
     },
     "guardaespaldas": {
       "combate": {
-        "enemigos": [{ "enemigo": "guardaespaldas_pirata" }],
+        "enemigos": [
+          {
+            "enemigo": "guardaespaldas_pirata"
+          }
+        ],
         "puedeHuir": true,
         "boton": "Plantar cara al guardaespaldas",
         "victoria": {
@@ -106,9 +105,14 @@
       "opciones": [
         {
           "texto": "Pagar las 25 monedas",
-          "requiere": { "oro": 25 },
+          "requiere": {
+            "oro": 25
+          },
           "efectos": [
-            { "tipo": "oro", "cantidad": -25 }
+            {
+              "tipo": "oro",
+              "cantidad": -25
+            }
           ],
           "paso": "pagado"
         },
@@ -134,20 +138,137 @@
         }
       }
     },
+    "hombres_u_oro": {
+      "opciones": [
+        {
+          "texto": "Hombres (tripulación al máximo)",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "operacion": "maximo"
+            }
+          ],
+          "paso": "aliado"
+        },
+        {
+          "texto": "Oro (+100)",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": 100
+            }
+          ],
+          "paso": "aliado"
+        }
+      ]
+    },
+    "mejora": {
+      "siTiene": {
+        "id": "canones_buenos",
+        "no": {
+          "paso": "elegir_mejora"
+        },
+        "si": {
+          "paso": "mejora_casco"
+        }
+      }
+    },
+    "mejora_casco": {
+      "siTiene": {
+        "id": "casco_reforzado",
+        "no": {
+          "paso": "elegir_mejora"
+        },
+        "si": {
+          "paso": "mejora_velas"
+        }
+      }
+    },
+    "mejora_velas": {
+      "siTiene": {
+        "id": "velas_nuevas",
+        "no": {
+          "paso": "elegir_mejora"
+        },
+        "si": {
+          "texto": "Al ver tu barco, el capitán silba: «Poco puedo mejorar ahí». A cambio, te llena las manos de oro.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": 200
+            }
+          ],
+          "paso": "aliado"
+        }
+      }
+    },
+    "elegir_mejora": {
+      "opciones": [
+        {
+          "texto": "Cañones buenos",
+          "requiere": {
+            "sinCondicion": "canones_buenos"
+          },
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "canones_buenos"
+            }
+          ],
+          "paso": "aliado"
+        },
+        {
+          "texto": "Casco reforzado",
+          "requiere": {
+            "sinCondicion": "casco_reforzado"
+          },
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "casco_reforzado"
+            }
+          ],
+          "paso": "aliado"
+        },
+        {
+          "texto": "Velas nuevas",
+          "requiere": {
+            "sinCondicion": "velas_nuevas"
+          },
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "velas_nuevas"
+            }
+          ],
+          "paso": "aliado"
+        }
+      ]
+    },
     "aliado": {
       "siTiene": {
         "id": "bandera:aliado_de_un_capitan_pirata",
         "si": {
           "texto": "Ya tienes fama de amigo de los capitanes piratas, y este no quiere ser menos: añade otras 30 monedas a la bolsa.",
           "efectos": [
-            { "tipo": "oro", "cantidad": 30 }
+            {
+              "tipo": "oro",
+              "cantidad": 30
+            }
           ]
         },
         "no": {
           "texto": "El capitán se une a tu causa. La noticia de que un capitán pirata te respalda corre de guarida en guarida.",
           "efectos": [
-            { "tipo": "fama", "cantidad": 1, "motivo": "Por ganarte el apoyo de un capitán pirata" },
-            { "tipo": "bandera", "bandera": "aliado_de_un_capitan_pirata" }
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por ganarte el apoyo de un capitán pirata"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "aliado_de_un_capitan_pirata"
+            }
           ]
         }
       }

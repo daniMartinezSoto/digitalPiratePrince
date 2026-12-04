@@ -176,7 +176,8 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
       // "despedir" no se escribe en el JSON (lo elige el jugador durante la partida): aquí sobra.
       return [
         ...soloEstosCampos(e, ['seguidor', 'inseparable'], donde),
-        ...validarIdSeguidor(e['seguidor'], donde),
+        // En un evento vale también "{seguidor}": el que ofreció el paso ("ofreceSeguidor", 3-dic).
+        ...(e['seguidor'] === '{seguidor}' ? [] : validarIdSeguidor(e['seguidor'], donde)),
         ...(e['inseparable'] === undefined || typeof e['inseparable'] === 'boolean'
           ? []
           : [`${donde}: "inseparable" debe ser true o false.`]),

@@ -1,6 +1,7 @@
 import { Dados } from '../dados/dados';
 import type { Estado } from '../estado/estado';
 import type { Seguidor } from '../estado/seguidor';
+import { ponerTrampaOculta } from '../dados/trampa-oculta';
 import { crearPartida } from '../partida/crear-partida';
 import type { ResultadoMotor } from './motor';
 import { continuarEvento, elegirOpcion, lanzarEventos, tirarDadosDelEvento, vistaDelEvento } from './motor';
@@ -132,9 +133,12 @@ describe('pandemia (E020)', () => {
     });
 
     it('dejarlo en manos del destino: se tira en la tabla', () => {
-      const r = elegirOpcion(lanzar(conBarbero()).estado, 2, new Dados(1));
-      expect(vista(r).modo).toBe('tirada');
-      expect(hastaElFinal(tirar(r, 6)).estado.jugador.tripulacion).toBe(18);
+      // La tabla sale sola al elegirlo (alEntrar, 4-dic): la trampa fija el dado.
+      const dados = new Dados(1);
+      ponerTrampaOculta(dados, 6);
+      const r = elegirOpcion(lanzar(conBarbero()).estado, 2, dados);
+      expect(vista(r).lectura!.tirada!.total).toBe(6);
+      expect(hastaElFinal(r).estado.jugador.tripulacion).toBe(18);
     });
 
     it('con los dos, la oferta la hace el primero del grupo, y es ese el que se marcha', () => {

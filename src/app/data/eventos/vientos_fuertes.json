@@ -20,6 +20,7 @@
       "texto": "Sueltas el timón al capricho del viento. ¿Hacia dónde os llevará?",
       "tirada": {
         "dado": "1d6",
+        "alEntrar": true,
         "boton": "Dejarse llevar por el viento",
         "eligeEntreDosCon": "navegacion",
         "filas": [

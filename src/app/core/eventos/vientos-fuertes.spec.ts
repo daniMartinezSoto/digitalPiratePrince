@@ -6,6 +6,7 @@ import { mapaDeLaPartida } from '../mapa/donde-estas';
 import { avanzar, distancia, vecinaEn, vecinas, type Direccion } from '../mapa/hexagonos';
 import { casillaEn, type Coordenada } from '../mapa/mapa';
 import { rasgoEn } from '../mapa/sitio-actual';
+import { ponerTrampaOculta } from '../dados/trampa-oculta';
 import { crearPartida } from '../partida/crear-partida';
 import { esAgua } from '../turno/lugar';
 import { elegirOpcion, lanzarEventos, tirarDadosDelEvento, vistaDelEvento, type ResultadoMotor } from './motor';
@@ -39,6 +40,12 @@ function aBordoEn(c: Coordenada, cambios: Partial<Estado['jugador']> = {}, marca
 
 const vista = (r: ResultadoMotor) => vistaDelEvento(r.estado)!;
 const conElViento = (e: Estado) => elegirOpcion(lanzarEventos(e, ['vientos_fuertes'], new Dados(1)).estado, 1, new Dados(1));
+/** "Dejarse llevar" sin navegación: el dado sale solo (alEntrar, 4-dic); la trampa lo fija. */
+function llevadoCon(e: Estado, dado: number): ResultadoMotor {
+  const dados = new Dados(1);
+  ponerTrampaOculta(dados, dado);
+  return elegirOpcion(lanzarEventos(e, ['vientos_fuertes'], new Dados(1)).estado, 1, dados);
+}
 
 describe('vientos fuertes (E009)', () => {
   it('arriar las velas: pierdes la próxima acción y no te mueves', () => {
@@ -51,10 +58,8 @@ describe('vientos fuertes (E009)', () => {
 
   it.each(SEIS.map((d, i) => [i + 1, d] as const))('dejarse llevar con un %i: 3 casillas hacia %s, con la tirada a la vista', (dado, direccion) => {
     const mar = marAbiertoGrande(aBordoEn({ col: 0, fila: 0 }));
-    const r1 = conElViento(aBordoEn(mar));
-    expect(vista(r1).modo).toBe('tirada');
-    expect(vista(r1).tirada!.boton).toBe('Dejarse llevar por el viento');
-    const r = tirarDadosDelEvento(r1.estado, new Dados(1), { resultadoTrucado: dado });
+    const r = llevadoCon(aBordoEn(mar), dado);
+    expect(vista(r).lectura!.tirada!.total).toBe(dado);
     expect(r.estado.mundo.posicion).toEqual(vecinaEn(vecinaEn(vecinaEn(mar, direccion), direccion), direccion));
     expect(r.estado.mundo.posicionBarco).toEqual(r.estado.mundo.posicion);
   });
@@ -64,7 +69,7 @@ describe('vientos fuertes (E009)', () => {
     const mapa = mapaDeLaPartida(base);
     const agua = (c: Coordenada) => esAgua(casillaEn(mapa, c.col, c.fila)?.terreno ?? 'jungla');
     const costa = mapa.casillas.find(c => agua(c) && casillaEn(mapa, vecinaEn(c, 'S').col, vecinaEn(c, 'S').fila) && !agua(vecinaEn(c, 'S')))!;
-    const r = tirarDadosDelEvento(conElViento(aBordoEn({ col: costa.col, fila: costa.fila })).estado, new Dados(1), { resultadoTrucado: 2 });
+    const r = llevadoCon(aBordoEn({ col: costa.col, fila: costa.fila }), 2);
     expect(r.estado.mundo.posicion).toEqual({ col: costa.col, fila: costa.fila });
     expect(r.cambios).toContainEqual({ tipo: 'desvio_bloqueado', aBordo: true });
   });
@@ -95,7 +100,7 @@ describe('vientos fuertes (E009)', () => {
 
     it('sin navegación, la tirada es normal (un dado)', () => {
       const mar = marAbiertoGrande(aBordoEn({ col: 0, fila: 0 }));
-      const r = tirarDadosDelEvento(conElViento(aBordoEn(mar)).estado, dadosTrucados([6]));
+      const r = llevadoCon(aBordoEn(mar), 6);
       expect(r.estado.mundo.posicion).toEqual(vecinaEn(vecinaEn(vecinaEn(mar, 'N'), 'N'), 'N'));
     });
   });
@@ -106,7 +111,7 @@ describe('vientos fuertes (E009)', () => {
     it('la isla sin descubrir en el camino: el barco se para al lado y la avista', () => {
       const mar = marAbiertoGrande(aBordoEn({ col: 0, fila: 0 }));
       const isla = vecinaEn(vecinaEn(mar, 'S'), 'S');
-      const r = tirarDadosDelEvento(conElViento(aBordoEn(mar, { condiciones: [{ id: 'mapa_misterioso' }] }, [islaEn(isla)])).estado, new Dados(1), { resultadoTrucado: 2 });
+      const r = llevadoCon(aBordoEn(mar, { condiciones: [{ id: 'mapa_misterioso' }] }, [islaEn(isla)]), 2);
       expect(r.estado.mundo.posicion).toEqual(vecinaEn(mar, 'S'));
       expect(rasgoEn(r.estado, isla)).toBe('isla_misteriosa');
       expect(casillaEn(mapaDeLaPartida(r.estado), isla.col, isla.fila)!.terreno).toBe('jungla');
@@ -116,7 +121,7 @@ describe('vientos fuertes (E009)', () => {
     it('la isla pegada en esa dirección: no te mueves, pero la avistas', () => {
       const mar = marAbiertoGrande(aBordoEn({ col: 0, fila: 0 }));
       const isla = vecinaEn(mar, 'N');
-      const r = tirarDadosDelEvento(conElViento(aBordoEn(mar, {}, [islaEn(isla)])).estado, new Dados(1), { resultadoTrucado: 6 });
+      const r = llevadoCon(aBordoEn(mar, {}, [islaEn(isla)]), 6);
       expect(r.estado.mundo.posicion).toEqual(mar);
       expect(rasgoEn(r.estado, isla)).toBe('isla_misteriosa');
     });
@@ -125,7 +130,7 @@ describe('vientos fuertes (E009)', () => {
       const mar = marAbiertoGrande(aBordoEn({ col: 0, fila: 0 }));
       const destino = vecinaEn(vecinaEn(vecinaEn(mar, 'SE'), 'SE'), 'SE');
       const cofre: Marca = { ...destino, tipo: 'evento', evento: 'cofre', condicion: 'mapa_misterioso', icono: 'iconosCondiciones/mapaMisterioso.svg' };
-      const r = tirarDadosDelEvento(conElViento(aBordoEn(mar, { condiciones: [{ id: 'mapa_misterioso' }] }, [cofre])).estado, new Dados(1), { resultadoTrucado: 1 });
+      const r = llevadoCon(aBordoEn(mar, { condiciones: [{ id: 'mapa_misterioso' }] }, [cofre]), 1);
       expect(r.estado.mundo.posicion).toEqual(destino);
       expect(r.estado.mundo.marcas.filter(m => m.tipo === 'evento')).toEqual([]);
       expect(r.estado.jugador.condiciones).toEqual([]);

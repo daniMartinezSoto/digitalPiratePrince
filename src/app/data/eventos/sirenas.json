@@ -1,6 +1,7 @@
 {
   "id": "sirenas",
   "titulo": "Sirenas",
+  "imagen": "eventos/sirenas.jpg",
   "libro": "E015",
   "pasos": {
     "inicio": {
@@ -16,8 +17,25 @@
       }
     },
     "el_canto": {
+      "texto": "Cuentan los viejos marineros que ese canto ha arrastrado a muchos barcos al fondo del mar... pero también que, a quien se gana su favor, las sirenas le hacen regalos que nadie más ha visto.",
+      "opciones": [
+        {
+          "texto": "Taparos los oídos con cera",
+          "paso": "cera"
+        },
+        {
+          "texto": "Escuchar el canto",
+          "paso": "escuchar"
+        }
+      ]
+    },
+    "cera": {
+      "texto": "Tapáis vuestros oídos con cera y el canto se pierde a vuestras espaldas. Seguís vuestro viaje sin problemas... y sin saber qué os habrían ofrecido."
+    },
+    "escuchar": {
       "tirada": {
         "dado": "1d6",
+        "alEntrar": true,
         "boton": "Escuchar el canto",
         "filas": [
           {
@@ -35,7 +53,7 @@
           {
             "min": 4,
             "max": 4,
-            "texto": "Avisas a tiempo a la tripulación, que se tapa los oídos. Seguís vuestro viaje sin problemas."
+            "texto": "El canto se apaga poco a poco y las sirenas desaparecen entre las olas. Seguís vuestro viaje sin problemas."
           },
           {
             "min": 5,

@@ -85,6 +85,7 @@
     "hacia_la_isla": {
       "tirada": {
         "dado": "1d6",
+        "alEntrar": true,
         "boton": "Acercarse a la isla",
         "filas": [
           {

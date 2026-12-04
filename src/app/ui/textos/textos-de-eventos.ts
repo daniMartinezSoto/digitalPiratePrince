@@ -28,6 +28,7 @@ export const TEXTO_DE_MOTIVO_DE_OPCION: Record<NonNullable<OpcionVisible['motivo
   demasiada_fama: 'Tu fama te precede: no te dejarán marchar',
   tripulacion_completa: 'Tu tripulación está completa',
   comida_llena: 'Tu bodega de comida está llena',
+  sin_comida: 'No tienes suficiente comida',
 };
 
 export const NOMBRE_DE_CARACTERISTICA: Record<'fuerza' | 'ingenio', string> = { fuerza: 'Fuerza', ingenio: 'Ingenio' };

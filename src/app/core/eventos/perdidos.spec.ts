@@ -5,6 +5,7 @@ import { enMarAbierto } from '../mapa/citas';
 import { mapaDeLaPartida } from '../mapa/donde-estas';
 import { distancia, vecinas } from '../mapa/hexagonos';
 import { rasgoEn } from '../mapa/sitio-actual';
+import { ponerTrampaOculta } from '../dados/trampa-oculta';
 import { crearPartida } from '../partida/crear-partida';
 import { esAgua } from '../turno/lugar';
 import { elegirOpcion, lanzarEventos, tirarDadosDelEvento, vistaDelEvento, type ResultadoMotor } from './motor';
@@ -34,6 +35,12 @@ function enAltaMar(cambios: Partial<Estado['jugador']> = {}, banderas: Estado['m
 const vista = (r: ResultadoMotor) => vistaDelEvento(r.estado)!;
 const lanzar = (e: Estado) => lanzarEventos(e, ['perdidos'], new Dados(1));
 const tirar = (r: ResultadoMotor, n: number) => tirarDadosDelEvento(r.estado, new Dados(1), { resultadoTrucado: n });
+/** Elige esa opción con el dado ya fijado: la tirada que viene detrás sale sola ("alEntrar", 4-dic). */
+function elegirConDado(r: ResultadoMotor, opcion: number, dado: number | number[], dados: Dados = new Dados(1)): ResultadoMotor {
+  ponerTrampaOculta(dados, dado);
+  return elegirOpcion(r.estado, opcion, dados);
+}
+
 
 describe('¡perdidos! (E013)', () => {
   it('se busca el rumbo con 1d6; el cartógrafo suma +1', () => {
@@ -93,19 +100,19 @@ describe('¡perdidos! (E013)', () => {
     });
 
     it.each([1, 2, 4])('ir hacia ella con un %i: se esfuma (sin volver a tirar)', n => {
-      const r = tirar(elegirOpcion(vision(enAltaMar()).estado, 0, new Dados(1)), n);
+      const r = elegirConDado(vision(enAltaMar()), 0, n);
       expect(vista(r).modo).toBe('continuar');
       expect(r.estado.mundo.marcas).toEqual([]);
     });
 
     it('con un 5: tierra a la vista (E028)', () => {
-      const r = tirar(elegirOpcion(vision(enAltaMar()).estado, 0, new Dados(1)), 5);
+      const r = elegirConDado(vision(enAltaMar()), 0, 5);
       expect(r.estado.mundo.pilaEventos[0].siguiente).toMatchObject({ evento: 'tierra' });
     });
 
     it('con un 6: la isla misteriosa surge al lado, en mar abierto; al desembarcar saltará E025', () => {
       const e = enAltaMar();
-      const r = tirar(elegirOpcion(vision(e).estado, 0, new Dados(1)), 6);
+      const r = elegirConDado(vision(e), 0, 6);
       const isla = r.estado.mundo.marcas.find(m => m.tipo === 'rasgo_cambiado')!;
       expect(isla).toMatchObject({ rasgo: 'isla_misteriosa', terreno: 'jungla' });
       expect(distancia(isla, e.mundo.posicion)).toBe(1);
@@ -116,22 +123,22 @@ describe('¡perdidos! (E013)', () => {
 
     it('con un 6 y la isla misteriosa ya en la partida: cuenta como un 5 (tierra a la vista)', () => {
       const e = enAltaMar({}, { isla_misteriosa_en_el_mapa: true });
-      const r = tirar(elegirOpcion(vision(e).estado, 0, new Dados(1)), 6);
+      const r = elegirConDado(vision(e), 0, 6);
       expect(r.estado.mundo.pilaEventos[0].siguiente).toMatchObject({ evento: 'tierra' });
       expect(r.estado.mundo.marcas.some(m => m.rasgo === 'isla_misteriosa')).toBe(false);
     });
 
     it('con las 3 islas de "tierra a la vista" ya salidas, el 5 (y el 6 que cuenta como 5) lleva al pequeño islote (E002)', () => {
       const agotado = { evento_veces_tierra: 3 };
-      const con5 = tirar(elegirOpcion(vision(enAltaMar({}, agotado)).estado, 0, new Dados(1)), 5);
+      const con5 = elegirConDado(vision(enAltaMar({}, agotado)), 0, 5);
       expect(con5.estado.mundo.pilaEventos[0].siguiente).toMatchObject({ evento: 'islote' });
-      const con6 = tirar(elegirOpcion(vision(enAltaMar({}, { ...agotado, isla_misteriosa_en_el_mapa: true })).estado, 0, new Dados(1)), 6);
+      const con6 = elegirConDado(vision(enAltaMar({}, { ...agotado, isla_misteriosa_en_el_mapa: true })), 0, 6);
       expect(con6.estado.mundo.pilaEventos[0].siguiente).toMatchObject({ evento: 'islote' });
     });
 
     it('con la ciudad perdida ya en la partida, la isla agota las leyendas del mapa misterioso', () => {
       const e = enAltaMar({}, { ciudad_perdida_en_el_mapa: true });
-      const r = tirar(elegirOpcion(vision(e).estado, 0, new Dados(1)), 6);
+      const r = elegirConDado(vision(e), 0, 6);
       expect(r.estado.mundo.banderas['leyendas_del_mapa_agotadas']).toBe(true);
     });
   });

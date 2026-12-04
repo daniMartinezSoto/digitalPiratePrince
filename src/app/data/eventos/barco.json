@@ -609,6 +609,7 @@
       "texto": "Izas la bandera de saludo. La fragata se acerca despacio y, en el alcázar, su capitán te estudia con el catalejo.",
       "tirada": {
         "dado": "1d6",
+        "alEntrar": true,
         "boton": "¿Qué pensará de ti el capitán?",
         "filas": [
           {
@@ -692,6 +693,7 @@
       "texto": "Izas la bandera de saludo. En el barco pirata, alguien te observa con el catalejo.",
       "tirada": {
         "dado": "1d6",
+        "alEntrar": true,
         "boton": "¿Cómo se lo tomarán?",
         "filas": [
           {

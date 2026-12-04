@@ -35,7 +35,7 @@
         },
         {
           "texto": "Dejarlo en manos del destino",
-          "paso": "la_enfermedad"
+          "paso": "en_manos_del_destino"
         }
       ]
     },
@@ -60,6 +60,98 @@
     "la_enfermedad": {
       "tirada": {
         "dado": "1d6",
+        "boton": "Rezar por la tripulación",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "La pandemia se descontrola y os alcanza también a ti y a los tuyos. Cuando ya os dabais por muertos, la fiebre remite... por los pelos.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "operacion": "fijar",
+                "cantidad": 1,
+                "destino": "todos"
+              },
+              {
+                "tipo": "tripulacion",
+                "cantidad": "-2d6"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "La pandemia se descontrola, pero cuando todo parece perdido, empieza a desaparecer.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": "-2d6"
+              },
+              {
+                "tipo": "vida",
+                "cantidad": -3,
+                "destino": "todos"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Misteriosamente, la pandemia solo os afecta a ti y a los más cercanos.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "cantidad": -2,
+                "destino": "todos"
+              },
+              {
+                "tipo": "vida",
+                "operacion": "todo",
+                "destino": "seguidor_azar"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Desesperada, la tripulación prueba remedios caseros. Algunos sufren efectos secundarios, pero al final dan con un antídoto que funciona.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": "-1d6"
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Una bacteria infecta la comida y se echa a perder toda.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "operacion": "todo"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Al final la enfermedad solo afecta a un par de tripulantes.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": -2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "en_manos_del_destino": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
         "boton": "Rezar por la tripulación",
         "filas": [
           {

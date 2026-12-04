@@ -15,6 +15,10 @@
   padding: 8px 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
+/* Esperando a que llegue la imagen: la ventana ya está (y la imagen cargando), pero no se ve (3-dic). */
+.ventana.esperando-imagen {
+  visibility: hidden;
+}
 .ventana header {
   position: relative;
 }

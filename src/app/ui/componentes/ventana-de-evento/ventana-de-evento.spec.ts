@@ -147,9 +147,9 @@ describe('ventana de eventos: botones con sabor, sin tanto "Continuar" y la muer
 
     await pulsarYEsperar(harness, 'Chequeo de Fuerza');
     const texto = ventana(harness)!.textContent!;
-    expect(texto).toContain('Pierdes 1 punto de vida por tropiezos y caídas.');
-    expect(texto).toContain('Otro traspié');
-    expect(boton(harness.routeNativeElement!, 'Chequeo de Fuerza')).toBeTruthy();
+    expect(texto).toContain('pierdes 2 puntos de vida');
+    expect(texto).toContain('Entre trago y trago');
+    expect(boton(harness.routeNativeElement!, 'Chequeo de Ingenio')).toBeTruthy();
     expect(texto).not.toContain('Continuar');
   });
 
@@ -161,7 +161,7 @@ describe('ventana de eventos: botones con sabor, sin tanto "Continuar" y la muer
     await pulsarYEsperar(harness, 'Chequeo de Fuerza');
     expect(store.estado()!.mundo.finPartida).toMatchObject({ resultado: 'derrota' });
     const texto = ventana(harness)!.textContent!;
-    expect(texto).toContain('Pierdes 1 punto de vida por tropiezos y caídas.');
+    expect(texto).toContain('pierdes 2 puntos de vida');
     expect(texto).toContain('te abres la cabeza contra un barril');
 
     await pulsarYEsperar(harness, 'Ver el final');

@@ -122,6 +122,11 @@ export interface Paso extends Rama {
   // Se tira al entrar en el paso y se guarda mientras dure el evento (ver arriba).
   cantidad?: string;
 
+  // Un seguidor que se ofrece (3-dic): al entrar en el paso se sortea su tipo ("al_azar" o un id) y su
+  // nombre, y quedan para los textos ({seguidor}, {tipoSeguidor}) y para "ganar_seguidor" con "{seguidor}".
+  // Así el jugador sabe quién es antes de decidir si despide a otro (el polizón curado, E016).
+  ofreceSeguidor?: string;
+
   // Abre un LOCAL (30-nov): un sitio con varias cosas que hacer, cada una con sus propias reglas (ver
   // core/eventos/local-taberna.ts). El paso espera hasta que el jugador sale; entonces el evento termina.
   //   "taberna": la taberna clandestina (E081): elige 2 de 5 (cartas, pulso, contratar un seguidor,
@@ -162,6 +167,8 @@ export interface SegunDondeEstes {
 export const CANTIDAD_DEL_EVENTO = 'cantidad';
 // El hueco del seguidor que ha encontrado un "siTiene": en los textos ("{seguidor} cumple") y en "perder_seguidor".
 export const SEGUIDOR_DEL_EVENTO = '{seguidor}';
+// El tipo de ese seguidor, con su nombre de catálogo ("Navegante"), para los textos (3-dic).
+export const TIPO_DE_SEGUIDOR_DEL_EVENTO = '{tipoSeguidor}';
 
 /** Un botón de una elección. Al pulsarlo se aplican sus efectos y se sigue por donde diga. */
 export interface Opcion {
@@ -212,9 +219,17 @@ export interface Requisitos {
   // comida (la chalupa de E008) con la bodega llena, sale desactivado. Si falta poco, se puede comprar y
   // lo que no cabe se pierde (decidido por el autor).
   noLleno?: 'tripulacion' | 'comida';
+
+  // Tener al menos esta comida (3-dic): bordear el paso rocoso (E012) cuesta 5; con menos, sale
+  // desactivada y solo queda cruzarlo.
+  comida?: number;
+
+  // No tener ya esta condición (3-dic): elegir una mejora del barco (el capitán pirata, E045) que ya
+  // llevas sale desactivada ("Ya lo tienes").
+  sinCondicion?: string;
 }
 
-export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno'] as const;
+export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno', 'comida', 'sinCondicion'] as const;
 
 /** Una tirada del evento: se tira "dado" (más el bonificador) y manda la fila que sale. */
 /** Un paso de "elegir dirección": cuántas casillas, lo que pasa después (su rama) y si no hay salida. */
@@ -253,6 +268,11 @@ export interface TiradaDeEvento {
   // toca (la fiesta, E007: después, 1d6 y con 5-6 aparece el borracho; decidido por el autor el 26-nov).
   // El "boton" se escribe igual (lo pide el revisor y lo usa la pantalla de pruebas si hiciera falta).
   oculta?: boolean;
+
+  // true = se tira sola al llegar al paso, sin botón, pero con el dado a la vista (3-dic): la opción que
+  // lleva aquí ya es la decisión ("Cruzar el paso", E012). Con el amuleto del destino, o con la ventaja
+  // de "eligeEntreDosCon", espera al botón, para poder usarlos. El "boton" se escribe igual (es el que sale entonces).
+  alEntrar?: true;
 
   // true = aquí no se puede usar el amuleto del destino (elegir el resultado). El amuleto maldito
   // (E027): sus dos dados son la bendición y la maldición; elegir un total no tiene sentido (26-nov).

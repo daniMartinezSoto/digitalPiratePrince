@@ -16,6 +16,9 @@ import type { Lectura, MarcoEvento, Siguiente } from '../estado/pila-eventos';
 import { resolverEfecto } from '../tablas/rangos/resolver-tabla';
 import type { EfectoDefinicion } from '../tablas/efecto';
 import { grupoLleno, seguidorDeTipo, seguidoresDespedibles } from '../seguidores/consultas';
+import { crearSeguidor } from '../seguidores/crear-seguidor';
+import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
+import { SEGUIDOR_AL_AZAR } from '../tablas/efecto';
 import { EVENTOS } from './cargar-eventos';
 import { ENCUENTROS } from '../encuentros/cargar-encuentros';
 import type { Encuentro } from '../encuentros/encuentro';
@@ -32,7 +35,7 @@ import { conMarca } from '../estado/marcas';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -105,7 +108,7 @@ export interface OpcionVisible {
   // Por qué no se puede elegir: ya llevas ese objeto, el grupo está lleno, algo prohíbe nuevos
   // seguidores (hedor nauseabundo), ya estás al máximo, ese evento (de una sola vez) ya ocurrió o no
   // tienes oro suficiente.
-  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena';
+  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena' | 'sin_comida';
 }
 
 /**
@@ -417,6 +420,22 @@ export function tirarDadosDelEvento(
     return terminar(t, dados);
   }
 
+  tirarALaVista(t, tirada, dados, opciones, porAmuleto);
+  return avanzar(t, dados);
+}
+
+/**
+ * La tirada a la vista: tira (o usa el resultado elegido o trucado), busca la fila y llega a su rama.
+ * La usan el botón de tirar y las tiradas "alEntrar" (se tiran solas al llegar al paso, 3-dic).
+ */
+function tirarALaVista(
+  t: Trabajo,
+  tirada: TiradaDeEvento,
+  dados: Dados,
+  opciones: { resultadoElegido?: number; resultadoTrucado?: number },
+  porAmuleto: boolean,
+): void {
+  const marcoActual = cima(t);
   const elegido = opciones.resultadoElegido ?? opciones.resultadoTrucado;
   if (elegido !== undefined) {
     const rango = rangoDeTirada(tirada.dado);
@@ -449,7 +468,6 @@ export function tirarDadosDelEvento(
   const marca = porAmuleto ? { elegida: true } : opciones.resultadoTrucado !== undefined ? { trucada: true } : {};
   const tiradaLeida = { dados: sacados, modificador: porAmuleto ? 0 : modificador, total, ...marca };
   llegarARama(t, fila, dados, { tirada: tiradaLeida }, fila.volverATirar ? { tipo: 'repetir' } : undefined);
-  return avanzar(t, dados);
 }
 
 /** Lo que se suma a una tirada: su número fijo y, si tiene nombre, los bonificadores del jugador para ella. */
@@ -804,6 +822,12 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
     marco.seguidor = encontrado.nombre;
     marco.tipoSeguidor = encontrado.tipo;
   }
+  // "ofreceSeguidor": se sortean ya su tipo y su nombre, para enseñarlos antes de decidir.
+  if (paso.ofreceSeguidor !== undefined) {
+    const tipo = paso.ofreceSeguidor === SEGUIDOR_AL_AZAR ? TIPOS_SEGUIDOR[dados.entero(0, TIPOS_SEGUIDOR.length - 1)].id : paso.ofreceSeguidor;
+    marco.seguidor = crearSeguidor(tipo, t.estado.jugador.seguidores, dados).nombre;
+    marco.tipoSeguidor = tipo;
+  }
   const { cambios, llamarAntes } = aplicarConAmuleto(t, paso, dados, paso.muerte);
   const texto = conHuecos(paso.texto, marco);
   if (paso.cerrarLocal) cerrarLocalDeDebajo(t);
@@ -838,6 +862,18 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   if ((marco.tiradaOculta || paso.tirada?.oculta) && paso.tirada) {
     delete marco.tiradaOculta;
     tirarAOcultas(t, paso.tirada, dados);
+  }
+  // Tirada "alEntrar" (3-dic): se tira ya, sin botón, y el dado se enseña. Si llevas el amuleto del
+  // destino, o tienes la ventaja de elegir entre dos dados (el navegante, E009), espera al botón como
+  // siempre, para que puedas usarlos.
+  else if (
+    paso.tirada?.alEntrar &&
+    (paso.tirada.sinAmuletoDelDestino || usosDe(t.estado, OBJETO_ELEGIR_RESULTADO) === 0) &&
+    !(paso.tirada.eligeEntreDosCon && tieneVentaja(t.estado, paso.tirada.eligeEntreDosCon))
+  ) {
+    const rango = rangoDeTirada(paso.tirada.dado);
+    const trampa = gastarTrampaOculta(dados, rango.min, rango.max);
+    tirarALaVista(t, paso.tirada, dados, trampa !== null ? { resultadoTrucado: trampa } : {}, false);
   }
   // Chequeo "alEntrar": se hace ya, sin botón (el dado sí se enseña).
   if (paso.chequeo?.alEntrar) {
@@ -918,7 +954,7 @@ function dondeEstas(estado: Estado): 'barco' | 'puerto' | 'otro' {
 
 /** Cambia {cantidad} por la cantidad del evento (o por "unas cuantas" si todavía no se ha tirado). */
 /** Lo que rellena los huecos de los textos: {cantidad} y {seguidor}. Lo guarda el marco del evento. */
-type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor'>;
+type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor' | 'tipoSeguidor'>;
 
 /** Rellena los huecos de un texto: {cantidad} (el soborno del guardia) y {seguidor} (el barbero de la pandemia). */
 function conHuecos(texto: string | undefined, huecos: Huecos | undefined): string | undefined {
@@ -926,7 +962,8 @@ function conHuecos(texto: string | undefined, huecos: Huecos | undefined): strin
   const cantidad = huecos?.cantidad;
   return texto
     .split(`{${CANTIDAD_DEL_EVENTO}}`).join(cantidad !== undefined ? String(cantidad) : 'unas cuantas')
-    .split(SEGUIDOR_DEL_EVENTO).join(huecos?.seguidor ?? 'tu seguidor');
+    .split(SEGUIDOR_DEL_EVENTO).join(huecos?.seguidor ?? 'tu seguidor')
+    .split(TIPO_DE_SEGUIDOR_DEL_EVENTO).join(TIPOS_SEGUIDOR.find(x => x.id === huecos?.tipoSeguidor)?.nombre ?? 'seguidor');
 }
 
 /**
@@ -1010,7 +1047,7 @@ function aplicar(t: Trabajo, efectos: readonly EfectoDefinicion[] | undefined, d
   if (!efectos || efectos.length === 0) return [];
   const marco = cima(t);
   const cantidad = marco?.cantidad;
-  const resueltos = efectos.map(e => resolverEfecto(conSeguidorEnEfecto(conCantidadEnEfecto(e, cantidad), marco?.tipoSeguidor), dados));
+  const resueltos = efectos.map(e => resolverEfecto(conSeguidorEnEfecto(conCantidadEnEfecto(e, cantidad), marco), dados));
   const aplicado = aplicarEfectos(t.estado, resueltos, dados);
   t.estado = aplicado.estado;
   if (t.estado.mundo.finPartida && marco) {
@@ -1022,8 +1059,16 @@ function aplicar(t: Trabajo, efectos: readonly EfectoDefinicion[] | undefined, d
 }
 
 /** "cantidad": "cantidad" / "-cantidad" → el número de la cantidad del evento (en positivo o en negativo). */
-/** "perder_seguidor" con "seguidor": "{seguidor}" → el tipo del seguidor que encontró el "siTiene" (E020). */
-function conSeguidorEnEfecto(efecto: EfectoDefinicion, tipoSeguidor: string | undefined): EfectoDefinicion {
+/**
+ * "perder_seguidor" con "seguidor": "{seguidor}" → el tipo del seguidor que encontró el "siTiene" (E020).
+ * "ganar_seguidor" con "{seguidor}" → el que se ofreció ("ofreceSeguidor"), con su tipo y su nombre (3-dic).
+ */
+function conSeguidorEnEfecto(efecto: EfectoDefinicion, huecos: Huecos | undefined): EfectoDefinicion {
+  const tipoSeguidor = huecos?.tipoSeguidor;
+  if (efecto.tipo === 'ganar_seguidor' && efecto.seguidor === SEGUIDOR_DEL_EVENTO) {
+    if (tipoSeguidor === undefined) throw new Error('Motor de eventos: "ganar_seguidor" usa {seguidor}, pero ningún paso lo ha ofrecido ("ofreceSeguidor")');
+    return { ...efecto, seguidor: tipoSeguidor, ...(huecos?.seguidor !== undefined ? { nombre: huecos.seguidor } : {}) };
+  }
   if (efecto.tipo !== 'perder_seguidor' || efecto.seguidor !== SEGUIDOR_DEL_EVENTO) return efecto;
   if (tipoSeguidor === undefined) throw new Error('Motor de eventos: "perder_seguidor" usa {seguidor}, pero ningún "siTiene" ha encontrado un seguidor');
   return { ...efecto, seguidor: tipoSeguidor };
@@ -1202,6 +1247,10 @@ function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly
     const necesario = oro === CANTIDAD_DEL_EVENTO ? (huecos?.cantidad ?? 0) : oro;
     if (estado.jugador.oro < necesario) return { texto: opcion.texto, disponible: false, motivo: 'sin_oro' };
   }
+  const sinCondicion = opcion.requiere?.sinCondicion;
+  if (sinCondicion !== undefined && tieneCondicion(estado.jugador, sinCondicion)) return { texto: opcion.texto, disponible: false, motivo: 'ya_lo_tienes' };
+  const comida = opcion.requiere?.comida;
+  if (comida !== undefined && estado.jugador.comida < comida) return { texto: opcion.texto, disponible: false, motivo: 'sin_comida' };
   const noLleno = opcion.requiere?.noLleno;
   if (noLleno === 'tripulacion' && estado.jugador.tripulacion >= tripulacionMaxActual(estado.jugador)) {
     return { texto: opcion.texto, disponible: false, motivo: 'tripulacion_completa' };

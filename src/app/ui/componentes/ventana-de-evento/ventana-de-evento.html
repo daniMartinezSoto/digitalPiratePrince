@@ -3,7 +3,7 @@
     @if (plegada()) {
       <button type="button" class="desplegar" (click)="plegada.set(false)">Evento: {{ v.titulo }} (volver a la ventana)</button>
     } @else {
-      <section class="ventana" [class.en-el-mapa]="v.modo === 'elegir_direccion'" role="dialog" [attr.aria-label]="'Evento: ' + v.titulo">
+      <section class="ventana" [class.en-el-mapa]="v.modo === 'elegir_direccion'" [class.esperando-imagen]="esperandoImagen()" role="dialog" [attr.aria-label]="'Evento: ' + v.titulo">
         <header>
           @if (v.miga.length > 1) {
             <p class="miga">{{ v.miga.join(' › ') }}</p>
@@ -13,8 +13,8 @@
         </header>
 
         <div class="cuerpo" [class.imagen-vertical]="imagenVertical()">
-          @if (v.imagen) {
-            <img [src]="v.imagen" [alt]="v.titulo" (load)="alCargarImagen($event)" />
+          @if (v.imagen && imagenFallida() !== v.imagen) {
+            <img [src]="v.imagen" [alt]="v.titulo" (load)="alCargarImagen($event, v.imagen)" (error)="alFallarImagen(v.imagen)" />
           }
           <div class="columna">
             @for (anterior of anteriores(); track $index) {

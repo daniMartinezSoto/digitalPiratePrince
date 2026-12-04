@@ -1,10 +1,14 @@
 import { Dados } from '../dados/dados';
 import type { Estado } from '../estado/estado';
+import { ponerTrampaOculta } from '../dados/trampa-oculta';
 import { crearPartida } from '../partida/crear-partida';
 import { cerrarCombateDelEvento, continuarEvento, elegirOpcion, empezarCombateDelEvento, lanzarEventos, tirarDadosDelEvento, vistaDelEvento } from './motor';
 
 // El guardia (E057), paso 7b: el primer evento con CANTIDAD (el soborno, 1d6x5, se tira cada vez que
 // sale) y con un combate del que no se puede huir y en el que no se muere (decidido por el autor el 22-nov).
+// 4-dic (repaso de decisiones): "Darle palique", chequeo de Ingenio al elegirlo: superado, te deja ir sin
+// pagar; fallado, ya no acepta el soborno y toca pelear.
+const PELEAR = 2; // la opción "No pagar y enfrentarte a él" (sin patente)
 
 function estadoCon(oro: number): Estado {
   const { estado } = crearPartida(1, 'Prueba');
@@ -36,7 +40,7 @@ function acabarElCombate(estado: Estado, resultado: 'victoria' | 'derrota'): Est
 }
 
 function enCombate(): Estado {
-  const pelea = elegirOpcion(lanzado(3), 1, new Dados(1)).estado;
+  const pelea = elegirOpcion(lanzado(3), PELEAR, new Dados(1)).estado;
   return empezarCombateDelEvento(pelea, new Dados(1)).estado;
 }
 
@@ -83,7 +87,7 @@ describe('el guardia (E057)', () => {
   });
 
   it('al no pagar hay que luchar: sin poder huir, sin morir, y el guardia da 1d6×2 de oro', () => {
-    const pelea = elegirOpcion(lanzado(3), 1, new Dados(1)).estado;
+    const pelea = elegirOpcion(lanzado(3), PELEAR, new Dados(1)).estado;
     expect(vistaDelEvento(pelea)).toMatchObject({ modo: 'combate', combate: { enemigos: [{ enemigo: 'guardia' }] } });
 
     const combate = empezarCombateDelEvento(pelea, new Dados(1)).estado.mundo.combate!;
@@ -117,7 +121,7 @@ describe('el guardia (E057)', () => {
     const salido = lanzarEventos(conPatente, ['guardia'], new Dados(1)).estado;
     const soborno = tirarDadosDelEvento(salido, new Dados(1), { resultadoTrucado: 3 });
     expect(vistaDelEvento(soborno.estado)!.opciones!.map(o => o.texto)).toEqual([
-      'Enseñarle tu patente de corso (te la quitará)', 'Pagar el soborno (15 monedas de oro)', 'No pagar y enfrentarte a él',
+      'Enseñarle tu patente de corso (te la quitará)', 'Pagar el soborno (15 monedas de oro)', 'Darle palique (chequeo de Ingenio)', 'No pagar y enfrentarte a él',
     ]);
     const r = elegirOpcion(soborno.estado, 0, new Dados(1));
     expect(r.estado.jugador.condiciones).toEqual([]);
@@ -126,6 +130,26 @@ describe('el guardia (E057)', () => {
 
   it('sin patente, no sale esa opción', () => {
     const soborno = tirarDadosDelEvento(lanzarEventos(estadoCon(50), ['guardia'], new Dados(1)).estado, new Dados(1), { resultadoTrucado: 3 });
-    expect(vistaDelEvento(soborno.estado)!.opciones!.map(o => o.texto)).toEqual(['Pagar el soborno (15 monedas de oro)', 'No pagar y enfrentarte a él']);
+    expect(vistaDelEvento(soborno.estado)!.opciones!.map(o => o.texto)).toEqual(['Pagar el soborno (15 monedas de oro)', 'Darle palique (chequeo de Ingenio)', 'No pagar y enfrentarte a él']);
+  });
+
+  /** "Darle palique": el chequeo de Ingenio se hace al elegirlo, con este dado. */
+  function palique(dado: number) {
+    const dados = new Dados(1);
+    ponerTrampaOculta(dados, dado);
+    return elegirOpcion(lanzado(3), 1, dados);
+  }
+
+  it('darle palique y superar el Ingenio: te deja ir sin pagar', () => {
+    const r = palique(1);
+    expect(vistaDelEvento(r.estado)!.lectura!.chequeo!.superado).toBe(true);
+    expect(r.estado.jugador.oro).toBe(50);
+    expect(continuarEvento(r.estado, new Dados(1))).toMatchObject({ terminado: true, pendientes: [] });
+  });
+
+  it('darle palique y fallar: ya no acepta el soborno, toca pelear', () => {
+    const r = palique(6);
+    expect(vistaDelEvento(r.estado)).toMatchObject({ modo: 'combate', combate: { enemigos: [{ enemigo: 'guardia' }] } });
+    expect(r.estado.jugador.oro).toBe(50);
   });
 });

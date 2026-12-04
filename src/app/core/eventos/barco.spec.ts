@@ -288,12 +288,16 @@ describe('barco (E008)', () => {
     });
 
     it('saludar sin patente: con 1-2 hay combate, con 3-5 nada y con 6 te ofrecen la patente de corso', () => {
-      const saludo = elegirOpcion(fragata(con({})).estado, 0, new Dados(1));
-      expect(vista(saludo).modo).toBe('tirada');
-      expect(vista(tirarDadosDelEvento(saludo.estado, new Dados(1), { resultadoTrucado: 2 })).modo).toBe('combate_naval');
-      const nada = continuar(tirarDadosDelEvento(saludo.estado, new Dados(1), { resultadoTrucado: 4 }));
+      // El dado del saludo sale solo al elegirlo (alEntrar, 4-dic): la trampa lo fija.
+      const saludar = (dado: number) => {
+        const dados = new Dados(1);
+        ponerTrampaOculta(dados, dado);
+        return elegirOpcion(fragata(con({})).estado, 0, dados);
+      };
+      expect(vista(saludar(2)).modo).toBe('combate_naval');
+      const nada = continuar(saludar(4));
       expect(nada.estado.jugador.condiciones).toEqual([]);
-      const patente = continuar(tirarDadosDelEvento(saludo.estado, new Dados(1), { resultadoTrucado: 6 }));
+      const patente = continuar(saludar(6));
       expect(patente.estado.jugador.condiciones).toEqual([{ id: 'patente_de_corso' }]);
     });
 
@@ -330,9 +334,13 @@ describe('barco (E008)', () => {
     });
 
     it('saludar al neutral: con un 1 se lo toman como provocación; si no, te invitan a reunirte con el capitán', () => {
-      const saludo = elegirOpcion(pirata(1).estado, 0, new Dados(1));
-      expect(vista(tirarDadosDelEvento(saludo.estado, new Dados(1), { resultadoTrucado: 1 })).modo).toBe('combate_naval');
-      const invitado = tirarDadosDelEvento(saludo.estado, new Dados(1), { resultadoTrucado: 2 });
+      const saludar = (dado: number) => {
+        const dados = new Dados(1);
+        ponerTrampaOculta(dados, dado);
+        return elegirOpcion(pirata(1).estado, 0, dados);
+      };
+      expect(vista(saludar(1)).modo).toBe('combate_naval');
+      const invitado = saludar(2);
       expect(vista(invitado).opciones!.map(o => o.texto)).toEqual(['Reunirte con el capitán', 'Despedirte y seguir tu rumbo']);
     });
 

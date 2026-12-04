@@ -4,9 +4,62 @@
   "libro": "E012",
   "pasos": {
     "inicio": {
-      "texto": "En medio del océano te encuentras con un paso rocoso. Las afiladas rocas asoman entre las olas y ponen a prueba tu habilidad al timón.\n\nUn navegante o un cartógrafo te ayudarán a sortearlas: +1 en el dado cada uno (y otro +1 si tu sobrenombre es de navegante). Pero solo un 6 en el dado hará que se hable de tu hazaña.",
+      "texto": "En medio del océano te encuentras con un paso rocoso. Las afiladas rocas asoman entre las olas como dientes.",
+      "siTiene": {
+        "id": "bandera:hazana_en_las_rocas",
+        "si": {
+          "paso": "eleccion_ya_famoso"
+        },
+        "no": {
+          "paso": "eleccion"
+        }
+      }
+    },
+    "eleccion": {
+      "texto": "Puede que cruzarlo sea una locura... Pero si lo consigues, se hablará de ti en todos los puertos. Tener a un cartógrafo o navegante en tu equipo te ayudará a cruzarlo.\n\nBordearlo para evitar el problema te llevará varios días.",
+      "opciones": [
+        {
+          "texto": "Cruzar el paso",
+          "paso": "cruzar"
+        },
+        {
+          "texto": "Bordearlo con seguridad (−5 de comida)",
+          "requiere": {
+            "comida": 5
+          },
+          "paso": "bordear"
+        }
+      ]
+    },
+    "eleccion_ya_famoso": {
+      "texto": "Ya cruzaste un paso así y en los puertos aún se habla de ello. Cruzarlo otra vez no te dará más fama, pero entre las rocas se esconden cosas. Tener a un cartógrafo o navegante en tu equipo te ayudará a cruzarlo.\n\nBordearlo para evitar el problema te llevará varios días.",
+      "opciones": [
+        {
+          "texto": "Cruzar el paso",
+          "paso": "cruzar"
+        },
+        {
+          "texto": "Bordearlo con seguridad (−5 de comida)",
+          "requiere": {
+            "comida": 5
+          },
+          "paso": "bordear"
+        }
+      ]
+    },
+    "bordear": {
+      "texto": "Das un largo rodeo lejos de las rocas. Llegas sano y salvo, pero la travesía se alarga varios días y las provisiones menguan.",
+      "efectos": [
+        {
+          "tipo": "comida",
+          "cantidad": -5
+        }
+      ]
+    },
+    "cruzar": {
       "tirada": {
         "dado": "1d6",
+        "alEntrar": true,
         "boton": "Maniobrar entre las rocas",
         "idTirada": "rocas",
         "filas": [
@@ -36,35 +89,40 @@
           },
           {
             "min": 3,
-            "max": 3,
+            "max": 4,
             "texto": "El barco encalla entre las rocas y una de las bodegas se resiente.",
             "evento": "dano_en_la_bodega"
           },
           {
-            "min": 4,
-            "max": 4,
-            "texto": "Con habilidad y sangre fría, cruzáis el paso rocoso sin un rasguño."
-          },
-          {
             "min": 5,
-            "max": 5,
-            "texto": "Sorteas las rocas con destreza y, entre ellas, descubres algo...",
-            "evento": "escondite"
-          },
-          {
-            "min": 6,
             "max": 6,
-            "texto": "Tu maniobra entre las rocas es tan increíble que en cada puerto no se hablará de otra cosa.",
-            "efectos": [
-              {
-                "tipo": "fama",
-                "cantidad": 1,
-                "motivo": "Por tu increíble maniobra entre las rocas"
-              }
-            ],
-            "soloNatural": true
+            "texto": "Consigues cruzar el paso.",
+            "paso": "superado"
           }
         ]
+      }
+    },
+    "superado": {
+      "siTiene": {
+        "id": "bandera:hazana_en_las_rocas",
+        "si": {
+          "texto": "Sorteas las rocas con destreza y, entre ellas, descubres algo...",
+          "evento": "escondite"
+        },
+        "no": {
+          "texto": "Tu maniobra entre las rocas es tan increíble que en cada puerto no se hablará de otra cosa.",
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por tu increíble maniobra entre las rocas"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "hazana_en_las_rocas"
+            }
+          ]
+        }
       }
     }
   }

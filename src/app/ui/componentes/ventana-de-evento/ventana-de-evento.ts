@@ -18,6 +18,9 @@ import { JuegoStore } from '../../../store/juego.store';
 import { Jugar } from '../../servicios/jugar';
 import { MesaDeTiradas } from '../../servicios/mesa-de-tiradas';
 import { TrampasDeEventos } from '../../servicios/trampas-de-eventos';
+
+/** Lo que, como mucho, espera la ventana a que llegue la imagen del evento (ms). */
+const ESPERA_MAXIMA_IMAGEN = 1500;
 import { nombresDeSeguidores } from '../../textos/lineas-del-registro';
 import { etiquetaDeResultado, lecturasDeLaVista, lineasDeEvento, lineasDeLectura, NOMBRE_DE_CARACTERISTICA, TEXTO_DE_MOTIVO_DE_OPCION, textoDeOpcion } from '../../textos/textos-de-eventos';
 import { NOMBRE_DE_DIRECCION, textoDeMuerte } from '../../textos/textos';
@@ -77,6 +80,17 @@ export class VentanaDeEvento {
   protected readonly plegada = signal(false);
   /** La imagen del evento es más alta que ancha: entonces va a la izquierda, al lado del texto. */
   protected readonly imagenVertical = signal(false);
+  /**
+   * La imagen que ya ha terminado de cargar (o ha fallado). Mientras la del evento no ha llegado, la
+   * ventana espera escondida, para no enseñarse a medias y dar un salto al aparecer la imagen (3-dic).
+   * Si falla, o tarda más de ESPERA_MAXIMA_IMAGEN, se enseña igual (sin la imagen, si ha fallado).
+   */
+  protected readonly imagenLista = signal<string | null>(null);
+  protected readonly imagenFallida = signal<string | null>(null);
+  protected readonly esperandoImagen = computed(() => {
+    const imagen = this.vista()?.imagen;
+    return imagen !== undefined && this.imagenLista() !== imagen;
+  });
 
   protected readonly textoDeMotivo = TEXTO_DE_MOTIVO_DE_OPCION;
   protected readonly textoDeOpcion = textoDeOpcion;
@@ -87,14 +101,29 @@ export class VentanaDeEvento {
       if (!this.vista()?.imagen) this.imagenVertical.set(false);
       if (!this.vista()) this.plegada.set(false);
     });
+    // Por si la imagen no responde nunca: pasado un rato, la ventana se enseña igual.
+    effect(onCleanup => {
+      const imagen = this.vista()?.imagen;
+      if (imagen === undefined || this.imagenLista() === imagen) return;
+      const reloj = setTimeout(() => this.imagenLista.set(imagen), ESPERA_MAXIMA_IMAGEN);
+      onCleanup(() => clearTimeout(reloj));
+    });
   }
   protected readonly nombreDeCaracteristica = NOMBRE_DE_CARACTERISTICA;
   protected readonly nombreDeDireccion = NOMBRE_DE_DIRECCION;
 
   /** Al cargar la imagen se mira su forma: vertical, al lado del texto; apaisada, encima. */
-  protected alCargarImagen(evento: Event): void {
+  protected alCargarImagen(evento: Event, imagen: string): void {
     const img = evento.target as HTMLImageElement;
     this.imagenVertical.set(img.naturalHeight > img.naturalWidth);
+    this.imagenLista.set(imagen);
+  }
+
+  /** Si la imagen no carga (falta el archivo), el evento se enseña igual, sin ella. */
+  protected alFallarImagen(imagen: string): void {
+    this.imagenFallida.set(imagen);
+    this.imagenVertical.set(false);
+    this.imagenLista.set(imagen);
   }
 
   protected readonly etiqueta = etiquetaDeResultado;

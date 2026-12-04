@@ -17,24 +17,9 @@
           },
           {
             "min": 2,
-            "max": 2,
-            "texto": "El polizón es un hombre enfermo que huía de una cuarentena en otro barco...",
-            "evento": "pandemia"
-          },
-          {
-            "min": 3,
             "max": 3,
-            "texto": "El polizón es un loco. Al verse descubierto, se abre paso a cuchilladas por la cubierta, te hiere y se tira por la borda.",
-            "efectos": [
-              {
-                "tipo": "tripulacion",
-                "cantidad": "-1d6"
-              },
-              {
-                "tipo": "vida",
-                "cantidad": -1
-              }
-            ]
+            "texto": "El polizón es un hombre enfermo que huía de una cuarentena en otro barco. Tose sin parar y apenas se tiene en pie.",
+            "paso": "enfermo"
           },
           {
             "min": 4,
@@ -81,6 +66,126 @@
         "victoria": {
           "texto": "Los dos polizones yacen en la cubierta. Registras sus cosas."
         }
+      }
+    },
+    "enfermo": {
+      "texto": "¿Qué haces con él?",
+      "opciones": [
+        {
+          "texto": "Aislarlo en la bodega y cuidarlo",
+          "paso": "cuidarlo"
+        },
+        {
+          "texto": "Darle un bote y provisiones (−2 de comida)",
+          "requiere": {
+            "comida": 2
+          },
+          "efectos": [
+            {
+              "tipo": "comida",
+              "cantidad": -2
+            }
+          ],
+          "paso": "el_bote"
+        },
+        {
+          "texto": "Arrojarlo por la borda",
+          "paso": "por_la_borda"
+        }
+      ]
+    },
+    "cuidarlo": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Saldrá adelante?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "texto": "Pese a tus cuidados, el polizón muere a los pocos días... pero no sin antes contagiar a algunos de tus hombres.",
+            "evento": "pandemia"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "Contra todo pronóstico, el polizón se recupera. Agradecido, jura seguirte allá donde vayas.",
+            "paso": "agradecido"
+          }
+        ]
+      }
+    },
+    "agradecido": {
+      "ofreceSeguidor": "al_azar",
+      "texto": "Se llama {seguidor} ({tipoSeguidor}) y quiere acompañarte como seguidor, para siempre. O, si no tienes sitio o no lo quieres a tu lado, trabajar como uno más de tu tripulación.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} te acompañe como seguidor",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}",
+              "inseparable": true
+            }
+          ]
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}",
+              "inseparable": true
+            }
+          ]
+        },
+        {
+          "texto": "Que se una a la tripulación",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": 1
+            }
+          ]
+        }
+      ]
+    },
+    "el_bote": {
+      "texto": "Le das un bote y algo de comida y lo ves alejarse entre las olas. Con suerte, llegará a alguna costa."
+    },
+    "por_la_borda": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Cómo se lo toma la tripulación?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "texto": "Tus hombres lo arrojan por la borda. A algunos les parece una crueldad, y al día siguiente te abandonan: se llevan un bote y parte de la comida.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "cantidad": -5
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "Tus hombres lo arrojan por la borda. Uno de los que lo sujetaban también tosía, y corre la misma suerte.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": -1
+              }
+            ]
+          }
+        ]
       }
     },
     "nativo": {

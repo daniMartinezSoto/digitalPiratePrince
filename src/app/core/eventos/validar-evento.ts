@@ -35,11 +35,11 @@ const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'e
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
 const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene', 'local', 'tienda', 'elegirDireccion'];
-const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen'];
+const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen', 'ofreceSeguidor'];
 const LUGARES_DE_SEGUN = ['barco', 'puerto', 'otro'];
 const MARCA_DE_CANTIDAD = `{${CANTIDAD_DEL_EVENTO}}`;
 const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa', 'cerrarLocal'];
-const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'oculta', 'sinAmuletoDelDestino', 'eligeEntreDosCon', 'filas'];
+const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'oculta', 'alEntrar', 'sinAmuletoDelDestino', 'eligeEntreDosCon', 'filas'];
 const CAMPOS_FILA = ['min', 'max', 'volverATirar', 'saltarSiTiene', 'salvaSi', 'soloNatural', ...CAMPOS_RAMA];
 const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'alEntrar', 'exito', 'fallo'];
 const CAMPOS_COMBATE = ['enemigos', 'encuentro', 'boton', 'botonDelEncuentro', 'puedeHuir', 'noMortal', 'sorpresa', 'victoria', 'huida', 'derrota'];
@@ -179,6 +179,10 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
     return [`${donde}: debe ser un objeto con texto, efectos y por dónde se sigue.`];
   }
   const errores: string[] = [...camposQueSobran(paso, CAMPOS_PASO, donde)];
+  const ofrece = paso['ofreceSeguidor'];
+  if (ofrece !== undefined && (typeof ofrece !== 'string' || (ofrece !== 'al_azar' && !TIPOS_SEGUIDOR.some(t => t.id === ofrece)))) {
+    errores.push(`${donde}: "ofreceSeguidor" debe ser "al_azar" o el id de un tipo de seguidor (data/seguidores.json).`);
+  }
   const pide = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'local', 'tienda', 'elegirDireccion'].some(campo => paso[campo] !== undefined);
   if (paso['amuletoMaldito'] !== undefined && (paso['amuletoMaldito'] !== true || pide)) {
     errores.push(`${donde}: "amuletoMaldito" solo puede ser true, y no en un paso que pide algo al jugador (ponlo en la rama).`);
@@ -403,6 +407,10 @@ function validarRequisitos(requiere: unknown, donde: string, contexto: Contexto)
       errores.push(`${donde}: "puedeSubir" debe ser "fuerza" o "ingenio".`);
     } else if (clave === 'noLleno' && valor !== 'tripulacion' && valor !== 'comida') {
       errores.push(`${donde}: "noLleno" debe ser "tripulacion" o "comida".`);
+    } else if (clave === 'sinCondicion' && (typeof valor !== 'string' || !CONDICIONES.some(c => c.id === valor))) {
+      errores.push(`${donde}: la condición "${String(valor)}" de "sinCondicion" no existe en data/condiciones.json.`);
+    } else if (clave === 'comida' && (!Number.isInteger(valor) || (valor as number) < 1)) {
+      errores.push(`${donde}: "comida" debe ser un número entero mayor que 0.`);
     } else if (clave === 'famaMaxima' && (!Number.isInteger(valor) || (valor as number) < 0)) {
       errores.push(`${donde}: "famaMaxima" debe ser un número entero de 0 o más.`);
     } else if (clave === 'puedeGanarSeguidor' && valor !== true) {
@@ -447,6 +455,10 @@ function validarTirada(tirada: unknown, donde: string, contexto: Contexto): stri
       errores.push(`${donde}: "eligeEntreDosCon" debe ser una de: ${VENTAJAS_DE_TIRADA.join(', ')}.`);
     }
     if (tirada['oculta'] === true) errores.push(`${donde}: una tirada oculta no puede tener "eligeEntreDosCon" (el jugador tiene que ver los dos dados para elegir).`);
+  }
+  if (tirada['alEntrar'] !== undefined) {
+    if (tirada['alEntrar'] !== true) errores.push(`${donde}: "alEntrar" solo puede ser true.`);
+    if (tirada['oculta'] === true) errores.push(`${donde}: una tirada no puede ser "oculta" y "alEntrar" a la vez.`);
   }
   if (tirada['oculta'] !== undefined && tirada['oculta'] !== true) {
     errores.push(`${donde}: "oculta" solo puede ser true (la tirada se tira sola, sin enseñarla).`);
