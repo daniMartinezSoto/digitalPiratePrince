@@ -30,6 +30,8 @@ import vientosFuertes from '../../data/eventos/vientos_fuertes.json';
 import vientosFavorables from '../../data/eventos/vientos_favorables.json';
 import tierra from '../../data/eventos/tierra.json';
 import perdidos from '../../data/eventos/perdidos.json';
+import islote from '../../data/eventos/islote.json';
+import naufragoDelIslote from '../../data/eventos/naufrago_del_islote.json';
 import elMal from '../../data/eventos/el_mal.json';
 import escorbuto from '../../data/eventos/escorbuto.json';
 import tormenta from '../../data/eventos/tormenta.json';
@@ -69,6 +71,7 @@ export const EVENTOS: readonly Evento[] = [
   mapaMisterioso as Evento, islaAvistada as Evento,
   // Sprint 12, bloque 4 (mar con mapa)
   vientosFuertes as Evento, vientosFavorables as Evento, tierra as Evento, perdidos as Evento,
+  islote as Evento, naufragoDelIslote as Evento,
   // Los que ponen una condición (si ya la tienes, empeora: −1d6 de tripulación; 27-nov)
   elMal as Evento, escorbuto as Evento, tormenta as Evento,
   // Seguidores que llegan: siempre se pregunta y se puede despedir a uno (26-nov)

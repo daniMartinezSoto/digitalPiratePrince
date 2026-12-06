@@ -1,0 +1,235 @@
+{
+  "id": "islote",
+  "titulo": "Pequeño islote",
+  "libro": "E002",
+  "pasos": {
+    "inicio": {
+      "texto": "Navegando, descubres un pequeño islote en el horizonte.",
+      "opciones": [
+        {
+          "texto": "Acercarte a explorarlo",
+          "paso": "explorar"
+        },
+        {
+          "texto": "Seguir rumbo",
+          "paso": "seguir_rumbo"
+        }
+      ]
+    },
+    "seguir_rumbo": {
+      "texto": "Dejas el islote a popa y sigues tu rumbo."
+    },
+    "explorar": {
+      "tirada": {
+        "dado": "2d6",
+        "alEntrar": true,
+        "boton": "Explorar el islote",
+        "filas": [
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Uy, parece que no era un islote... ¡La «isla» se mueve!",
+            "evento": "monstruo"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "En el islote no había nada. Y, para colmo, al volver una roca escondida bajo el agua raja el casco del barco.",
+            "evento": "dano_en_la_bodega"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "En la playa del islote, unos piratas cavan un hoyo junto a un cofre. Todavía no te han visto...",
+            "evento": "tripulacion_enterrando_tesoro"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Entre las rocas del islote se oye un canto suave...",
+            "llamar": "sirenas",
+            "paso": "seguir"
+          },
+          {
+            "min": 6,
+            "max": 7,
+            "texto": "Hay un náufrago en el islote... y parece contento en su isla.",
+            "llamar": "naufrago_del_islote",
+            "paso": "seguir"
+          },
+          {
+            "min": 8,
+            "max": 10,
+            "texto": "En el islote no estás solo: encuentras a alguien...",
+            "paso": "alguien"
+          },
+          {
+            "min": 11,
+            "max": 11,
+            "texto": "Encuentras un montón de fruta madura.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "cantidad": "1d6x2"
+              }
+            ],
+            "paso": "seguir"
+          },
+          {
+            "min": 12,
+            "max": 12,
+            "texto": "Encuentras un esqueleto con la mano agarrada a un papel...",
+            "llamar": "mapa_misterioso",
+            "paso": "seguir"
+          }
+        ]
+      }
+    },
+    "alguien": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Quién anda por ahí?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "llamar": "nativos_hostiles",
+            "paso": "seguir"
+          },
+          {
+            "min": 2,
+            "max": 3,
+            "llamar": "explorador",
+            "paso": "seguir"
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "llamar": "nativos",
+            "paso": "seguir"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "llamar": "ritual",
+            "paso": "seguir"
+          }
+        ]
+      }
+    },
+    "seguir": {
+      "texto": "El islote aún esconde rincones por explorar.",
+      "opciones": [
+        {
+          "texto": "Volver al barco y zarpar",
+          "paso": "zarpar"
+        },
+        {
+          "texto": "Seguir explorando (pierdes la próxima acción)",
+          "efectos": [
+            {
+              "tipo": "perder_turnos",
+              "cantidad": 1
+            }
+          ],
+          "paso": "explorar_otra"
+        }
+      ]
+    },
+    "zarpar": {
+      "texto": "Vuelves al barco y zarpáis."
+    },
+    "explorar_otra": {
+      "tirada": {
+        "dado": "2d6",
+        "alEntrar": true,
+        "boton": "Seguir explorando",
+        "filas": [
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Uy, parece que no era un islote... ¡La «isla» se mueve!",
+            "evento": "monstruo"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "En el islote no había nada. Y, para colmo, al volver una roca escondida bajo el agua raja el casco del barco.",
+            "evento": "dano_en_la_bodega"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "En la playa del islote, unos piratas cavan un hoyo junto a un cofre. Todavía no te han visto...",
+            "evento": "tripulacion_enterrando_tesoro"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Entre las rocas del islote se oye un canto suave...",
+            "evento": "sirenas"
+          },
+          {
+            "min": 6,
+            "max": 7,
+            "texto": "Hay un náufrago en el islote... y parece contento en su isla.",
+            "evento": "naufrago_del_islote"
+          },
+          {
+            "min": 8,
+            "max": 10,
+            "texto": "En el islote no estás solo: encuentras a alguien...",
+            "paso": "alguien_otra"
+          },
+          {
+            "min": 11,
+            "max": 11,
+            "texto": "Encuentras un montón de fruta madura.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "cantidad": "1d6x2"
+              }
+            ]
+          },
+          {
+            "min": 12,
+            "max": 12,
+            "texto": "Encuentras un esqueleto con la mano agarrada a un papel...",
+            "evento": "mapa_misterioso"
+          }
+        ]
+      }
+    },
+    "alguien_otra": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Quién anda por ahí?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "evento": "nativos_hostiles"
+          },
+          {
+            "min": 2,
+            "max": 3,
+            "evento": "explorador"
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "evento": "nativos"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "evento": "ritual"
+          }
+        ]
+      }
+    }
+  }
+}

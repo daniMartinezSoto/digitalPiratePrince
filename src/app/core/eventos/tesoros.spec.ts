@@ -190,12 +190,12 @@ describe('la trampa (E029)', () => {
 describe('los objetos nuevos', () => {
   const dados = () => new Dados(3);
 
-  it('el inventario tiene 6 huecos, y la mochila sin fondo (que no ocupa) da 4 más', () => {
+  it('el inventario tiene 6 huecos, y la mochila sin fondo (que ocupa 1) da 4 más', () => {
     const estado = estadoCon();
     expect(capacidadInventarioActual(estado.jugador)).toBe(6);
     const conMochila = aplicarEfectos(estado, [{ tipo: 'ganar_objeto', objeto: 'mochila_sin_fondo' }], dados()).estado;
     expect(capacidadInventarioActual(conMochila.jugador)).toBe(10);
-    expect(espaciosLibres(conMochila.jugador)).toBe(10);
+    expect(espaciosLibres(conMochila.jugador)).toBe(9);
   });
 
   it('el loro da +1 de fama mientras lo llevas y se pierde al venderlo', () => {

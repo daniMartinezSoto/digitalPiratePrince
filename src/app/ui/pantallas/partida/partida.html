@@ -133,9 +133,8 @@
         @if (hoja(); as hoja) {
           <app-hoja-personaje [hoja]="hoja" [semilla]="estado.mundo.semilla" />
         }
-        @if (!estado.mundo.finPartida && !estado.mundo.combate && !estado.mundo.combateNaval && !hayEvento()) {
-          <app-objetos />
-        }
+        <!-- El inventario se ve siempre; Usar y Tirar ya salen desactivados en eventos, combates y al acabar. -->
+        <app-objetos />
       </div>
 
       <div [hidden]="pestana() !== 'registro'">

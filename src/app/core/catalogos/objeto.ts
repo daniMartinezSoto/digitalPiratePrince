@@ -61,10 +61,10 @@ export interface Objeto {
   enCombate?: EnCombate;
 
   // Huecos del inventario que ocupa. Sin él = 1 (p. ej. el ídolo dorado ocupa 4). 0 = no ocupa
-  // (la mochila sin fondo).
+  // (hoy ninguno: la mochila sin fondo ocupa 1 desde el 6-dic, para verse en la cuadrícula).
   espacios?: number;
 
-  // Huecos de más que da mientras lo llevas (la mochila sin fondo: 4, de 6 a 10). Dos iguales no suman.
+  // Huecos de más que da mientras lo llevas (la mochila sin fondo: 4, de 6 a 10; como ocupa 1, quedan 9 libres). Dos iguales no suman.
   huecosExtra?: number;
 
   // Fama que da MIENTRAS lo llevas: se gana al conseguirlo y se pierde al soltarlo (venderlo,

@@ -13,17 +13,6 @@
     <li>Fama: {{ h.fama }} / {{ h.famaObjetivo }}</li>
   </ul>
 
-  <h3>Inventario ({{ h.espacios.ocupados }} / {{ h.espacios.total }} huecos)</h3>
-  @if (h.inventario.length === 0) {
-    <p>Vacío.</p>
-  } @else {
-    <ul>
-      @for (objeto of h.inventario; track $index) {
-        <li [title]="descripcionDeObjeto(objeto.id)">{{ objeto.nombre }}@if (objeto.usosRestantes !== undefined) { ({{ objeto.usosRestantes }} usos) }</li>
-      }
-    </ul>
-  }
-
   <h3>Seguidores</h3>
   @if (h.seguidores.length === 0) {
     <p>Ninguno.</p>

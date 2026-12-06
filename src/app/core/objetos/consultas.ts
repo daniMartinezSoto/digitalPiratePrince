@@ -20,7 +20,7 @@ export function espaciosOcupados(jugador: Jugador, objetos: readonly Objeto[] = 
 
 /**
  * Huecos que tiene ahora: los suyos (6; el sobrenombre puede dar más) y los que dan los objetos que
- * lleva (la mochila sin fondo, +4). Dos objetos iguales no suman dos veces.
+ * lleva (la mochila sin fondo, +4; ella ocupa 1). Dos objetos iguales no suman dos veces.
  */
 export function capacidadInventarioActual(jugador: Jugador, objetos: readonly Objeto[] = OBJETOS): number {
   const distintos = [...new Set(jugador.inventario.map(llevado => llevado.id))];

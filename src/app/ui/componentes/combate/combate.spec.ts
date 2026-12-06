@@ -104,10 +104,17 @@ describe('usar y tirar objetos', () => {
     const harness = await abrir('/partida');
     const pantalla = harness.routeNativeElement!;
     const usar = () => pantalla.querySelector('button[name=usar-0]') as HTMLButtonElement;
+    const cuadrado = () => pantalla.querySelector('button[name=objeto-0]') as HTMLButtonElement;
 
+    // Desde el 6-dic los botones salen al pinchar el objeto en la cuadrícula.
+    expect(usar()).toBeNull();
+    cuadrado().click();
+    await harness.fixture.whenStable();
     expect(usar().disabled).toBe(true); // aún no es la fase de acción
+    expect(cuadrado().classList).not.toContain('usable');
     await pulsarYEsperar(harness, 'Empezar el día');
     expect(usar().disabled).toBe(false);
+    expect(cuadrado().classList).toContain('usable'); // el borde verde
     const vida = store.estado()!.jugador.vida;
     usar().click();
     await harness.fixture.whenStable();
@@ -123,6 +130,8 @@ describe('usar y tirar objetos', () => {
     store.ejecutar((e, d) => aplicarEfectos(e, [{ tipo: 'ganar_objeto', objeto: 'ron' }], d));
     const harness = await abrir('/partida');
     const pantalla = harness.routeNativeElement!;
+    (pantalla.querySelector('button[name=objeto-0]') as HTMLButtonElement).click(); // pinchar el ron
+    await harness.fixture.whenStable();
     (pantalla.querySelector('button[name=tirar-0]') as HTMLButtonElement).click();
     await harness.fixture.whenStable();
     await pulsarYEsperar(harness, 'No');

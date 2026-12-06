@@ -1,1 +1,64 @@
-/* Pantalla de pruebas: sin estilos a propósito. */
+/* Pantalla de pruebas: sin estilos a propósito, salvo la cuadrícula del inventario (6-dic). */
+
+.cuadricula {
+  --hueco: 56px;
+  display: inline-grid;
+  gap: 4px;
+  padding: 4px;
+  background: #ddd;
+  border-radius: 4px;
+}
+
+.hueco,
+.objeto {
+  border: 2px solid #999;
+  border-radius: 4px;
+  background: #f4f4f4;
+}
+
+.objeto {
+  position: relative;
+  background: #fff;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.objeto.usable {
+  border-color: #2a2;
+}
+
+.objeto.elegido {
+  outline: 3px solid #36c;
+}
+
+/* Los iconos son cuadrados: en los de 1×2 se ven enteros y centrados, sin estirarse. */
+.objeto img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.motivo {
+  margin: 0 6px;
+  color: #a33;
+}
+
+.usos {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #b22;
+  color: #fff;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.detalle {
+  margin: 6px 0;
+  padding: 6px;
+  border: 1px solid #999;
+  max-width: 420px;
+}

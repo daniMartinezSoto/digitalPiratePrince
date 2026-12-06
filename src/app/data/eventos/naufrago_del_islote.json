@@ -1,0 +1,167 @@
+{
+  "id": "naufrago_del_islote",
+  "titulo": "El náufrago del islote",
+  "libro": "E002",
+  "pasos": {
+    "inicio": {
+      "texto": "Lleva años solo en el islote y no parece tener ninguna prisa por irse.",
+      "opciones": [
+        {
+          "texto": "Intentar convencerlo de que se una a ti (podría ofenderse)",
+          "paso": "convencer"
+        },
+        {
+          "texto": "Darle 5 de comida a cambio de que te enseñe la isla",
+          "requiere": {
+            "comida": 5
+          },
+          "efectos": [
+            {
+              "tipo": "comida",
+              "cantidad": -5
+            }
+          ],
+          "paso": "guia"
+        },
+        {
+          "texto": "Dejarlo en paz",
+          "paso": "en_paz"
+        }
+      ]
+    },
+    "en_paz": {
+      "texto": "Le deseas suerte y lo dejas tranquilo en su isla."
+    },
+    "convencer": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Convencer al náufrago",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "«¿Mi isla, un pedrusco?» Lo has ofendido, y se lanza a por ti.",
+            "paso": "pelea"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "No hay manera: prefiere su isla a tu barco."
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "texto": "Se lo piensa un rato... y acaba subiendo a bordo.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": 1
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Se une a tu tripulación y, antes de zarpar, te enseña un rincón secreto de la isla...",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": 1
+              }
+            ],
+            "evento": "escondite"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Se une a tu tripulación y te da un viejo arcón que encontró en el islote y nunca pudo abrir.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": 1
+              }
+            ],
+            "evento": "cofre"
+          }
+        ]
+      }
+    },
+    "pelea": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "naufrago_furioso"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Defenderte del náufrago",
+        "victoria": {
+          "texto": "El náufrago cae rendido en la arena.",
+          "paso": "registrar"
+        },
+        "huida": {
+          "texto": "Corres hasta el bote y te alejas mientras el náufrago te tira cocos."
+        }
+      }
+    },
+    "registrar": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "Registrar al náufrago",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Entre sus harapos guardaba algo...",
+            "evento": "tesoro"
+          },
+          {
+            "min": 2,
+            "max": 6,
+            "texto": "No lleva nada encima más que harapos."
+          }
+        ]
+      }
+    },
+    "guia": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Seguir al náufrago",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "«¡Mi tesoro!» Te enseña su colección de cocos con caras pintadas. Les ha puesto nombre a todos. Muy bonitos, sí."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Te lleva a su rincón secreto entre las rocas...",
+            "evento": "escondite"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Te lleva hasta un arcón enterrado que nunca pudo abrir.",
+            "evento": "cofre"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Te lleva hasta los restos de un viejo naufragio, donde aún queda una carta marcada con una cruz...",
+            "evento": "mapa_misterioso"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Te lleva a una cueva escondida con un altar antiguo. Sobre él brilla algo...",
+            "evento": "tesoro_magico"
+          }
+        ]
+      }
+    }
+  }
+}

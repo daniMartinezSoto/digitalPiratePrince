@@ -5,6 +5,7 @@ import { CONDICIONES } from '../../core/catalogos/cargar-condiciones';
 import { HABILIDADES } from '../../core/catalogos/cargar-habilidades';
 import { OBJETOS } from '../../core/catalogos/cargar-objetos';
 import type { MotivoMercado } from '../../core/mercado/mercado';
+import type { MotivoParaNoTirar, MotivoParaNoUsar } from '../../core/objetos/vista-inventario';
 import type { RivalDePulso } from '../../core/guarida/pulso';
 import type { Apuesta } from '../../core/guarida/apuestas';
 import { TIPOS_SEGUIDOR } from '../../core/catalogos/cargar-seguidores';
@@ -195,6 +196,38 @@ const TEXTO_DE_MOTIVO: Record<MotivoNoDisponible, string> = {
 /** "el_afortunado" con retrato de mujer → "La afortunada" (para la crónica). */
 export function textoDeSobrenombre(id: string, retrato: Retrato): string {
   return nombreDeSobrenombre(id, retrato);
+}
+
+// Por qué no se puede usar o tirar un objeto (el inventario, 6-dic).
+export const TEXTO_DE_MOTIVO_PARA_NO_USAR: Record<MotivoParaNoUsar, string> = {
+  pasivo: 'No hace falta usarlo: funciona solo',
+  se_usa_en_combate: 'Se usa en los combates',
+  se_usa_en_evento: 'Se usa en los eventos',
+  fin_partida: 'La partida ha terminado',
+  combate: 'Estás en pleno combate',
+  evento_en_curso: 'Primero termina lo que está pasando',
+  no_es_fase_accion: 'Solo se usa en la fase de acción',
+  accion_en_curso: 'Primero termina lo que estás haciendo',
+  solo_en_puerto: 'Solo se puede usar en un puerto',
+  vida_llena: 'Tienes la vida llena',
+  sin_maldicion: 'No tienes ninguna maldición',
+  sin_bendicion: 'No tienes ninguna bendición',
+  sin_enfermedad: 'No tienes ninguna enfermedad',
+  sin_clima: 'No hay ningún temporal',
+  sin_mejora: 'No tienes ninguna mejora',
+  sin_otra: 'Ahora no te sirve',
+};
+
+export const TEXTO_DE_MOTIVO_PARA_NO_TIRAR: Record<MotivoParaNoTirar, string> = {
+  fin_partida: 'La partida ha terminado',
+  combate: 'Estás en pleno combate',
+  evento_en_curso: 'Primero termina lo que está pasando',
+  mochila_llena: 'Sin la mochila no te cabe lo que llevas: vacíala antes',
+};
+
+/** El contador de usos del cuadrado: "1 uso", "3 usos". */
+export function textoDeUsos(usos: number): string {
+  return `${usos} ${usos === 1 ? 'uso' : 'usos'}`;
 }
 
 export const TEXTO_DE_MOTIVO_DEL_MERCADO: Record<MotivoMercado, string> = {

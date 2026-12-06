@@ -2,6 +2,7 @@
   {
     "id": "idolo_dorado",
     "nombre": "Ídolo dorado",
+    "imagen": "iconosObjetos/idoloDorado.svg",
     "descripcion": "Un gigantesco ídolo de oro con joyas engarzadas. Es demasiado grande y pesado.",
     "tipo": "pasivo",
     "espacios": 4,
@@ -97,6 +98,7 @@
   {
     "id": "ron",
     "nombre": "Ron",
+    "imagen": "iconosObjetos/ron.svg",
     "descripcion": "Un buen trago antes de pelear: +2 al daño de tus ataques durante el resto del combate. Se gasta al usarlo.",
     "tipo": "activo",
     "usosMaximos": 1,
@@ -167,6 +169,7 @@
   {
     "id": "medicina",
     "nombre": "Medicina",
+    "imagen": "iconosObjetos/medicina.svg",
     "descripcion": "Un frasco de medicina de botica. Al usarlo, recuperas 5 puntos de vida. Con la vida llena no se puede usar.",
     "tipo": "activo",
     "usosMaximos": 1,
@@ -183,6 +186,7 @@
   {
     "id": "bigote_falso",
     "nombre": "Bigote falso",
+    "imagen": "iconosObjetos/bigote.svg",
     "descripcion": "Nadie te reconoce con él. Te deja entrar una vez donde te han prohibido la entrada (una aldea que te ha echado o vetado, o una segunda audiencia en un puerto) o huir una vez de la cárcel. Se gasta al usarlo.",
     "tipo": "pasivo",
     "precioVenta": 15
@@ -227,6 +231,7 @@
   {
     "id": "biblia",
     "nombre": "Biblia",
+    "imagen": "iconosObjetos/biblia.svg",
     "descripcion": "Al usarla, te libras de una maldición (el amuleto maldito incluido). Se descarta después. Sin maldiciones no se puede usar.",
     "tipo": "activo",
     "usosMaximos": 1,
@@ -268,9 +273,9 @@
   {
     "id": "mochila_sin_fondo",
     "nombre": "Mochila sin fondo",
-    "descripcion": "Cabe todo lo que le eches: no ocupa hueco y te da 4 huecos más en el inventario.",
+    "descripcion": "Cabe todo lo que le eches: ocupa 1 hueco y te da 4 huecos más en el inventario.",
     "tipo": "pasivo",
-    "espacios": 0,
+    "espacios": 1,
     "huecosExtra": 4,
     "magico": true,
     "precioVenta": 120

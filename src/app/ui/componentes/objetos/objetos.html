@@ -1,19 +1,53 @@
-@if (objetos().length > 0) {
-  <h3>Tus objetos</h3>
-  <ul>
-    @for (o of objetos(); track o.posicion) {
-      <li [title]="o.descripcion">
-        {{ o.nombre }}@if (o.usos !== undefined) { ({{ o.usos }} usos) }
-        <button type="button" [name]="'usar-' + o.posicion" [disabled]="!o.usable" (click)="usar(o.posicion, o.nombre)">Usar</button>
-        @if (confirmandoTirar() === o.posicion) {
-          ¿Tirarlo? No se recupera.
-          <button type="button" (click)="tirar(o.posicion, o.nombre)">Sí, tirar</button>
-          <button type="button" (click)="confirmandoTirar.set(null)">No</button>
-        } @else {
-          <button type="button" [name]="'tirar-' + o.posicion" [disabled]="!o.sePuedeTirar" (click)="confirmandoTirar.set(o.posicion)">Tirar</button>
-        }
-      </li>
+@if (inventario(); as inv) {
+  <h3>Inventario ({{ inv.espacios.ocupados }} / {{ inv.espacios.total }} huecos)</h3>
+  <div
+    class="cuadricula"
+    [style.grid-template-columns]="'repeat(' + inv.columnas + ', var(--hueco))'"
+    [style.grid-template-rows]="'repeat(' + inv.filas + ', var(--hueco))'"
+  >
+    @for (vacio of inv.vacios; track $index) {
+      <div class="hueco" [style.grid-column]="vacio.columna + 1" [style.grid-row]="vacio.fila + 1"></div>
     }
-  </ul>
-  <small>"Usar" solo funciona en la fase de acción con objetos que se usan entonces (el ungüento); los de combate, en el combate.</small>
+    @for (o of inv.objetos; track o.posicion) {
+      <button
+        type="button"
+        class="objeto"
+        [name]="'objeto-' + o.posicion"
+        [class.usable]="!o.motivoParaNoUsar"
+        [class.elegido]="elegido() === o.posicion"
+        [style.grid-column]="o.columna + 1 + ' / span ' + o.ancho"
+        [style.grid-row]="o.fila + 1 + ' / span ' + o.alto"
+        [title]="o.nombre"
+        (click)="elegir(o.posicion)"
+      >
+        <img [src]="o.imagen ?? IMAGEN_OBJETO_GENERICO" [alt]="o.nombre" />
+        @if (o.textoUsos) {
+          <span class="usos">{{ o.textoUsos }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @if (objetoElegido(); as o) {
+    <div class="detalle">
+      <strong>{{ o.nombre }}</strong>
+      <p>{{ o.descripcion }}</p>
+      <button type="button" [name]="'usar-' + o.posicion" [disabled]="!!o.noUsar" (click)="usar(o.posicion, o.nombre)">Usar</button>
+      @if (o.noUsar) {
+        <small class="motivo">{{ o.noUsar }}</small>
+      }
+      @if (confirmandoTirar()) {
+        ¿Tirarlo? No se recupera.
+        <button type="button" (click)="tirar(o.posicion, o.nombre)">Sí, tirar</button>
+        <button type="button" (click)="confirmandoTirar.set(false)">No</button>
+      } @else {
+        <button type="button" [name]="'tirar-' + o.posicion" [disabled]="!!o.noTirar" (click)="confirmandoTirar.set(true)">Tirar</button>
+        @if (o.noTirar) {
+          <small class="motivo">{{ o.noTirar }}</small>
+        }
+      }
+      <button type="button" (click)="elegir(o.posicion)">Cerrar</button>
+    </div>
+  }
+  <small>Pincha un objeto para verlo. Borde verde = se puede usar ahora.</small>
 }
