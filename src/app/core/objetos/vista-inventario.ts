@@ -31,8 +31,8 @@ export type MotivoParaNoUsar =
   | 'vida_llena' // la medicina, el ungüento
   | `sin_${CategoriaCondicion}`; // pide una condición que no tienes: la biblia, una maldición; los limones, una enfermedad
 
-/** Por qué no se puede tirar ahora un objeto. */
-export type MotivoParaNoTirar = 'fin_partida' | 'combate' | 'evento_en_curso' | 'mochila_llena';
+/** Por qué no se puede tirar ahora un objeto. Con un evento abierto sí se puede (para hacer sitio). */
+export type MotivoParaNoTirar = 'fin_partida' | 'combate' | 'mochila_llena';
 
 export interface ObjetoEnVista extends ObjetoEnCuadricula {
   nombre: string;
@@ -109,7 +109,6 @@ export function motivoParaNoUsar(estado: Estado, posicion: number, objetos: read
 export function motivoParaNoTirar(estado: Estado, posicion: number, objetos: readonly Objeto[] = OBJETOS): MotivoParaNoTirar | undefined {
   if (estado.mundo.finPartida) return 'fin_partida';
   if (hayCombate(estado)) return 'combate';
-  if (hayEventoEnCurso(estado)) return 'evento_en_curso';
   return motivoParaNoSoltar(estado.jugador, posicion, objetos);
 }
 

@@ -23,21 +23,15 @@
 
   <h4>Rastrillo de hoy</h4>
   @if (o.rastrillo; as r) {
-    @if (r.espaciosQueFaltan > 0) {
-      <p>No te cabe: te faltan {{ r.espaciosQueFaltan }} hueco(s). Marca qué tiras para hacerle sitio:</p>
-      @for (objeto of inventario(); track objeto.posicion) {
-        <label [title]="objeto.descripcion">
-          <input type="checkbox" [name]="'tirar-' + objeto.posicion" (change)="marcar(objeto.posicion, $any($event.target).checked)" />
-          {{ objeto.nombre }}
-        </label>
-      }
-    }
     <p>
       <button type="button" [disabled]="!r.disponible" [title]="descripcionDeObjeto(r.objeto)" (click)="comprarEnRastrillo(r.objeto)">
         Comprar {{ nombreDeObjeto(r.objeto) }} ({{ r.precio }})
       </button>
-      @if (r.motivo; as m) { <small> {{ motivo[m] }}</small> }
+      @if (r.motivo; as m) { <small> {{ motivo[m] }}@if (m === 'no_cabe') { (te faltan {{ r.espaciosQueFaltan }}) }</small> }
     </p>
+    @if (r.espaciosQueFaltan > 0) {
+      <app-objetos />
+    }
   } @else {
     <p>Hoy no queda nada en el rastrillo.</p>
   }

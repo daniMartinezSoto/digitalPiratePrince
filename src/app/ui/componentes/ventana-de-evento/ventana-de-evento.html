@@ -97,6 +97,16 @@
                 @case ('continuar') {
                   <button type="button" (click)="continuar()">Continuar</button>
                 }
+                @case ('objeto_sin_sitio') {
+                  @let sinSitio = v.objetoSinSitio!;
+                  <p>
+                    <strong>No te cabe: {{ nombreDeObjeto(sinSitio.objeto) }}.</strong>
+                    @if (sinSitio.faltan > 0) { Te faltan {{ sinSitio.faltan }} {{ sinSitio.faltan === 1 ? 'hueco' : 'huecos' }}: tira algo de tu inventario para hacerle sitio. }
+                  </p>
+                  <button type="button" name="coger-objeto" [disabled]="sinSitio.faltan > 0" (click)="coger(sinSitio.objeto)">Cogerlo</button>
+                  <button type="button" name="dejar-objeto" (click)="dejar(sinSitio.objeto)">Dejarlo estar</button>
+                  <app-objetos />
+                }
                 @case ('local') {
                   @if (v.local?.tipo === 'tienda') { <app-tienda /> } @else { <app-taberna /> }
                 }

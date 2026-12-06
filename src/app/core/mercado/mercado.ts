@@ -133,7 +133,8 @@ export function salirDelMercado(estado: Estado, dados: Dados): ResultadoMercado 
 // ---------------------------------------------------------------------------
 
 /** Por qué un botón del mercado sale desactivado. */
-export type MotivoMercado = 'sin_oro' | 'comida_al_maximo' | 'sin_comida' | 'ya_comprado';
+// no_cabe (6-dic): lo del rastrillo no te cabe; se tira algo del inventario (siempre a mano) y ya se puede.
+export type MotivoMercado = 'sin_oro' | 'comida_al_maximo' | 'sin_comida' | 'ya_comprado' | 'no_cabe';
 
 export interface BotonMercado {
   precio: number;
@@ -147,7 +148,7 @@ export interface OpcionesMercado {
   // Lo que puede vender: cada objeto del inventario con su posición y su precio.
   // motivo "mochila_llena": es la mochila sin fondo y sin ella no te cabe lo demás (sale desactivado).
   venderObjetos: { posicion: number; objeto: string; precio: number; motivo?: 'mochila_llena' }[];
-  // Lo de hoy en el rastrillo. espaciosQueFaltan > 0 = no cabe: hay que preguntar qué tira.
+  // Lo de hoy en el rastrillo. espaciosQueFaltan > 0 = no cabe: sale desactivado ("no_cabe") hasta que tire algo.
   // null si el rastrillo está vacío desde el principio.
   rastrillo: (BotonMercado & { objeto: string; espaciosQueFaltan: number }) | null;
 }
@@ -175,7 +176,7 @@ function rastrilloParaLaInterfaz(estado: Estado, visita: VisitaMercado, catalogo
   }
   const { objeto, precio } = visita.rastrillo;
   const faltan = espaciosQueFaltan(estado.jugador, objeto, catalogos.objetos);
-  return { ...boton(precio, estado.jugador.oro < precio ? 'sin_oro' : undefined), objeto, espaciosQueFaltan: faltan };
+  return { ...boton(precio, estado.jugador.oro < precio ? 'sin_oro' : faltan > 0 ? 'no_cabe' : undefined), objeto, espaciosQueFaltan: faltan };
 }
 
 // ---------------------------------------------------------------------------

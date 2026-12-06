@@ -22,6 +22,8 @@ import {
 import { comprarEnLaTienda, salirDeLaTienda, venderEnLaTienda } from './local-tienda';
 import {
   cerrarCombateDelEvento,
+  cogerObjetoDelEvento,
+  dejarObjetoDelEvento,
   continuarEvento,
   elegirOpcion,
   empezarCombateDelEvento,
@@ -197,6 +199,16 @@ function pulsarAlAzar(estado: Estado, dados: Dados, azar: Dados, donde: string):
 
     case 'continuar':
       return continuarEvento(estado, dados);
+
+    case 'objeto_sin_sitio': {
+      // "No te cabe" (6-dic): sin sitio, "Cogerlo" no se puede; se deja estar (o se coge si ya cabe).
+      const { faltan } = vista.objetoSinSitio!;
+      if (faltan > 0) {
+        expect(() => cogerObjetoDelEvento(estado, dados), `${donde}: «Cogerlo» funciona sin sitio`).toThrow();
+        return dejarObjetoDelEvento(estado, dados);
+      }
+      return azar.entero(0, 1) === 0 ? cogerObjetoDelEvento(estado, dados) : dejarObjetoDelEvento(estado, dados);
+    }
 
     case 'local':
       return pulsarEnLaTabernaAlAzar(estado, vista, dados, azar, donde);

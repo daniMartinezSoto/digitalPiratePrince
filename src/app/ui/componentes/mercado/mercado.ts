@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { comprarComida, comprarEnRastrillo, opcionesDelMercado, salirDelMercado, venderComida, venderObjeto } from '../../../core/mercado/mercado';
 import { JuegoStore } from '../../../store/juego.store';
 import { Jugar } from '../../servicios/jugar';
+import { Objetos } from '../objetos/objetos';
 import { lineasSimples } from '../../textos/lineas-del-registro';
 import { descripcionDeObjeto, nombreDeObjeto, TEXTO_DE_MOTIVO_DEL_MERCADO } from '../../textos/textos';
 
@@ -11,6 +12,8 @@ import { descripcionDeObjeto, nombreDeObjeto, TEXTO_DE_MOTIVO_DEL_MERCADO } from
   selector: 'app-mercado',
   templateUrl: './mercado.html',
   styleUrl: './mercado.css',
+  // Si lo del rastrillo no cabe, el inventario sale aquí mismo para tirar algo (6-dic).
+  imports: [Objetos],
 })
 export class Mercado {
   private readonly store = inject(JuegoStore);
@@ -20,11 +23,6 @@ export class Mercado {
     const estado = this.store.estado();
     return estado?.mundo.accionEnCurso?.tipo === 'mercado' ? opcionesDelMercado(estado) : null;
   });
-  protected readonly inventario = computed(() =>
-    (this.store.estado()?.jugador.inventario ?? []).map((o, posicion) => ({ posicion, nombre: nombreDeObjeto(o.id), descripcion: descripcionDeObjeto(o.id) })),
-  );
-  /** Objetos marcados para tirar si lo del rastrillo no cabe (por su posición). */
-  protected readonly paraTirar = signal<number[]>([]);
   protected readonly motivo = TEXTO_DE_MOTIVO_DEL_MERCADO;
   protected readonly nombreDeObjeto = nombreDeObjeto;
   protected readonly descripcionDeObjeto = descripcionDeObjeto;
@@ -38,21 +36,11 @@ export class Mercado {
   }
 
   protected vender(posicion: number, objeto: string): void {
-    this.paraTirar.set([]);
     this.jugar.hacer((e, d) => venderObjeto(e, posicion, d), (r, n) => lineasSimples(`Mercado: vendes ${nombreDeObjeto(objeto)}`, r, n));
   }
 
-  protected marcar(posicion: number, marcado: boolean): void {
-    this.paraTirar.update(lista => (marcado ? [...lista, posicion] : lista.filter(p => p !== posicion)));
-  }
-
   protected comprarEnRastrillo(objeto: string): void {
-    const tirar = this.paraTirar();
-    this.paraTirar.set([]);
-    this.jugar.hacer(
-      (e, d) => comprarEnRastrillo(e, d, tirar.length > 0 ? tirar : undefined),
-      (r, n) => lineasSimples(`Rastrillo: compras ${nombreDeObjeto(objeto)}`, r, n),
-    );
+    this.jugar.hacer((e, d) => comprarEnRastrillo(e, d), (r, n) => lineasSimples(`Rastrillo: compras ${nombreDeObjeto(objeto)}`, r, n));
   }
 
   protected salir(): void {

@@ -144,6 +144,12 @@ export interface MarcoEvento {
   // que puede despedir y "Mejor no".
   despidiendo?: number;
 
+  // "No te cabe" (6-dic): el objeto que este paso te iba a dar y no te cabe. El evento se para con
+  // "Cogerlo" (solo cuando ya cabe: mientras, puedes tirar cosas del inventario) y "Dejarlo estar".
+  // Lo pone el motor solo, para cualquier objeto de cualquier evento; también una acción (explorar unas
+  // ruinas...) con el evento "objeto_sin_sitio", que solo sirve para esto.
+  objetoSinSitio?: string;
+
   // true = la primera tirada de este evento se tira sola, sin enseñarla (el 2 del tesoro mágico: "pensabas
   // que era mágico, pero no" → un tesoro normal, sin otra tirada que ver). Se borra al usarla.
   tiradaOculta?: boolean;

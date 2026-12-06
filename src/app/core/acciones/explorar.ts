@@ -6,6 +6,7 @@ import { conMarca, hayMarca } from '../estado/marcas';
 import type { TipoDeMarca } from '../estado/mundo';
 import type { Efecto } from '../tablas/efecto';
 import { obtenerTabla } from '../tablas/rangos/cargar-tablas';
+import { conObjetosSinSitio } from '../eventos/objeto-sin-sitio';
 import { resolverConSubtablas } from '../tablas/rangos/resolver-tabla';
 import type { ResultadoTabla } from '../tablas/rangos/resultado-tabla';
 import type { Rasgo } from '../turno/lugar';
@@ -85,7 +86,9 @@ function explorar(estado: Estado, sitio: Sitio, accion: IdExploracion, dados: Da
   const resultado = { ...aplicado, estado: conCausaDeMuerte(aplicado.estado, { tipo: 'accion', accion: accion }) };
   const marcado = conMarca(resultado.estado, exploracion.marca, sitio.hex);
   const tiradas = resultados.map(paraEnsenar);
-  return { estado: cerrarFaseDeAccion(marcado, dados), cambios: resultado.cambios, tirada: tiradas[0], tiradas, eventos };
+  // Lo que no cabe no se pierde: "Cogerlo" (haciendo sitio) o "Dejarlo estar" (6-dic).
+  const conSinSitio = conObjetosSinSitio(cerrarFaseDeAccion(marcado, dados), resultado.cambios);
+  return { estado: conSinSitio, cambios: resultado.cambios, tirada: tiradas[0], tiradas, eventos };
 }
 
 function paraEnsenar(tirada: ResultadoTabla): TiradaDeAccion {

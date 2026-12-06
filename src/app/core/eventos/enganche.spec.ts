@@ -112,14 +112,14 @@ describe('mientras hay un evento, no se puede hacer nada más', () => {
     expect(() => descansar(conElDeseoAbierto(estadoCon('descanso')), 'a_bordo', 'barco', new Dados(1))).toThrow(/hay un evento en curso/);
   });
 
-  it('ni usar ni tirar objetos', () => {
+  it('no se usan objetos (tirar sí: el inventario siempre está a mano, para hacer sitio, 6-dic)', () => {
     const conUnguento = estadoCon('accion', { vida: 5, inventario: [{ id: 'unguento', usosRestantes: 1 }] });
     expect(objetosUsablesAhora(conUnguento)).toEqual([0]);
 
     const conEvento = conElDeseoAbierto(conUnguento);
     expect(objetosUsablesAhora(conEvento)).toEqual([]);
     expect(() => usarObjeto(conEvento, 0, new Dados(1))).toThrow(/hay un evento en curso/);
-    expect(() => tirarObjeto(conEvento, 0, new Dados(1))).toThrow(/hay un evento en curso/);
+    expect(tirarObjeto(conEvento, 0, new Dados(1)).estado.jugador.inventario).toEqual([]);
   });
 
   it('ni subir o bajar del barco', () => {

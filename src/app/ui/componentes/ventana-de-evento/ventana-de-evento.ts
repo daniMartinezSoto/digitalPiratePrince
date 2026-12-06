@@ -2,7 +2,9 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import type { Dados } from '../../../core/dados/dados';
 import type { Estado } from '../../../core/estado/estado';
 import {
+  cogerObjetoDelEvento,
   continuarEvento,
+  dejarObjetoDelEvento,
   elegirOpcion,
   empezarCombateDelEvento,
   evitarEvento,
@@ -23,12 +25,13 @@ import { TrampasDeEventos } from '../../servicios/trampas-de-eventos';
 const ESPERA_MAXIMA_IMAGEN = 1500;
 import { nombresDeSeguidores } from '../../textos/lineas-del-registro';
 import { etiquetaDeResultado, lecturasDeLaVista, lineasDeEvento, lineasDeLectura, NOMBRE_DE_CARACTERISTICA, TEXTO_DE_MOTIVO_DE_OPCION, textoDeOpcion } from '../../textos/textos-de-eventos';
-import { NOMBRE_DE_DIRECCION, textoDeMuerte } from '../../textos/textos';
+import { NOMBRE_DE_DIRECCION, nombreDeObjeto, textoDeMuerte } from '../../textos/textos';
 import { Navegar } from '../../servicios/navegar';
 import type { Direccion } from '../../../core/mapa/hexagonos';
 import type { Lectura } from '../../../core/estado/pila-eventos';
 import { Taberna } from '../taberna/taberna';
 import { Tienda } from '../tienda/tienda';
+import { Objetos } from '../objetos/objetos';
 
 // LA VENTANA DE EVENTOS (pantalla de pruebas, Sprint 10, paso 5): sale encima del mapa mientras hay
 // un evento en marcha, con el flujo decidido por el autor (CLAUDE.md, sección 8):
@@ -41,7 +44,8 @@ import { Tienda } from '../tienda/tienda';
 // Sin estilos bonitos: la ventana definitiva irá en la interfaz pulida.
 @Component({
   selector: 'app-ventana-de-evento',
-  imports: [Taberna, Tienda],
+  // Objetos: el inventario sale en la ventana cuando algo no cabe, para tirar cosas y hacerle sitio (6-dic).
+  imports: [Taberna, Tienda, Objetos],
   templateUrl: './ventana-de-evento.html',
   styleUrl: './ventana-de-evento.css',
 })
@@ -111,6 +115,7 @@ export class VentanaDeEvento {
   }
   protected readonly nombreDeCaracteristica = NOMBRE_DE_CARACTERISTICA;
   protected readonly nombreDeDireccion = NOMBRE_DE_DIRECCION;
+  protected readonly nombreDeObjeto = nombreDeObjeto;
 
   /** Al cargar la imagen se mira su forma: vertical, al lado del texto; apaisada, encima. */
   protected alCargarImagen(evento: Event, imagen: string): void {
@@ -178,6 +183,15 @@ export class VentanaDeEvento {
 
   protected continuar(): void {
     this.boton('Continúas', (e, d) => continuarEvento(e, d));
+  }
+
+  /** "No te cabe" (6-dic): cogerlo (cuando ya hay sitio) o dejarlo estar. */
+  protected coger(objeto: string): void {
+    this.boton(`Coges: ${nombreDeObjeto(objeto)}`, (e, d) => cogerObjetoDelEvento(e, d));
+  }
+
+  protected dejar(objeto: string): void {
+    this.boton(`Lo dejas estar: ${nombreDeObjeto(objeto)}`, (e, d) => dejarObjetoDelEvento(e, d));
   }
 
   protected evitar(): void {

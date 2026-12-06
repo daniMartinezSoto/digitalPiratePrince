@@ -221,7 +221,6 @@ export const TEXTO_DE_MOTIVO_PARA_NO_USAR: Record<MotivoParaNoUsar, string> = {
 export const TEXTO_DE_MOTIVO_PARA_NO_TIRAR: Record<MotivoParaNoTirar, string> = {
   fin_partida: 'La partida ha terminado',
   combate: 'Estás en pleno combate',
-  evento_en_curso: 'Primero termina lo que está pasando',
   mochila_llena: 'Sin la mochila no te cabe lo que llevas: vacíala antes',
 };
 
@@ -235,6 +234,7 @@ export const TEXTO_DE_MOTIVO_DEL_MERCADO: Record<MotivoMercado, string> = {
   comida_al_maximo: 'Ya tienes toda la comida que cabe',
   sin_comida: 'No tienes comida',
   ya_comprado: 'Ya lo has comprado',
+  no_cabe: 'No te cabe: tira algo del inventario para hacerle sitio',
 };
 
 export const NOMBRE_DEL_RIVAL: Record<RivalDePulso, string> = {

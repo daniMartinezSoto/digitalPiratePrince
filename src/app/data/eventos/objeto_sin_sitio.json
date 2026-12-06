@@ -1,0 +1,9 @@
+{
+  "id": "objeto_sin_sitio",
+  "titulo": "No te cabe",
+  "pasos": {
+    "inicio": {
+      "texto": "Has encontrado algo, pero no te cabe en el inventario."
+    }
+  }
+}

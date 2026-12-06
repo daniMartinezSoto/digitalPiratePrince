@@ -9,6 +9,7 @@ import type { Dados } from '../dados/dados';
 import { rangoDeTirada } from '../dados/tirada';
 import { gastarTrampaOculta } from '../dados/trampa-oculta';
 import { aplicarEfectos } from '../efectos/aplicar-efectos';
+import { cabeObjeto, espaciosQueFaltan } from '../objetos/consultas';
 import type { Cambio } from '../efectos/cambio';
 import type { ResultadoCombate } from '../estado/combate';
 import type { Estado } from '../estado/estado';
@@ -124,11 +125,13 @@ export interface OpcionVisible {
  *   local:            dentro de un local (30-nov): la taberna (sus cosas que hacer, la mesa de cartas, el
  *                     seguidor que se ofrece...) o una tienda (comprar y vender); y "Salir" (ver "local").
  *   continuar:        hay algo que leer; "Continuar".
+ *   objeto_sin_sitio: te iba a dar un objeto y no te cabe (6-dic): "Cogerlo" (solo si ya cabe: mientras,
+ *                     se pueden tirar cosas del inventario) y "Dejarlo estar".
  *   muerte:           la partida ha terminado en mitad del evento (has muerto): se lee lo que ha pasado
  *                     y por qué has muerto; la pantalla pone "Ver el final".
  */
 export interface VistaDelEvento {
-  modo: 'muerte' | 'empezar' | 'opciones' | 'tirada' | 'elegir_resultado' | 'elegir_direccion' | 'chequeo' | 'combate' | 'combate_naval' | 'en_combate' | 'continuar' | 'local';
+  modo: 'muerte' | 'objeto_sin_sitio' | 'empezar' | 'opciones' | 'tirada' | 'elegir_resultado' | 'elegir_direccion' | 'chequeo' | 'combate' | 'combate_naval' | 'en_combate' | 'continuar' | 'local';
   titulo: string;
   imagen?: string;
 
@@ -165,6 +168,9 @@ export interface VistaDelEvento {
 
   // Usos que le quedan a la mano de mono (solo en el modo "empezar").
   manoDeMono?: number;
+
+  // "No te cabe" (modo "objeto_sin_sitio"): qué objeto y cuántos huecos faltan (0 = ya cabe: "Cogerlo" activo).
+  objetoSinSitio?: { objeto: string; faltan: number };
 }
 
 /**
@@ -212,6 +218,11 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
 
   const paso = pasoDe(evento, marco.paso);
   const texto = conHuecos(paso.texto, marco);
+  if (marco.objetoSinSitio) {
+    const objeto = marco.objetoSinSitio;
+    const leido = marco.lectura?.texto ?? texto;
+    return { ...base, modo: 'objeto_sin_sitio', ...(leido !== undefined ? { texto: leido } : {}), objetoSinSitio: { objeto, faltan: espaciosQueFaltan(estado.jugador, objeto) } };
+  }
   if (marco.esperando) {
     return { ...base, modo: 'en_combate', texto };
   }
@@ -644,7 +655,7 @@ export function continuarEvento(estado: Estado, dados: Dados, eventos: readonly 
   comprobarQueSigueLaPartida(estado, 'continuarEvento');
   const t = trabajo(estado, eventos);
   const marco = t.pila[t.pila.length - 1];
-  if (!marco || marco.porEmpezar || marco.esperando || marco.siguiente === null) {
+  if (!marco || marco.porEmpezar || marco.esperando || marco.siguiente === null || marco.objetoSinSitio) {
     throw new Error('continuarEvento: ahora no hay nada que continuar');
   }
   marco.lectura = null;
@@ -673,6 +684,48 @@ export function seguirConElEvento(estado: Estado, dados: Dados, eventos: readonl
   return avanzar(t, dados);
 }
 
+/**
+ * "No te cabe" (6-dic): "Cogerlo". Solo si ya cabe (el jugador ha tirado algo mientras); si no, error:
+ * la interfaz lo enseña desactivado. Se gana como siempre (el mágico da su +1 de fama) y el evento sigue.
+ */
+export function cogerObjetoDelEvento(estado: Estado, dados: Dados, eventos: readonly Evento[] = EVENTOS): ResultadoMotor {
+  const { t, marco, objeto } = trabajoSinSitio(estado, eventos, 'cogerObjetoDelEvento');
+  if (!cabeObjeto(t.estado.jugador, objeto)) {
+    throw new Error(`cogerObjetoDelEvento: "${objeto}" todavía no cabe (faltan ${espaciosQueFaltan(t.estado.jugador, objeto)} huecos)`);
+  }
+  const aplicado = aplicarEfectos(t.estado, [{ tipo: 'ganar_objeto', objeto }], dados);
+  t.estado = aplicado.estado;
+  t.cambios.push(...aplicado.cambios);
+  seguirTrasElObjeto(t, marco, { cambios: aplicado.cambios });
+  return avanzar(t, dados);
+}
+
+/** "No te cabe": "Dejarlo estar". El objeto se pierde y el evento sigue. */
+export function dejarObjetoDelEvento(estado: Estado, dados: Dados, eventos: readonly Evento[] = EVENTOS): ResultadoMotor {
+  const { t, marco } = trabajoSinSitio(estado, eventos, 'dejarObjetoDelEvento');
+  seguirTrasElObjeto(t, marco, null);
+  return avanzar(t, dados);
+}
+
+function trabajoSinSitio(estado: Estado, eventos: readonly Evento[], quien: string): { t: Trabajo; marco: MarcoEvento; objeto: string } {
+  comprobarQueSigueLaPartida(estado, quien);
+  const t = trabajo(estado, eventos);
+  const marco = t.pila[t.pila.length - 1];
+  if (!marco?.objetoSinSitio) throw new Error(`${quien}: ahora no hay ningún objeto que no te quepa`);
+  return { t, marco, objeto: marco.objetoSinSitio };
+}
+
+/**
+ * Tras coger o dejar el objeto: lo que se leyó se queda arriba y se sigue por donde iba el evento. Si el
+ * paso no espera nada (el evento "objeto_sin_sitio" de las acciones), se termina.
+ */
+function seguirTrasElObjeto(t: Trabajo, marco: MarcoEvento, lectura: Lectura | null): void {
+  delete marco.objetoSinSitio;
+  if (hayAlgoQueLeer(marco.lectura)) marco.anteriores = [...(marco.anteriores ?? []), marco.lectura!];
+  marco.lectura = lectura;
+  if (marco.siguiente === null && !esperaAlJugador(pasoActual(t))) marco.siguiente = { tipo: 'fin' };
+}
+
 // ---------------------------------------------------------------------------
 // Por dentro
 // ---------------------------------------------------------------------------
@@ -696,7 +749,7 @@ function trabajoEsperando(estado: Estado, eventos: readonly Evento[], quien: str
   comprobarQueSigueLaPartida(estado, quien);
   const t = trabajo(estado, eventos);
   const marco = t.pila[t.pila.length - 1];
-  if (!marco || marco.porEmpezar || marco.esperando || marco.siguiente !== null) {
+  if (!marco || marco.porEmpezar || marco.esperando || marco.siguiente !== null || marco.objetoSinSitio) {
     throw new Error(`${quien}: ahora el evento no espera eso`);
   }
   // El jugador ya ha leído lo de antes: al pulsar se borra.
@@ -734,6 +787,8 @@ function avanzar(t: Trabajo, dados: Dados): ResultadoMotor {
       entrarEnEvento(t, marco, dados);
       continue;
     }
+    // "No te cabe": se espera a que el jugador coja o deje el objeto.
+    if (marco.objetoSinSitio) break;
     if (marco.siguiente === null && marco.local?.cerrada) {
       // Le han echado del local (o se lo ha llevado la guardia) en un evento de dentro: la visita se acaba.
       salirDelLocal(t, marco, dados);
@@ -1055,6 +1110,9 @@ function aplicar(t: Trabajo, efectos: readonly EfectoDefinicion[] | undefined, d
     t.estado = conCausaDeMuerte(t.estado, { tipo: 'evento', evento: marco.evento, ...(texto !== undefined ? { texto } : {}) });
   }
   t.cambios.push(...aplicado.cambios);
+  // "No te cabe" (6-dic): el evento se parará para que lo cojas (haciendo sitio) o lo dejes.
+  const sinSitio = aplicado.cambios.find(c => c.tipo === 'objeto_no_cabe');
+  if (sinSitio && marco && !t.estado.mundo.finPartida) marco.objetoSinSitio = sinSitio.objeto;
   return aplicado.cambios;
 }
 

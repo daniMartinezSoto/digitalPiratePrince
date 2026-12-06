@@ -263,7 +263,7 @@ describe('opcionesDelMercado (para la interfaz)', () => {
   it('si el objeto del rastrillo no cabe, dice cuántos huecos faltan', () => {
     const lleno = dentro({ oro: 300, inventario: [{ id: 'idolo_dorado' }, { id: 'amuleto_kalinago' }] });
 
-    expect(opcionesDelMercado(lleno).rastrillo?.espaciosQueFaltan).toBe(1);
+    expect(opcionesDelMercado(lleno).rastrillo).toMatchObject({ espaciosQueFaltan: 1, disponible: false, motivo: 'no_cabe' });
   });
 
   it('tras comprar lo del rastrillo, ya no aparece', () => {

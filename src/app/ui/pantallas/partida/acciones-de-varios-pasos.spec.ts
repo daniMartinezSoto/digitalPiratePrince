@@ -59,24 +59,26 @@ describe('pantalla Partida: acciones de varios pasos', () => {
     expect(store.estado()?.mundo.fase).toBe('comida');
   });
 
-  it('mercado: con el inventario lleno, se marca qué tirar y se compra lo del rastrillo', async () => {
+  it('mercado: con el inventario lleno, "Comprar" sale desactivado hasta que tiras algo (6-dic)', async () => {
     const store = prepararJuego();
     const lleno: Efecto[] = Array.from({ length: 6 }, () => ({ tipo: 'ganar_objeto', objeto: 'unguento' }) as Efecto);
     const harness = await enLaAccion(store, 'puerto', [{ tipo: 'oro', cantidad: 500 }, ...lleno]);
     await pulsarYEsperar(harness, 'Ir al mercado');
     const pantalla = harness.routeNativeElement!;
+    const comprarRastrillo = () =>
+      [...pantalla.querySelectorAll('button')].find(b => b.textContent!.trim().startsWith('Comprar') && !b.textContent!.includes('de comida'))!;
     expect(pantalla.textContent).toContain('No te cabe');
+    expect(comprarRastrillo().disabled).toBe(true);
 
-    for (const nombre of ['tirar-0', 'tirar-1']) {
-      const casilla = pantalla.querySelector(`input[name=${nombre}]`) as HTMLInputElement;
-      casilla.checked = true;
-      casilla.dispatchEvent(new Event('change'));
-    }
+    // Se tira un ungüento desde la cuadrícula (la que sale en el propio mercado o la del panel: da igual).
+    (pantalla.querySelector('button[name=objeto-0]') as HTMLButtonElement).click();
     await harness.fixture.whenStable();
-    const comprarRastrillo = [...pantalla.querySelectorAll('button')].find(
-      b => b.textContent!.trim().startsWith('Comprar') && !b.textContent!.includes('de comida'),
-    )!;
-    comprarRastrillo.click();
+    (pantalla.querySelector('button[name=tirar-0]') as HTMLButtonElement).click();
+    await harness.fixture.whenStable();
+    await pulsarYEsperar(harness, 'Sí, tirar');
+
+    expect(comprarRastrillo().disabled).toBe(false);
+    comprarRastrillo().click();
     await harness.fixture.whenStable();
     const inventario = store.estado()!.jugador.inventario.map(o => o.id);
     expect(inventario.filter(id => id !== 'unguento')).toHaveLength(1); // lo del rastrillo ya está dentro

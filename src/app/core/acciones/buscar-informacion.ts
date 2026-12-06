@@ -8,6 +8,7 @@ import { conMarca, hayMarca, sinMarca } from '../estado/marcas';
 import { calcularModificador } from '../modificadores/calcular-modificador';
 import type { Efecto } from '../tablas/efecto';
 import { obtenerTabla } from '../tablas/rangos/cargar-tablas';
+import { conObjetosSinSitio } from '../eventos/objeto-sin-sitio';
 import type { ResultadoTabla } from '../tablas/rangos/resultado-tabla';
 import { resolverTabla } from '../tablas/rangos/resolver-tabla';
 import { esPuerto } from '../turno/lugar';
@@ -130,7 +131,8 @@ export function buscarInformacion(estado: Estado, sitio: Sitio, sobornos: number
   actual = { ...actual, mundo: { ...actual.mundo, ultimaBusquedaInformacion: estado.mundo.dia } };
   const texto = fila.texto;
   return {
-    estado: cerrarFaseDeAccion(actual, dados),
+    // Lo que no cabe (el ungüento del chamán) no se pierde: "Cogerlo" o "Dejarlo estar" (6-dic).
+    estado: conObjetosSinSitio(cerrarFaseDeAccion(actual, dados), cambios),
     cambios,
     tirada: { dados: tirada.dados, modificador: tirada.modificador, total: tirada.total, ...(texto ? { texto } : {}) },
     eventos: tirada.evento ? [tirada.evento] : [],
