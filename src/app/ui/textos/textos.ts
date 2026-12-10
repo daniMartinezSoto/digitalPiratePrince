@@ -163,7 +163,7 @@ export const NOMBRE_DE_RECURSO: Record<TipoRecurso, string> = {
 const TEXTO_DE_MOTIVO: Record<MotivoNoDisponible, string> = {
   sin_agua: 'Hay que estar a bordo o junto al agua',
   solo_salvaje: 'Solo en tierra salvaje',
-  sin_vinculo_nativo: 'En una aldea, solo con vínculo nativo',
+  sin_vinculo_nativo: 'En una aldea, solo con vínculo nativo o si eres su amigo',
   solo_puerto: 'Solo en puertos y guaridas',
   prohibido: 'No puedes',
   tripulacion_al_maximo: 'Ya tienes toda la tripulación',
@@ -398,6 +398,8 @@ function porQueCambia(cambio: Extract<Cambio, { tipo: 'recurso' }>): string {
       return ' · Por enterrar un tesoro';
     case 'campeon_de_pulsos':
       return ' · Por vencer al campeón de pulsos';
+    case 'tres_aldeas_amigas':
+      return ' · Por hacerte amigo de tres aldeas';
     default:
       return '';
   }
@@ -454,6 +456,12 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
       if (cambio.rasgo === 'isla_misteriosa') return 'Es una isla cubierta de selva y rodeada de leyendas: ¡la isla misteriosa! Queda apuntada en tu carta; desembarca en ella si te atreves.';
       if (cambio.rasgo === 'ciudad_perdida') return 'Entre la selva de la isla asoman las torres de una ciudad olvidada: ¡la ciudad perdida! Queda apuntada en tu carta.';
       return `En la isla hay ${QUE_HAY_EN_LA_ISLA[cambio.rasgo] ?? 'algo'}${cambio.nombre ? ` (${cambio.nombre})` : ''}. Queda apuntada en tu carta para el resto de la partida.`;
+    case 'lugar_revelado':
+      return `Apuntas el lugar en tu carta: ${QUE_HAY_EN_LA_ISLA[cambio.rasgo] ?? 'algo'}, a unas ${cambio.distancia} casillas al ${NOMBRE_DE_RUMBO[cambio.rumbo]}.`;
+    case 'lugar_sin_sitio':
+      return 'Pero por más que preguntas, nadie sabe decirte dónde están: los ancianos se pierden en sus recuerdos.';
+    case 'aldea_amiga':
+      return 'Te has hecho amigo de esta aldea: a partir de ahora podrás descansar aquí siempre que quieras.';
     case 'isla_sin_sitio':
       return 'Pero al acercaros, la isla se desvanece entre la bruma: no era más que un espejismo.';
     case 'desvio_bloqueado':

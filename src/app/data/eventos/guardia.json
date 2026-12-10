@@ -9,6 +9,7 @@
       "tirada": {
         "dado": "1d6",
         "guardarCantidad": 5,
+        "sinAmuletoDelDestino": true,
         "boton": "¿Cuánto pedirá?",
         "filas": [
           {

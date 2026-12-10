@@ -1,4 +1,6 @@
 import { Dados } from '../../dados/dados';
+import { ponerTrampaOculta, quitarTrampaOculta } from '../../dados/trampa-oculta';
+import { obtenerTabla } from './cargar-tablas';
 import { resolverTabla } from './resolver-tabla';
 import type { Tabla } from './tabla';
 
@@ -41,6 +43,15 @@ function tablaUnaFila(efectos: Tabla['filas'][number]['efectos']): Tabla {
 }
 
 describe('resolverTabla', () => {
+  it('la trampa de pruebas "próxima tirada" fija lo que suman los dados (7-dic): 10 en la aldea = la cacería', () => {
+    const dados = new Dados(1);
+    ponerTrampaOculta(dados, 10);
+    const r = resolverTabla(obtenerTabla('buscar_informacion_aldea'), 0, dados);
+    expect(r.total).toBe(10);
+    expect(r.evento).toBe('caceria');
+    expect(quitarTrampaOculta(dados)).toBe(true);
+  });
+
   // -------------------------------------------------------------------------
   // 1. La tirada: dados, modificador y total
   // -------------------------------------------------------------------------

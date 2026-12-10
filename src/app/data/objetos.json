@@ -388,5 +388,19 @@
     "fama": 1,
     "magico": true,
     "precioVenta": 250
+  },
+  {
+    "id": "colgante_de_colmillos",
+    "nombre": "Colgante de colmillos de jaguar",
+    "descripcion": "Un colgante hecho con los colmillos de un jaguar. En cualquier puerto pagarán bien por él.",
+    "tipo": "pasivo",
+    "precioVenta": 50
+  },
+  {
+    "id": "ornamentos_nativos",
+    "nombre": "Ornamentos nativos",
+    "descripcion": "Brazaletes y collares de plumas, conchas y hueso. A algún comerciante del puerto le interesarán.",
+    "tipo": "pasivo",
+    "precioVenta": 25
   }
 ]

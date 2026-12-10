@@ -1,3 +1,4 @@
+import { efectosPorAldeasAmigas } from '../efectos/aldeas-amigas';
 import { casillaActual } from '../mapa/donde-estas';
 import { echarAVecinaAlAzar } from '../viaje/mover';
 import { AJUSTES } from '../ajustes/ajustes';
@@ -211,6 +212,15 @@ export function descansar(
     }
   }
   const cambios = [...resultado.cambios];
+  // Con la tercera aldea amiga, +1 fama una vez (7-dic; también por la cacería: core/efectos/aldeas-amigas.ts).
+  if (amigoDeLaAldea) {
+    const extra = efectosPorAldeasAmigas(trasLaNoche);
+    if (extra.length > 0) {
+      const fama = aplicarEfectos(trasLaNoche, extra, dados, catalogos);
+      trasLaNoche = fama.estado;
+      cambios.push(...fama.cambios);
+    }
+  }
 
   // 1b. Si le echan de la aldea (Sprint 9): la aldea queda bloqueada y aparece en una casilla de
   //     tierra vecina al azar (1 número si hay varias), donde duerme al raso (con su terreno).

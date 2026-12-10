@@ -10,6 +10,8 @@ import {
   EFECTOS_INTERNOS,
   FINES_DE_PARTIDA,
   OPERACIONES,
+  MARCAS_DE_EFECTO,
+  RASGOS_DE_LUGAR_NUEVO,
   OTROS_EFECTOS,
   RECURSOS,
   RECURSOS_CON_MAXIMO,
@@ -153,7 +155,7 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
       return [...soloEstosCampos(e, ['objeto'], donde), ...validarIdObjeto(e['objeto'], donde)];
     case 'poner_condicion':
       return [
-        ...soloEstosCampos(e, ['condicion', 'turnos', 'partes', 'evento', 'rasgoAlDescubrir', 'enMarAbierto'], donde),
+        ...soloEstosCampos(e, ['condicion', 'turnos', 'partes', 'evento', 'rasgoAlDescubrir', 'enMarAbierto', 'sinCosta'], donde),
         ...validarIdCondicion(e['condicion'], donde),
         ...validarPartes(e['partes'], donde),
         ...validarDestinoDeCita(e, donde),
@@ -172,6 +174,22 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
       ];
     case 'bandera':
       return [...soloEstosCampos(e, ['bandera'], donde), ...validarIdBandera(e['bandera'], donde)];
+    case 'amigo_de_la_aldea':
+      return soloEstosCampos(e, [], donde);
+    case 'poner_lugar': {
+      const d = e['distancia'];
+      const bien = Array.isArray(d) && d.length === 2 && d.every(n => Number.isInteger(n) && n >= 1) && (d[0] as number) <= (d[1] as number);
+      return [
+        ...soloEstosCampos(e, ['rasgo', 'distancia'], donde),
+        ...((RASGOS_DE_LUGAR_NUEVO as readonly unknown[]).includes(e['rasgo']) ? [] : [`${donde}: "poner_lugar" lleva un "rasgo" de estos: ${RASGOS_DE_LUGAR_NUEVO.join(', ')}.`]),
+        ...(bien ? [] : [`${donde}: la "distancia" de "poner_lugar" es [mínima, máxima], enteros de 1 o más.`]),
+      ];
+    }
+    case 'marcar_casilla':
+      return [
+        ...soloEstosCampos(e, ['marca'], donde),
+        ...((MARCAS_DE_EFECTO as readonly unknown[]).includes(e['marca']) ? [] : [`${donde}: "marcar_casilla" lleva una "marca" de estas: ${MARCAS_DE_EFECTO.join(', ')}.`]),
+      ];
     case 'ganar_seguidor':
       // "despedir" no se escribe en el JSON (lo elige el jugador durante la partida): aquí sobra.
       return [
@@ -365,6 +383,9 @@ function validarDestinoDeCita(e: Record<string, unknown>, donde: string): string
   }
   if (e['enMarAbierto'] !== undefined && (e['enMarAbierto'] !== true || e['evento'] === undefined)) {
     errores.push(`${donde}: "enMarAbierto" solo puede ser true, y junto a "evento".`);
+  }
+  if (e['sinCosta'] !== undefined && (e['sinCosta'] !== true || e['evento'] === undefined || e['enMarAbierto'] !== undefined)) {
+    errores.push(`${donde}: "sinCosta" solo puede ser true, junto a "evento" y sin "enMarAbierto".`);
   }
   return errores;
 }

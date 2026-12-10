@@ -1,0 +1,19 @@
+{
+  "id": "cofre_del_mapa",
+  "titulo": "Lo que señalaba el mapa",
+  "libro": "E024",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Donde marcaba el mapa, unas rocas negras asoman en mitad del océano. Echáis un bote al agua y, encajado entre ellas, cubierto de algas y percebes, encontráis un viejo cofre.",
+          "evento": "cofre"
+        },
+        "otro": {
+          "texto": "Donde marcaba la cruz del mapa, empiezas a cavar. Al rato, la pala choca con algo duro: un viejo cofre enterrado.",
+          "evento": "cofre"
+        }
+      }
+    }
+  }
+}

@@ -29,6 +29,8 @@ export const TEXTO_DE_MOTIVO_DE_OPCION: Record<NonNullable<OpcionVisible['motivo
   tripulacion_completa: 'Tu tripulación está completa',
   comida_llena: 'Tu bodega de comida está llena',
   sin_comida: 'No tienes suficiente comida',
+  falta_condicion: 'Te falta lo necesario',
+  no_cabe: 'No te cabe: tira algo para hacerle sitio',
 };
 
 export const NOMBRE_DE_CARACTERISTICA: Record<'fuerza' | 'ingenio', string> = { fuerza: 'Fuerza', ingenio: 'Ingenio' };
@@ -103,6 +105,7 @@ export function etiquetaDeResultado(resultado: ResultadoPosible): string {
 }
 
 function contenidoDeResultado(r: ResultadoPosible): string {
+  if (r.resumen) return r.resumen;
   if (r.texto) return r.texto;
   if (r.evento) return r.evento.titulo ?? nombreDeEvento(r.evento.id);
   if (r.efectos?.length) return r.efectos.map(describirEfectoDefinicion).join(', ');

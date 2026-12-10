@@ -19,6 +19,15 @@ function estadoCon(oro: number): Estado {
   };
 }
 
+describe('guardia: el amuleto del destino', () => {
+  it('no se puede usar en "¿Cuánto pedirá?" (7-dic: elegir el soborno no tiene sentido)', () => {
+    const e = estadoCon(50);
+    const conAmuleto = { ...e, jugador: { ...e.jugador, inventario: [{ id: 'amuleto_del_destino', usosRestantes: 1 }] } };
+    const r = lanzarEventos(conAmuleto, ['guardia'], new Dados(1));
+    expect(vistaDelEvento(r.estado)!.tirada!.puedeElegir).toBe(false);
+  });
+});
+
 /** Sale el guardia y el dado del soborno (a la vista, decidido por el autor el 26-nov) saca "dado": el soborno es dado × 5. */
 function lanzado(dado: number, oro = 50): Estado {
   const dados = new Dados(1);

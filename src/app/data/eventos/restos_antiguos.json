@@ -1,0 +1,16 @@
+{
+  "id": "restos_antiguos",
+  "titulo": "Restos antiguos",
+  "libro": "E053",
+  "pasos": {
+    "inicio": {
+      "texto": "Entre los restos del naufragio, algo llama tu atención.",
+      "llamar": "esqueleto",
+      "paso": "cofre"
+    },
+    "cofre": {
+      "texto": "Bajo unas tablas podridas asoma un viejo cofre.",
+      "evento": "cofre"
+    }
+  }
+}

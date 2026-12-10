@@ -55,6 +55,17 @@ describe('validarEvento', () => {
   });
 
   describe('los pasos', () => {
+    it('una fila que no dice nada necesita "resumen" para la lista del amuleto (salvo tirada oculta o sin amuleto)', () => {
+      const tirada = (extra: Record<string, unknown>, fila: Record<string, unknown> = {}) => ({
+        inicio: { tirada: { dado: '1d6', boton: 'Tirar', ...extra, filas: [{ min: 1, max: 3, texto: 'Mal' }, { min: 4, max: 6, paso: 'final', ...fila }] } },
+        final: { texto: 'y' },
+      });
+      expect(erroresDe(evento(tirada({})))).toContain('necesita "resumen"');
+      expect(erroresDe(evento(tirada({}, { resumen: 'Bien' })))).toBe('');
+      expect(erroresDe(evento(tirada({ oculta: true })))).toBe('');
+      expect(erroresDe(evento(tirada({ sinAmuletoDelDestino: true })))).toBe('');
+    });
+
     it('un paso vacío es un error', () => {
       expect(erroresDe(evento({ inicio: {} }))).toContain('paso "inicio": está vacío');
     });

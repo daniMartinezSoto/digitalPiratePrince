@@ -25,7 +25,8 @@ import { ENCUENTROS } from '../encuentros/cargar-encuentros';
 import type { Encuentro } from '../encuentros/encuentro';
 import type { EnemigoPedido } from '../combate/combate';
 import { banderaDeEventoOcurrido, banderaDeVecesDelEvento, eventoYaOcurrido, vecesDelEvento } from './una-vez';
-import { sitioActual } from '../mapa/sitio-actual';
+import { rasgoEn, sitioActual } from '../mapa/sitio-actual';
+import { casillasParaIslaNueva } from '../mapa/citas';
 import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldito';
@@ -36,7 +37,7 @@ import { conMarca } from '../estado/marcas';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -109,7 +110,7 @@ export interface OpcionVisible {
   // Por qué no se puede elegir: ya llevas ese objeto, el grupo está lleno, algo prohíbe nuevos
   // seguidores (hedor nauseabundo), ya estás al máximo, ese evento (de una sola vez) ya ocurrió o no
   // tienes oro suficiente.
-  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena' | 'sin_comida';
+  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena' | 'sin_comida' | 'falta_condicion' | 'no_cabe';
 }
 
 /**
@@ -184,6 +185,8 @@ export interface ResultadoPosible {
   min: number;
   max: number;
   texto?: string;
+  // La frase corta de la fila para esta lista ("resumen" en el JSON); manda sobre lo demás.
+  resumen?: string;
   evento?: { id: string; titulo?: string };
   efectos?: EfectoDefinicion[];
   enemigos?: EnemigoPedido[];
@@ -494,6 +497,7 @@ function llevaOTiene(estado: Estado, id: string): boolean {
   if (id.startsWith(PREFIJO_BANDERA)) return estado.mundo.banderas[id.slice(PREFIJO_BANDERA.length)] !== undefined;
   if (id.startsWith(PREFIJO_VENTAJA)) return tieneVentaja(estado, id.slice(PREFIJO_VENTAJA.length) as VentajaDeTirada);
   if (id.startsWith(PREFIJO_AGOTADO)) return eventoYaOcurrido(estado, id.slice(PREFIJO_AGOTADO.length));
+  if (id === SIN_SITIO_PARA_ISLA) return casillasParaIslaNueva(estado).length === 0;
   const jugador = estado.jugador;
   return tieneCondicion(jugador, id) || jugador.inventario.some(o => o.id === id) || seguidorDeTipo(jugador, [id]) !== undefined;
 }
@@ -696,7 +700,10 @@ export function cogerObjetoDelEvento(estado: Estado, dados: Dados, eventos: read
   const aplicado = aplicarEfectos(t.estado, [{ tipo: 'ganar_objeto', objeto }], dados);
   t.estado = aplicado.estado;
   t.cambios.push(...aplicado.cambios);
+  const alCogerlo = marco.alCogerlo;
   seguirTrasElObjeto(t, marco, { cambios: aplicado.cambios });
+  // Lo que venía con el objeto (la maldición del ídolo dorado) pasa ahora, tras leer que lo has cogido.
+  if (alCogerlo && alCogerlo.length > 0) marco.siguiente = { tipo: 'llamar', eventos: alCogerlo, despues: marco.siguiente ?? { tipo: 'fin' } };
   return avanzar(t, dados);
 }
 
@@ -721,6 +728,7 @@ function trabajoSinSitio(estado: Estado, eventos: readonly Evento[], quien: stri
  */
 function seguirTrasElObjeto(t: Trabajo, marco: MarcoEvento, lectura: Lectura | null): void {
   delete marco.objetoSinSitio;
+  delete marco.alCogerlo;
   if (hayAlgoQueLeer(marco.lectura)) marco.anteriores = [...(marco.anteriores ?? []), marco.lectura!];
   marco.lectura = lectura;
   if (marco.siguiente === null && !esperaAlJugador(pasoActual(t))) marco.siguiente = { tipo: 'fin' };
@@ -831,7 +839,7 @@ function seguir(t: Trabajo, marco: MarcoEvento, siguiente: Siguiente, dados: Dad
       // Este evento termina y lo sustituye el nuevo (la pila no crece).
       t.pila.pop();
       const [nuevo] = filtrarEventos(t, [siguiente.evento]);
-      if (nuevo) apilar(t, { evento: nuevo, paso: PASO_INICIAL, porEmpezar: true, lectura: null, siguiente: null, ...(siguiente.tiradaOculta ? { tiradaOculta: true } : {}) });
+      if (nuevo) apilar(t, { evento: nuevo, paso: siguiente.empezarEn ?? PASO_INICIAL, porEmpezar: true, lectura: null, siguiente: null, ...(siguiente.tiradaOculta ? { tiradaOculta: true } : {}) });
       return;
     }
     case 'llamar': {
@@ -845,7 +853,7 @@ function seguir(t: Trabajo, marco: MarcoEvento, siguiente: Siguiente, dados: Dad
   }
 }
 
-/** Empieza un evento: apunta que ha ocurrido (si es de una sola vez) y entra en su paso "inicio". */
+/** Empieza un evento: apunta que ha ocurrido (si es de una sola vez) y entra en su paso ("inicio" o el de "empezarEn"). */
 function entrarEnEvento(t: Trabajo, marco: MarcoEvento, dados: Dados): void {
   delete marco.porEmpezar;
   const evento = buscarEvento(t.eventos, marco.evento);
@@ -860,7 +868,7 @@ function entrarEnEvento(t: Trabajo, marco: MarcoEvento, dados: Dados): void {
     const veces = vecesDelEvento(t.estado, evento.id) + 1;
     t.estado = { ...t.estado, mundo: { ...t.estado.mundo, banderas: { ...t.estado.mundo.banderas, [banderaDeVecesDelEvento(evento.id)]: veces } } };
   }
-  entrarEnPaso(t, marco, PASO_INICIAL, dados);
+  entrarEnPaso(t, marco, marco.paso, dados);
 }
 
 /** Entra en un paso: aplica sus efectos y deja preparado lo que se lee y por dónde se sigue. */
@@ -982,7 +990,9 @@ function aplicarConAmuleto(
   }
   // "echarDeLaCasilla": la casilla queda bloqueada y te mandan a una vecina (solo a pie).
   if (rama.echarDeLaCasilla && !t.estado.mundo.finPartida && dondeEstas(t.estado) !== 'barco') {
-    const bloqueada = conMarca(t.estado, 'casilla_bloqueada', { ...t.estado.mundo.posicion });
+    // En una aldea, la aldea queda ofendida (la X roja del mapa, 7-dic); en otro sitio, casilla bloqueada.
+    const enAldea = rasgoEn(t.estado, t.estado.mundo.posicion) === 'aldea';
+    const bloqueada = conMarca(t.estado, enAldea ? 'echado_de_la_aldea' : 'casilla_bloqueada', { ...t.estado.mundo.posicion });
     const movimiento = echarAVecinaAlAzar(bloqueada, dados);
     t.estado = movimiento.estado;
     t.cambios.push(...movimiento.cambios);
@@ -1057,7 +1067,9 @@ function llegarARama(
 
 /** Por dónde se sigue después de una rama (o de un paso que no espera al jugador). */
 function siguienteDe(rama: Rama): Siguiente {
-  if (rama.evento !== undefined) return { tipo: 'evento', evento: rama.evento, ...(rama.tiradaOculta ? { tiradaOculta: true } : {}) };
+  if (rama.evento !== undefined) {
+    return { tipo: 'evento', evento: rama.evento, ...(rama.tiradaOculta ? { tiradaOculta: true } : {}), ...(rama.empezarEn !== undefined ? { empezarEn: rama.empezarEn } : {}) };
+  }
   const despues: Siguiente = rama.paso !== undefined ? { tipo: 'paso', paso: rama.paso, ...(rama.pausa ? { pausa: true } : {}) } : { tipo: 'fin' };
   if (rama.llamar !== undefined) return { tipo: 'llamar', eventos: [rama.llamar], despues };
   return despues;
@@ -1188,6 +1200,7 @@ function losDosResultados(estado: Estado, tirada: TiradaDeEvento, dos: readonly 
       min: n,
       max: n,
       ...(f.texto !== undefined ? { texto: f.texto } : {}),
+      ...(f.resumen !== undefined ? { resumen: f.resumen } : {}),
       ...(destino !== undefined ? { evento: { id: destino, ...(titulo !== undefined ? { titulo } : {}) } } : {}),
       ...(f.efectos !== undefined ? { efectos: f.efectos } : {}),
     };
@@ -1206,6 +1219,7 @@ function resultadosPosibles(paso: Paso, eventos: readonly Evento[]): ResultadoPo
       min: f.min,
       max: f.max,
       ...(f.texto !== undefined ? { texto: f.texto } : {}),
+      ...(f.resumen !== undefined ? { resumen: f.resumen } : {}),
       ...(destino !== undefined ? { evento: { id: destino, ...(titulo !== undefined ? { titulo } : {}) } } : {}),
       ...(f.efectos !== undefined ? { efectos: f.efectos } : {}),
     };
@@ -1307,6 +1321,10 @@ function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly
   }
   const sinCondicion = opcion.requiere?.sinCondicion;
   if (sinCondicion !== undefined && tieneCondicion(estado.jugador, sinCondicion)) return { texto: opcion.texto, disponible: false, motivo: 'ya_lo_tienes' };
+  const cabe = opcion.requiere?.cabeObjeto;
+  if (cabe !== undefined && !cabeObjeto(estado.jugador, cabe)) return { texto: opcion.texto, disponible: false, motivo: 'no_cabe' };
+  const conCondicion = opcion.requiere?.conCondicion;
+  if (conCondicion !== undefined && !tieneCondicion(estado.jugador, conCondicion)) return { texto: opcion.texto, disponible: false, motivo: 'falta_condicion' };
   const comida = opcion.requiere?.comida;
   if (comida !== undefined && estado.jugador.comida < comida) return { texto: opcion.texto, disponible: false, motivo: 'sin_comida' };
   const noLleno = opcion.requiere?.noLleno;

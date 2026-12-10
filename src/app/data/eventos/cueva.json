@@ -1,0 +1,349 @@
+{
+  "id": "cueva",
+  "titulo": "Cueva natural",
+  "libro": "E088",
+  "imagen": "eventos/cuevaNatural.jpeg",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Entre unas rocas en mitad del océano se abre una pequeña cueva, medio inundada. Nadie parece haber entrado nunca… pero algo vive dentro.",
+          "paso": "guardian"
+        },
+        "puerto": {
+          "texto": "Una cueva natural, oculta tras enredaderas y musgo. Nadie parece haber entrado nunca… pero algo vive dentro.",
+          "paso": "guardian"
+        },
+        "otro": {
+          "texto": "Una cueva natural, oculta tras enredaderas y musgo. Nadie parece haber entrado nunca… pero algo vive dentro.",
+          "paso": "guardian"
+        }
+      }
+    },
+    "guardian": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué hay dentro?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "paso": "senal_golem"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "paso": "senal_pirata_maldito"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "paso": "senal_jaguar"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "paso": "senal_esqueletos"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "paso": "senal_piratas"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "senal_nativos"
+          }
+        ]
+      }
+    },
+    "senal_golem": {
+      "texto": "En la entrada hay símbolos tallados en la roca que parecen brillar con una luz verde. Algo muy pesado se mueve en el fondo.",
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "pelea_golem"
+        },
+        {
+          "texto": "Pasar de largo",
+          "paso": "pasar"
+        }
+      ]
+    },
+    "senal_pirata_maldito": {
+      "texto": "Huesos esparcidos por el suelo y un frío que no es normal. Desde dentro llega el arrastrar de unas botas… y una risa hueca.",
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "pelea_pirata_maldito"
+        },
+        {
+          "texto": "Pasar de largo",
+          "paso": "pasar"
+        }
+      ]
+    },
+    "senal_jaguar": {
+      "texto": "Marcas de garras en la roca y restos de animales a medio comer. Desde la oscuridad, dos ojos amarillos te observan.",
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "pelea_jaguar"
+        },
+        {
+          "texto": "Pasar de largo",
+          "paso": "pasar"
+        }
+      ]
+    },
+    "senal_esqueletos": {
+      "texto": "Huesos esparcidos por el suelo y un frío que no es normal. Se oye un traqueteo, como de huesos que chocan entre sí.",
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "pelea_esqueletos"
+        },
+        {
+          "texto": "Pasar de largo",
+          "paso": "pasar"
+        }
+      ]
+    },
+    "senal_piratas": {
+      "texto": "Restos de una hoguera y botellas de ron vacías. Dentro se oyen risas y algún que otro juramento.",
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "pelea_piratas"
+        },
+        {
+          "texto": "Pasar de largo",
+          "paso": "pasar"
+        }
+      ]
+    },
+    "senal_nativos": {
+      "texto": "Restos de una hoguera y de comida reciente. Dentro se oyen voces en una lengua que no entiendes.",
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "pelea_nativos"
+        },
+        {
+          "texto": "Pasar de largo",
+          "paso": "pasar"
+        }
+      ]
+    },
+    "pelea_golem": {
+      "texto": "Al fondo de la cueva, una estatua cubierta de símbolos verdes se pone en pie con un crujido de piedra. Sus ojos se encienden: es un gólem guardián, y no va a dejarte pasar.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "golem_guardian"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al gólem",
+        "victoria": {
+          "texto": "El gólem se desmorona en un montón de piedras. Tras él, algo lleva siglos esperando.",
+          "paso": "tesoro_golem"
+        },
+        "huida": {
+          "texto": "Retrocedes hasta la salida y escapas de la cueva. Lo que guarde, seguirá ahí dentro."
+        }
+      }
+    },
+    "pelea_pirata_maldito": {
+      "texto": "De la oscuridad sale un pirata muerto viviente, con la piel pegada a los huesos. Desenvaina un sable oxidado y se ríe con una risa que no es de este mundo.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_maldito"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al pirata maldito",
+        "victoria": {
+          "llamar": "botin_pirata_maldito",
+          "paso": "tesoro_pirata_maldito"
+        },
+        "huida": {
+          "texto": "Retrocedes hasta la salida y escapas de la cueva. Lo que guarde, seguirá ahí dentro."
+        }
+      }
+    },
+    "pelea_jaguar": {
+      "texto": "Un jaguar enorme sale de las sombras, gruñendo, con el lomo erizado. Estás en su guarida y piensa defenderla.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "jaguar"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al jaguar",
+        "victoria": {
+          "texto": "El jaguar cae. Su guarida está llena de presas: carne para muchos días. Con sus colmillos te haces un colgante que valdrá un buen dinero en cualquier puerto.",
+          "efectos": [
+            {
+              "tipo": "comida",
+              "cantidad": 8
+            },
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "colgante_de_colmillos"
+            }
+          ]
+        },
+        "huida": {
+          "texto": "Retrocedes hasta la salida y escapas de la cueva. Lo que guarde, seguirá ahí dentro."
+        }
+      }
+    },
+    "pelea_esqueletos": {
+      "texto": "Tres piratas esqueleto se levantan entre las rocas con un traqueteo de huesos y alzan sus espadas oxidadas.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_esqueleto",
+            "cantidad": 3
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte a los piratas esqueleto",
+        "victoria": {
+          "texto": "Los esqueletos se desmoronan. Al fondo de la cueva guardaban un cofre.",
+          "evento": "cofre"
+        },
+        "huida": {
+          "texto": "Retrocedes hasta la salida y escapas de la cueva. Lo que guarde, seguirá ahí dentro."
+        }
+      }
+    },
+    "pelea_piratas": {
+      "texto": "Tres piratas se ponen en pie de un salto y agarran sus armas. No les gustan las visitas, y menos si vienen a por su botín.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata",
+            "cantidad": 2
+          },
+          {
+            "enemigo": "pirata_fornido"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte a los piratas",
+        "victoria": {
+          "texto": "Los piratas caen o huyen. Al fondo de la cueva escondían un cofre.",
+          "evento": "cofre"
+        },
+        "huida": {
+          "texto": "Retrocedes hasta la salida y escapas de la cueva. Lo que guarde, seguirá ahí dentro."
+        }
+      }
+    },
+    "pelea_nativos": {
+      "texto": "Dos guerreros nativos se interponen en tu camino con las lanzas en alto. Esta cueva es suya y no piensan compartirla.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "guerrero_nativo",
+            "cantidad": 2
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte a los guerreros",
+        "victoria": {
+          "paso": "tesoro_nativos"
+        },
+        "huida": {
+          "texto": "Retrocedes hasta la salida y escapas de la cueva. Lo que guarde, seguirá ahí dentro."
+        }
+      }
+    },
+    "tesoro_golem": {
+      "siTiene": {
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "evento": "tesoro_magico"
+        },
+        "no": {
+          "paso": "tesoro_golem_azar"
+        }
+      }
+    },
+    "tesoro_golem_azar": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué guardaba el gólem?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "evento": "tesoro_magico"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "paso": "mapa_ciudad"
+          }
+        ]
+      }
+    },
+    "mapa_ciudad": {
+      "texto": "En la pared, tallado en la piedra, hay un mapa. Muestra el camino hacia una ciudad olvidada por el tiempo: la ciudad perdida. Lo copias en tu carta.",
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "mapa_misterioso",
+          "evento": "ciudad_perdida",
+          "rasgoAlDescubrir": "ciudad_perdida",
+          "sinCosta": true
+        },
+        {
+          "tipo": "bandera",
+          "bandera": "ciudad_perdida_en_el_mapa"
+        }
+      ]
+    },
+    "tesoro_pirata_maldito": {
+      "texto": "Al fondo de la cueva, el pirata maldito guardaba algo más.",
+      "evento": "tesoro"
+    },
+    "tesoro_nativos": {
+      "texto": "Los guerreros caen. Llevaban encima brazaletes y collares de plumas y conchas.",
+      "efectos": [
+        {
+          "tipo": "ganar_objeto",
+          "objeto": "ornamentos_nativos"
+        }
+      ],
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Registrar la cueva",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "texto": "En la cueva no hay nada más."
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "Al fondo de la cueva guardaban un cofre.",
+            "evento": "cofre"
+          }
+        ]
+      }
+    },
+    "pasar": {
+      "texto": "Mejor no tentar a la suerte. Sigues tu camino."
+    }
+  }
+}

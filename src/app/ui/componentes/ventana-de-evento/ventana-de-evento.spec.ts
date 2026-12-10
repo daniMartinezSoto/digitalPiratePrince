@@ -102,14 +102,15 @@ describe('ventana de eventos', () => {
 
     // Las líneas de la regla reciben en "eventos" solo los pendientes (los programados abren la ventana).
     TestBed.inject(Jugar).hacer(
-      e => ({ estado: { ...e, mundo: { ...e.mundo, fase: 'accion' as const } }, eventos: ['deseo', 'cueva'] }),
+      e => ({ estado: { ...e, mundo: { ...e.mundo, fase: 'accion' as const } }, eventos: ['deseo', 'evento_sin_escribir'] }),
       r => ['Prueba', ...r.eventos.map(ev => `  Evento pendiente: ${ev}`)],
     );
     await harness.fixture.whenStable();
 
     expect(ventana(harness)!.textContent).toContain('djinn');
     const registro = harness.routeNativeElement!.querySelector('app-registro')!.textContent!;
-    expect(registro).toContain('Evento pendiente: cueva');
+    // Un id que no existirá nunca (9-dic: antes era la cueva, que ya está escrita).
+    expect(registro).toContain('Evento pendiente: evento_sin_escribir');
     expect(registro).toContain('Evento: Deseo');
     expect(registro).not.toContain('Evento pendiente: deseo');
   });

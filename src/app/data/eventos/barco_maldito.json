@@ -1,0 +1,74 @@
+{
+  "id": "barco_maldito",
+  "titulo": "Barco maldito",
+  "pasos": {
+    "inicio": {
+      "texto": "Los restos del barco crujen de un modo que no te gusta. Algo se mueve en la bodega.",
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué hay en la bodega?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "paso": "pirata"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "paso": "esqueletos"
+          }
+        ]
+      }
+    },
+    "pirata": {
+      "texto": "Un pirata muerto viviente surge de la oscuridad de la bodega y carga hacia ti.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_maldito"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al pirata maldito",
+        "victoria": {
+          "llamar": "botin_pirata_maldito",
+          "paso": "bodega"
+        },
+        "huida": {
+          "texto": "Saltas por la borda y no miras atrás."
+        }
+      }
+    },
+    "esqueletos": {
+      "texto": "Tres piratas esqueleto se levantan entre los barriles podridos.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_esqueleto",
+            "cantidad": 3
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte a los piratas esqueleto",
+        "victoria": {
+          "paso": "bodega"
+        },
+        "huida": {
+          "texto": "Saltas por la borda y no miras atrás."
+        }
+      }
+    },
+    "bodega": {
+      "texto": "La bodega ya es tuya. Entre los barriles encuentras monedas y algo más.",
+      "efectos": [
+        {
+          "tipo": "oro",
+          "cantidad": "1d6x10"
+        }
+      ],
+      "evento": "tesoro"
+    }
+  }
+}

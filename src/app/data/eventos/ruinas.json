@@ -1,0 +1,270 @@
+{
+  "id": "ruinas",
+  "titulo": "Ruinas antiguas",
+  "libro": "E040",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Unas ruinas parecen salir del agua: columnas cubiertas de algas y piedras talladas que asoman entre las olas. Prometen tesoros… y peligros ancestrales.",
+          "paso": "idolo"
+        },
+        "puerto": {
+          "texto": "Unas ruinas cubiertas por la vegetación asoman entre los árboles. Piedras antiguas y jeroglíficos que prometen tesoros… y peligros ancestrales.",
+          "paso": "idolo"
+        },
+        "otro": {
+          "texto": "Unas ruinas cubiertas por la vegetación asoman entre los árboles. Piedras antiguas y jeroglíficos que prometen tesoros… y peligros ancestrales.",
+          "paso": "idolo"
+        }
+      }
+    },
+    "idolo": {
+      "siTiene": {
+        "id": "idolo_antediluviano",
+        "si": {
+          "paso": "brillo"
+        },
+        "no": {
+          "paso": "eleccion"
+        }
+      }
+    },
+    "brillo": {
+      "siTiene": {
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "texto": "El ídolo antediluviano brilla un instante en tu bolsa, como si reconociera este lugar, y se apaga.",
+          "paso": "eleccion"
+        },
+        "no": {
+          "texto": "El ídolo antediluviano empieza a brillar en tus manos. En su superficie se dibuja un camino que lleva hasta una ciudad olvidada: la ciudad perdida. Lo copias en tu carta.",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "mapa_misterioso",
+              "evento": "ciudad_perdida",
+              "rasgoAlDescubrir": "ciudad_perdida",
+              "sinCosta": true
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "ciudad_perdida_en_el_mapa"
+            }
+          ],
+          "paso": "eleccion"
+        }
+      }
+    },
+    "eleccion": {
+      "texto": "¿Te acercas a investigar?",
+      "opciones": [
+        {
+          "texto": "Acercarte a investigar",
+          "paso": "alrededores"
+        },
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "alrededores": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Explorar los alrededores",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Te pierdes entre muros derruidos y pedruscos viejos. Cuando por fin encuentras la salida, ha pasado un día entero y no has visto nada que valga la pena.",
+            "efectos": [
+              {
+                "tipo": "perder_turnos",
+                "cantidad": 1
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "llamar": "trampa",
+            "paso": "losa"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Unos nativos protegen las ruinas.",
+            "paso": "nativos"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Entre los muros derruidos asoma algo blanco: huesos.",
+            "llamar": "esqueleto",
+            "paso": "losa"
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "texto": "Entre las piedras oyes a alguien pedir ayuda con un hilo de voz: un explorador, perdido en las ruinas.",
+            "llamar": "explorador",
+            "paso": "losa"
+          }
+        ]
+      }
+    },
+    "nativos": {
+      "texto": "Dos guerreros nativos salen de entre las piedras con las lanzas en alto. Este lugar es sagrado para ellos.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "guerrero_nativo",
+            "cantidad": 2
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte a los guerreros",
+        "victoria": {
+          "texto": "Los guerreros caen o huyen. Las ruinas quedan libres.",
+          "paso": "losa"
+        },
+        "huida": {
+          "texto": "Te alejas de las ruinas a toda prisa. No es buen momento para explorar."
+        }
+      }
+    },
+    "losa": {
+      "texto": "Entre las piedras descubres la entrada a las ruinas, tapada por una losa enorme. Moverla no será fácil.",
+      "opciones": [
+        {
+          "texto": "Entrar (mover la losa: chequeo de Fuerza)",
+          "paso": "empujar"
+        },
+        {
+          "texto": "No entrar",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "empujar": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Con un último empujón, la losa cede con un estruendo. Te adentras en la oscuridad.",
+          "paso": "interior"
+        },
+        "fallo": {
+          "texto": "Empujas hasta quedarte sin aliento, pero la losa no se mueve ni un palmo. No podrás entrar."
+        }
+      }
+    },
+    "interior": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Explorar el interior",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "evento": "trampa"
+          },
+          {
+            "min": 2,
+            "max": 3,
+            "texto": "Al fondo de la sala, una estatua cubierta de símbolos verdes se pone en pie con un crujido de piedra: un gólem guardián.",
+            "paso": "golem"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "En un rincón, cubierto de polvo, hay un viejo cofre.",
+            "evento": "cofre"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Entre los escombros brilla algo de valor.",
+            "evento": "tesoro"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Sobre un altar de piedra descansa algo que brilla con una luz extraña.",
+            "evento": "tesoro_magico"
+          }
+        ]
+      }
+    },
+    "golem": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "golem_guardian"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al gólem",
+        "victoria": {
+          "texto": "El gólem se desmorona en un montón de piedras. Tras él, algo lleva siglos esperando.",
+          "paso": "tesoro_golem"
+        },
+        "huida": {
+          "texto": "Sales de las ruinas a toda prisa, con el retumbar de sus pasos a tu espalda."
+        }
+      }
+    },
+    "tesoro_golem": {
+      "siTiene": {
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "evento": "tesoro_magico"
+        },
+        "no": {
+          "paso": "tesoro_golem_azar"
+        }
+      }
+    },
+    "tesoro_golem_azar": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué guardaba el gólem?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "evento": "tesoro_magico"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "paso": "mapa_ciudad"
+          }
+        ]
+      }
+    },
+    "mapa_ciudad": {
+      "texto": "En la pared, tallado en la piedra, hay un mapa. Muestra el camino hacia una ciudad olvidada por el tiempo: la ciudad perdida. Lo copias en tu carta.",
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "mapa_misterioso",
+          "evento": "ciudad_perdida",
+          "rasgoAlDescubrir": "ciudad_perdida",
+          "sinCosta": true
+        },
+        {
+          "tipo": "bandera",
+          "bandera": "ciudad_perdida_en_el_mapa"
+        }
+      ]
+    },
+    "marcharte": {
+      "texto": "Dejas las ruinas atrás. Quién sabe lo que esconden."
+    }
+  }
+}

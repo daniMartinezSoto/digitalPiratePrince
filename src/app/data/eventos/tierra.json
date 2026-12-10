@@ -6,6 +6,9 @@
   "pasos": {
     "inicio": {
       "texto": "Tus cálculos eran incorrectos: estabais más cerca de tierra de lo que pensabas. Entre la bruma, el vigía divisa una isla que no aparece en ninguna de tus cartas.",
+      "paso": "acercarse"
+    },
+    "acercarse": {
       "tirada": {
         "dado": "2d6",
         "boton": "Acercarse a la isla",

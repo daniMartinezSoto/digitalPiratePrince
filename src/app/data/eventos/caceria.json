@@ -1,0 +1,78 @@
+{
+  "id": "caceria",
+  "titulo": "Cacería",
+  "pasos": {
+    "inicio": {
+      "texto": "Los cazadores de la aldea siguen el rastro de un jaguar que lleva días llevándose sus cabras. Ya ha herido a dos de los suyos. Te invitan a unirte a la cacería: si lo abatís, la aldea no lo olvidará.",
+      "opciones": [
+        {
+          "texto": "Unirte en primera fila (te enfrentarás al jaguar)",
+          "paso": "pelea"
+        },
+        {
+          "texto": "Acompañarlos desde atrás (menos riesgo, menos premio)",
+          "paso": "desde_atras"
+        },
+        {
+          "texto": "Declinar con cortesía",
+          "paso": "declinar"
+        }
+      ]
+    },
+    "desde_atras": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Seguir a los cazadores",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "Un rugido a tu espalda: el jaguar ha dado un rodeo y se lanza a por ti.",
+            "paso": "pelea"
+          },
+          {
+            "min": 3,
+            "max": 6,
+            "texto": "Los cazadores acorralan al jaguar y lo abaten sin que tengas que mover un dedo. Aun así, comparten contigo parte de la carne.",
+            "efectos": [
+              {
+                "tipo": "comida",
+                "cantidad": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "pelea": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "jaguar"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al jaguar",
+        "victoria": {
+          "texto": "El jaguar cae a tus pies. Esa noche la aldea celebra un banquete en tu honor: llenan tu bodega de carne ahumada y el jefe te declara amigo de su pueblo.",
+          "efectos": [
+            {
+              "tipo": "comida",
+              "operacion": "maximo"
+            },
+            {
+              "tipo": "amigo_de_la_aldea"
+            }
+          ]
+        },
+        "huida": {
+          "texto": "Retrocedes entre la maleza hasta perder al jaguar de vista. Los cazadores no dicen nada, pero no hace falta."
+        }
+      }
+    },
+    "declinar": {
+      "texto": "Les deseas buena caza. Los cazadores se encogen de hombros y se adentran en la jungla sin ti."
+    }
+  }
+}

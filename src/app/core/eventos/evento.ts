@@ -76,6 +76,10 @@ export interface Rama {
   // lo que toca (el 2 del tesoro mágico → un tesoro normal, decidido por el autor el 25-nov).
   tiradaOculta?: boolean;
 
+  // Solo con "evento": empezar ese evento en este paso en vez de en "inicio" (7-dic). Perdidos lleva al
+  // islote ya decidido a explorarlo: { "evento": "islote", "empezarEn": "explorar" }, sin volver a preguntar.
+  empezarEn?: string;
+
   // Resolver otro evento y volver: al volver se sigue en "paso" o, sin "paso", se termina.
   llamar?: string;
 
@@ -227,9 +231,17 @@ export interface Requisitos {
   // No tener ya esta condición (3-dic): elegir una mejora del barco (el capitán pirata, E045) que ya
   // llevas sale desactivada ("Ya lo tienes").
   sinCondicion?: string;
+
+  // Tener esta condición (7-dic), también las que te dan el sobrenombre, un objeto o un seguidor: disculparte
+  // en su lengua en el tabú sagrado pide "vinculo_nativo". Sin ella, sale desactivada.
+  conCondicion?: string;
+
+  // Que este objeto te quepa en el inventario (7-dic): el trueque de la aldea cobra la comida al aceptar, así que
+  // si no cabe la opción sale desactivada ("tira algo para hacerle sitio"; tirar se puede con el evento abierto).
+  cabeObjeto?: string;
 }
 
-export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno', 'comida', 'sinCondicion'] as const;
+export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno', 'comida', 'sinCondicion', 'conCondicion', 'cabeObjeto'] as const;
 
 /** Una tirada del evento: se tira "dado" (más el bonificador) y manda la fila que sale. */
 /** Un paso de "elegir dirección": cuántas casillas, lo que pasa después (su rama) y si no hay salida. */
@@ -292,6 +304,10 @@ export interface TiradaDeEvento {
 export interface FilaDeEvento extends Rama {
   min: number;
   max: number;
+
+  // Frase corta que solo se ve en la lista del amuleto del destino (7-dic). Obligatoria en las tiradas que
+  // se ven cuando la fila no tiene texto, evento, efectos ni enemigos (si no, la lista diría "no pasa nada").
+  resumen?: string;
 
   // "Vuelve a tirar": tras enseñar esta fila (y aplicar sus efectos), se tira otra vez en la misma tirada.
   volverATirar?: boolean;
@@ -411,3 +427,6 @@ export const PREFIJO_BANDERA = 'bandera:';
 export const PREFIJO_VENTAJA = 'ventaja:';
 // En "siTiene": "agotado:tierra" = ese evento ya no puede salir (de una vez o con "maxVeces" llegado al tope; E013, 2-dic).
 export const PREFIJO_AGOTADO = 'agotado:';
+// "siTiene" con este id (7-dic): ¿NO cabe aquí una isla nueva? (ninguna casilla vecina de mar abierto libre, como
+// pide crear_isla). Perdidos (E013): sin sitio, la visión lleva al islote en vez de a un espejismo.
+export const SIN_SITIO_PARA_ISLA = 'sin_sitio_para_isla';

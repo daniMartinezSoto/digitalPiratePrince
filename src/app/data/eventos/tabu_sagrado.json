@@ -1,0 +1,100 @@
+{
+  "id": "tabu_sagrado",
+  "titulo": "Tabú sagrado",
+  "pasos": {
+    "inicio": {
+      "texto": "Sin darte cuenta, has tocado el tótem sagrado de la aldea. Los tambores callan de golpe. Un guerrero se adelanta, te señala con su lanza y exige un duelo para limpiar la ofensa. Es un duelo ritual: nadie morirá, pero si pierdes, la aldea no te perdonará.",
+      "opciones": [
+        {
+          "texto": "Aceptar el duelo",
+          "paso": "duelo"
+        },
+        {
+          "texto": "Ofrecer un regalo (20 de oro)",
+          "requiere": {
+            "oro": 20
+          },
+          "paso": "regalo"
+        },
+        {
+          "texto": "Disculparte en su lengua (con vínculo nativo)",
+          "requiere": {
+            "conCondicion": "vinculo_nativo"
+          },
+          "paso": "disculpa"
+        },
+        {
+          "texto": "Marcharte de la aldea",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "duelo": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "guerrero_nativo"
+          }
+        ],
+        "noMortal": true,
+        "puedeHuir": true,
+        "boton": "Batirte en duelo",
+        "victoria": {
+          "paso": "ganado"
+        },
+        "derrota": {
+          "texto": "Caes al suelo, magullado. Entre gritos e insultos te sacan a empujones de la aldea: no vuelvas nunca.",
+          "echarDeLaCasilla": true
+        },
+        "huida": {
+          "texto": "Das media vuelta y echas a correr. Tu huida ofende aún más a la aldea: no vuelvas nunca.",
+          "echarDeLaCasilla": true
+        }
+      }
+    },
+    "ganado": {
+      "efectos": [
+        {
+          "tipo": "marcar_casilla",
+          "marca": "amigos"
+        }
+      ],
+      "siTiene": {
+        "id": "bandera:duelo_ritual_ganado",
+        "si": {
+          "texto": "El guerrero hinca la rodilla y la aldea estalla en vítores. Te has ganado su respeto: la próxima vez que preguntes aquí, te escucharán."
+        },
+        "no": {
+          "texto": "El guerrero hinca la rodilla y la aldea estalla en vítores. Pocos extranjeros han vencido en un duelo ritual: la historia correrá de aldea en aldea. Y la próxima vez que preguntes aquí, te escucharán.",
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por vencer en un duelo ritual nativo"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "duelo_ritual_ganado"
+            }
+          ]
+        }
+      }
+    },
+    "regalo": {
+      "texto": "Dejas una bolsa de monedas a los pies del tótem. El chamán la sopesa, asiente y los tambores vuelven a sonar: la ofensa está olvidada.",
+      "efectos": [
+        {
+          "tipo": "oro",
+          "cantidad": -20
+        }
+      ]
+    },
+    "disculpa": {
+      "texto": "Te arrodillas ante el tótem y pides perdón en su lengua, con las palabras justas. El guerrero baja la lanza, sorprendido: la ofensa está olvidada."
+    },
+    "marcharte": {
+      "texto": "Recoges tus cosas y te marchas sin mirar atrás, entre miradas de desprecio. Esa aldea ya no te abrirá sus puertas.",
+      "echarDeLaCasilla": true
+    }
+  }
+}

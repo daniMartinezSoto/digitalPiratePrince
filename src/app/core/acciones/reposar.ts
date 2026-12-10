@@ -3,6 +3,7 @@ import type { Dados } from '../dados/dados';
 import { aplicarEfectos } from '../efectos/aplicar-efectos';
 import type { Estado } from '../estado/estado';
 import type { Jugador } from '../estado/jugador';
+import { hayMarca } from '../estado/marcas';
 import { tieneVinculoNativo } from '../personaje/vinculo-nativo';
 import { ajusteDeSeguidores } from '../seguidores/consultas';
 import { obtenerListaEventos } from '../tablas/listas-eventos/cargar-listas-eventos';
@@ -20,7 +21,7 @@ import { cerrarFaseDeAccion, comprobarQueSePuedeActuar, type ResultadoAccion, ty
 //     Si no pasa nada, te curas.
 //   - Riesgo (AJUSTES.probabilidadEventoAlReposar), según el terreno: a bordo, alta mar 25 % y costa 20 %;
 //     en tierra, jungla profunda 35 %, jungla y playa 30 %. En puerto, guarida y monasterio no pasa nada.
-//   - En una aldea solo se puede reposar con vínculo nativo (y allí no pasa nada).
+//   - En una aldea solo se puede reposar con vínculo nativo o siendo amigo de esa aldea (7-dic) (y allí no pasa nada).
 
 // Textos que ve el jugador (van en la ventana de resultado, encima de los PV recuperados).
 export const TEXTO_REPOSO_TRANQUILO = 'Pasas el día descansando sin que nada te moleste.';
@@ -54,9 +55,9 @@ export function probabilidadDeEventoAlReposar(lugar: Lugar, terreno?: Terreno): 
   return 0;
 }
 
-/** En una aldea solo se puede reposar con vínculo nativo. En cualquier otro sitio, siempre. */
-export function sePuedeReposar(jugador: Jugador, lugar: Lugar): boolean {
-  return lugar !== 'aldea' || tieneVinculoNativo(jugador);
+/** En una aldea solo se puede reposar con vínculo nativo o si eres amigo de esa aldea (7-dic). En cualquier otro sitio, siempre. */
+export function sePuedeReposar(estado: Estado, sitio: Sitio): boolean {
+  return sitio.lugar !== 'aldea' || tieneVinculoNativo(estado.jugador) || hayMarca(estado, 'aldea_amiga', sitio.hex);
 }
 
 /** PV que recupera el grupo con la acción: AJUSTES.curaAlReposar, +1 por cada barbero-cirujano. */
@@ -71,7 +72,7 @@ export function curaAlReposar(estado: Estado): number {
  *   2. Si no pasa nada (o es un sitio seguro), el jugador y todos sus seguidores recuperan PV
  *      (ver curaAlReposar), sin pasar de su máximo.
  * Después, la partida pasa a la fase de comida.
- * Error si está en una aldea sin vínculo nativo (la interfaz la enseña desactivada).
+ * Error si está en una aldea sin vínculo nativo ni ser su amigo (la interfaz la enseña desactivada).
  *
  * "sitio.terreno" (lo da el mapa) decide el riesgo a la intemperie; sin él, jungla.
  * NO toca el estado que recibe: devuelve uno nuevo.
@@ -79,8 +80,8 @@ export function curaAlReposar(estado: Estado): number {
  */
 export function reposar(estado: Estado, sitio: Sitio & { terreno?: Terreno }, dados: Dados): ResultadoAccion {
   comprobarQueSePuedeActuar(estado, 'reposar');
-  if (!sePuedeReposar(estado.jugador, sitio.lugar)) {
-    throw new Error('reposar: en una aldea solo se puede reposar con vínculo nativo');
+  if (!sePuedeReposar(estado, sitio)) {
+    throw new Error('reposar: en una aldea solo se puede reposar con vínculo nativo o siendo amigo de la aldea');
   }
 
   const lista = listaDeEventosAlReposar(sitio.lugar);

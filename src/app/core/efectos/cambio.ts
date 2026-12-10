@@ -10,7 +10,7 @@ import type { RasgoDelMapa } from '../mapa/mapa';
 // Por qué ha cambiado un recurso, cuando lo decide el propio juego (no un texto del contenido):
 //   contable: +1d6 al ganar oro · objeto_magico: +1 de fama por conseguir uno · objeto_famoso: la fama que da
 //   mientras lo llevas (el loro) · tesoro_enterrado: +1 de fama por enterrar · campeon_de_pulsos: +1 de fama.
-export type MotivoDeRecurso = 'contable' | 'objeto_magico' | 'objeto_famoso' | 'tesoro_enterrado' | 'campeon_de_pulsos';
+export type MotivoDeRecurso = 'contable' | 'objeto_magico' | 'objeto_famoso' | 'tesoro_enterrado' | 'campeon_de_pulsos' | 'tres_aldeas_amigas';
 
 /**
  * Un cambio REAL que ha hecho aplicarEfectos: el "chivato" para avisar al jugador.
@@ -61,6 +61,9 @@ export type Cambio =
   // Tierra a la vista (E028): la isla nueva que ha surgido (con su nombre si es un puerto), o ninguna (no había sitio).
   | { tipo: 'isla_creada'; rasgo: RasgoDelMapa; col: number; fila: number; nombre?: string }
   | { tipo: 'isla_sin_sitio' }
+  | { tipo: 'aldea_amiga' }
+  | { tipo: 'lugar_revelado'; rasgo: RasgoDelMapa; col: number; fila: number; distancia: number; rumbo: Rumbo }
+  | { tipo: 'lugar_sin_sitio' }
   // Un movimiento forzado (el viento, E009/E011) que no ha podido dar ni un paso: la costa o el borde en esa dirección.
   | { tipo: 'desvio_bloqueado'; aBordo: boolean } // quedan: de una acumulable, las que siguen (un mapa de varios)
   // No se ha puesto porque ya la tenía y la nueva traía cosas dentro que se pierden: un segundo

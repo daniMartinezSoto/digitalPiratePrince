@@ -1,0 +1,49 @@
+{
+  "id": "botin_pirata_maldito",
+  "titulo": "El pirata maldito cae",
+  "libro": "E078",
+  "pasos": {
+    "inicio": {
+      "texto": "El pirata maldito se deshace en un montón de huesos y harapos. Entre ellos quedan unas monedas.",
+      "efectos": [
+        {
+          "tipo": "oro",
+          "cantidad": "1d6x10"
+        }
+      ],
+      "siTiene": {
+        "id": "bandera:pirata_maldito_vencido",
+        "no": {
+          "paso": "primera_vez"
+        }
+      }
+    },
+    "primera_vez": {
+      "texto": "Nadie había conseguido acabar con él hasta hoy: la historia correrá de puerto en puerto. Entre sus restos, un amuleto con una calavera brilla débilmente.",
+      "efectos": [
+        {
+          "tipo": "fama",
+          "cantidad": 1,
+          "motivo": "Por acabar con el pirata maldito"
+        },
+        {
+          "tipo": "bandera",
+          "bandera": "pirata_maldito_vencido"
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Ponértelo (puede traerte una bendición… o una maldición)",
+          "evento": "amuleto_maldito"
+        },
+        {
+          "texto": "Dejarlo donde está",
+          "paso": "dejarlo"
+        }
+      ]
+    },
+    "dejarlo": {
+      "texto": "Hay cosas que es mejor no llevar encima. Dejas el amuleto donde estaba."
+    }
+  }
+}

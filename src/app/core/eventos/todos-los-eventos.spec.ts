@@ -98,6 +98,8 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       vida: s.vidaUno ? 1 : estado.jugador.vida,
       // Con objetos, tripulación a 20: hueco para comprar los 3 lotes de esclavos (E082, 30-nov).
       tripulacion: s.objetos ? 20 : estado.jugador.tripulacion,
+      // Con objetos, 18 de comida: para poder aceptar el trueque de la aldea (7-dic: piden 15-20).
+      comida: s.objetos ? 18 : estado.jugador.comida,
       inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
       seguidores: s.objetos ? [BARBERO, CARTOGRAFO] : [],
       condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }] : estado.jugador.condiciones,
@@ -336,9 +338,13 @@ describe('todos los eventos, probados solos', () => {
       const ramas = [paso.siTiene?.si, paso.siTiene?.no, paso.segun?.barco, paso.segun?.puerto, paso.segun?.otro];
       return ramas.flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));
     };
+    // Y si el destino tampoco espera (7-dic: dos "siTiene" seguidos en el mapa misterioso), se sigue la cadena.
+    const jugado = (e: (typeof EVENTOS)[number], nombre: string, camino: string[] = []): boolean =>
+      vistos.has(`${e.id} › ${nombre}`) ||
+      (!camino.includes(nombre) && deDestinos(e, nombre).some(d => jugado(e, d.split(' › ')[1], [...camino, nombre])));
     const sinJugar = EVENTOS.flatMap(e =>
       Object.keys(e.pasos)
-        .filter(p => !vistos.has(`${e.id} › ${p}`) && !deDestinos(e, p).some(d => vistos.has(d)))
+        .filter(p => !jugado(e, p))
         .map(p => `${e.id} › ${p}`),
     );
     expect(sinJugar, 'pasos a los que nunca se ha llegado (¿inalcanzables, o falta una situación en este test?)').toEqual([]);

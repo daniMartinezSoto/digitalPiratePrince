@@ -137,8 +137,8 @@ function accionesSegunElSitio(estado: Estado, sitio: Sitio): AccionDisponible[] 
   return [
     sePuedePescar(sitio) ? { accion: 'pescar', disponible: true } : { accion: 'pescar', disponible: false, motivo: 'sin_agua' },
     sePuedeCazar(sitio) ? { accion: 'cazar', disponible: true } : { accion: 'cazar', disponible: false, motivo: 'solo_salvaje' },
-    // reposar se puede en cualquier sitio, salvo en una aldea sin vínculo nativo
-    sePuedeReposar(estado.jugador, sitio.lugar) ? { accion: 'reposar', disponible: true } : { accion: 'reposar', disponible: false, motivo: 'sin_vinculo_nativo' },
+    // reposar se puede en cualquier sitio, salvo en una aldea sin vínculo nativo ni ser su amigo
+    sePuedeReposar(estado, sitio) ? { accion: 'reposar', disponible: true } : { accion: 'reposar', disponible: false, motivo: 'sin_vinculo_nativo' },
     enPuerto ? { accion: 'ir_al_mercado', disponible: true } : { accion: 'ir_al_mercado', disponible: false, motivo: 'solo_puerto' },
     enPuerto ? { accion: 'dar_discurso', disponible: true } : { accion: 'dar_discurso', disponible: false, motivo: 'solo_puerto' },
     enPuerto ? disponibleONo('contratar_marineros', motivoParaNoContratarMarineros(estado)) : noEnPuerto('contratar_marineros'),

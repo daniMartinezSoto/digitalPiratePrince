@@ -53,7 +53,7 @@ const mapas = (e: Estado) => e.mundo.marcas.filter(m => m.tipo === 'evento' && m
 describe('mapa misterioso (E024)', () => {
   it.each([
     [1, 'escondite'],
-    [2, 'cofre'],
+    [2, 'cofre_del_mapa'],
     [3, 'ruinas'],
     [4, 'guarida_pirata'],
     [5, 'cueva'],
@@ -81,7 +81,7 @@ describe('mapa misterioso (E024)', () => {
         condicion: 'mapa_misterioso',
         col: marca.col,
         fila: marca.fila,
-        evento: 'cofre',
+        evento: 'cofre_del_mapa',
         distancia: d,
         rumbo: rumboAproximado(inicio.mundo.posicion, marca),
         enElAgua: esAgua(terreno),
@@ -140,7 +140,6 @@ describe('mapa misterioso (E024)', () => {
     const ciudad = leerMapa(partida(), [6, 1]).estado;
     const despues = leerMapa(ciudad, [6, 1], 2).estado;
     expect(mapas(despues).map(m => m.evento)).toEqual(['ciudad_perdida', 'isla_misteriosa']);
-    expect(despues.mundo.banderas['leyendas_del_mapa_agotadas']).toBeDefined();
     expect(despues.jugador.condiciones).toEqual([{ id: 'mapa_misterioso', veces: 2 }]);
 
     const isla = leerMapa(partida(), [6, 6]).estado;
@@ -148,7 +147,7 @@ describe('mapa misterioso (E024)', () => {
 
     // Con las dos ya puestas: el 6 vuelve a tirar (aquí, un 2 = el cofre).
     const tercero = leerMapa(despues, [6, 2], 3).estado;
-    expect(mapas(tercero).map(m => m.evento)).toEqual(['ciudad_perdida', 'isla_misteriosa', 'cofre']);
+    expect(mapas(tercero).map(m => m.evento)).toEqual(['ciudad_perdida', 'isla_misteriosa', 'cofre_del_mapa']);
   });
 
   it('dos mapas: dos iconos; al llegar a uno salta su evento y se gasta solo ese', () => {
@@ -163,7 +162,7 @@ describe('mapa misterioso (E024)', () => {
     expect(r.cambios).toContainEqual({ tipo: 'condicion_quitada', condicion: 'mapa_misterioso', quedan: 1 });
 
     const ultimo = saltarMarcasDeEvento(r.estado, segundo, new Dados(1));
-    expect(ultimo.eventos).toEqual(['cofre']);
+    expect(ultimo.eventos).toEqual(['cofre_del_mapa']);
     expect(ultimo.estado.jugador.condiciones).toEqual([]);
     expect(mapas(ultimo.estado)).toEqual([]);
   });
@@ -307,5 +306,38 @@ describe('dibujar un mapa (acción del cartógrafo, E024)', () => {
     expect(motivoParaNoDibujarMapa(manana)).toEqual({ motivo: 'espera', faltanDias: DIAS_ENTRE_MAPAS - 1 });
     const listo = { ...manana, mundo: { ...manana.mundo, dia: e.mundo.dia + DIAS_ENTRE_MAPAS } };
     expect(motivoParaNoDibujarMapa(listo)).toBeUndefined();
+  });
+  it('la ciudad perdida cae en tierra o en mar abierto, nunca en agua pegada a la costa (7-dic: no cierra pasos)', () => {
+    const e = partida();
+    const mapa = mapaDeLaPartida(e);
+    const casillas = casillasParaCita(e, 'lejos', [0, 99], 'sinCosta');
+    expect(casillas.length).toBeGreaterThan(0);
+    for (const c of casillas) expect(!esAgua(casillaEn(mapa, c.col, c.fila)!.terreno) || enMarAbierto(mapa, c)).toBe(true);
+    for (let semilla = 1; semilla <= 15; semilla++) {
+      const [marca] = mapas(leerMapa(partida(), [6, 1], semilla).estado);
+      expect(!esAgua(casillaEn(mapa, marca.col, marca.fila)!.terreno) || enMarAbierto(mapa, marca)).toBe(true);
+    }
+  });
+
+  it('sin mar abierto libre en todo el mapa, el mapa de la isla se pierde: un espejismo, sin marca ni condición (7-dic)', () => {
+    const base = partida();
+    const mapa = mapaDeLaPartida(base);
+    const tapadas: Marca[] = mapa.casillas.filter(c => enMarAbierto(mapa, c)).map(c => ({ col: c.col, fila: c.fila, tipo: 'evento', evento: 'cofre' }));
+    const e: Estado = { ...base, mundo: { ...base.mundo, marcas: [...base.mundo.marcas, ...tapadas] } };
+    const r = leerMapa(e, [6, 6]);
+    expect(mapas(r.estado)).toEqual([]);
+    expect(r.estado.jugador.condiciones).toEqual([]);
+    expect(r.cambios).toContainEqual({ tipo: 'isla_sin_sitio' });
+  });
+
+  it('el cofre del mapa cuenta dónde está: entre rocas en mitad del océano, o enterrado en tierra; luego, el cofre', () => {
+    const base = partida();
+    const mapa = mapaDeLaPartida(base);
+    const barco = casillaInicialDelBarco(mapa)!;
+    const enElMar: Estado = { ...base, mundo: { ...base.mundo, posicion: { ...barco }, posicionBarco: { ...barco } } };
+    expect(vistaDelEvento(lanzarEventos(enElMar, ['cofre_del_mapa'], new Dados(1)).estado)!.texto).toContain('mitad del océano');
+    const tierra = mapa.casillas.find(c => !esAgua(c.terreno) && rasgoEn(base, c) === undefined)!;
+    const aPie: Estado = { ...base, mundo: { ...base.mundo, posicion: { col: tierra.col, fila: tierra.fila }, posicionBarco: { ...barco } } };
+    expect(vistaDelEvento(lanzarEventos(aPie, ['cofre_del_mapa'], new Dados(1)).estado)!.texto).toContain('cavar');
   });
 });

@@ -58,7 +58,9 @@ export type FinDePartida = (typeof FINES_DE_PARTIDA)[number];
 //   { "tipo": "poner_condicion", "condicion": "mapa_misterioso", "evento": "ruinas" }   (E024: una condición con cita
 //        "lejos" sin evento fijo; cada mapa dice adónde lleva. "rasgoAlDescubrir": "isla_misteriosa" = la casilla
 //        tendrá ese dibujo al descubrirla, y si está en el mar se avista antes de desembarcar; "enMarAbierto": true =
-//        solo en el agua y sin costa alrededor, la isla misteriosa)
+//        solo en el agua y sin costa alrededor, la isla misteriosa; si no hay mar abierto en todo el mapa, el mapa
+//        se pierde (un espejismo); "sinCosta": true = en tierra o en mar abierto, nunca en agua pegada a la costa
+//        (la ciudad perdida, 7-dic: al descubrirla se vuelve tierra y no debe cerrar un paso de mar))
 //                                                                          (partes: las condiciones que lleva DENTRO; se van con ella)
 //   { "tipo": "quitar_condicion", "condicion": "escorbuto" }              (una condición concreta)
 //   { "tipo": "quitar_condicion", "categoria": "maldicion" }              (una de esa categoría, la que sea)
@@ -77,6 +79,10 @@ export type FinDePartida = (typeof FINES_DE_PARTIDA)[number];
 export const SEGUIDOR_AL_AZAR = 'al_azar';
 export const OBJETO_AL_AZAR = 'al_azar';
 
+export const MARCAS_DE_EFECTO = ['amigos'] as const;
+// Lo que puede aparecer en tierra con "poner_lugar" (7-dic).
+export const RASGOS_DE_LUGAR_NUEVO = ['ruinas'] as const;
+
 export const OTROS_EFECTOS = [
   'ganar_objeto',
   'perder_objeto',
@@ -87,6 +93,9 @@ export const OTROS_EFECTOS = [
   'ganar_seguidor',
   'perder_seguidor',
   'crear_isla',
+  'amigo_de_la_aldea',
+  'marcar_casilla',
+  'poner_lugar',
 ] as const;
 
 // En el JSON la cantidad es un número fijo (8, -1) o una expresión de dados
@@ -115,6 +124,15 @@ type EfectoSinDados =
   | { tipo: 'quitar_condicion'; condicion: string; soloUna?: boolean }
   | { tipo: 'quitar_condicion'; categoria: CategoriaCondicion }
   | { tipo: 'bandera'; bandera: string }
+  // La aldea donde estás te hace su amigo (la cacería, 7-dic): duermes allí gratis y sin chequeo, como al
+  // convencerlos dos veces; con 3 aldeas amigas, +1 fama una vez (core/efectos/aldeas-amigas.ts).
+  | { tipo: 'amigo_de_la_aldea' }
+  // Pone una marca en la casilla donde estás (7-dic). Solo las de MARCAS_DE_EFECTO: "amigos" = +1 la próxima
+  // vez que busques información aquí (como el niño curioso; ganar el duelo del tabú sagrado).
+  | { tipo: 'marcar_casilla'; marca: (typeof MARCAS_DE_EFECTO)[number] }
+  // Un lugar nuevo para el resto de la partida en una casilla de tierra libre a esa distancia (7-dic: las ruinas
+  // de las historias junto al fuego; luego se registran con su acción). Sin sitio, no pasa nada (y se dice).
+  | { tipo: 'poner_lugar'; rasgo: (typeof RASGOS_DE_LUGAR_NUEVO)[number]; distancia: [number, number] }
   // seguidor = id del TIPO en el catálogo ("forzudo"), o "al_azar". El nombre propio se le pone al unirse.
   // despedir NO se escribe en el JSON: lo añade el juego cuando el grupo está lleno y el jugador
   // elige a quién despide para hacer sitio (es el id del seguidor en la partida, p. ej. "forzudo_1").
@@ -132,7 +150,7 @@ export type EfectoDefinicion =
   | EfectoSinDados
   | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: EfectoDefinicion[]; motivo?: string }
   | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: CantidadDefinicion; destino?: Destino; siNoHay?: EfectoDefinicion[]; motivo?: string }
-  | { tipo: 'poner_condicion'; condicion: string; turnos?: CantidadDefinicion; partes?: string[]; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean }
+  | { tipo: 'poner_condicion'; condicion: string; turnos?: CantidadDefinicion; partes?: string[]; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean; sinCosta?: boolean }
   | { tipo: 'perder_turnos'; cantidad: CantidadDefinicion };
 
 // Efecto ya resuelto por resolverTabla: igual que en el JSON, pero las cantidades y los turnos
@@ -147,5 +165,5 @@ export type Efecto =
   | { tipo: 'victoria_normal' }
   | { tipo: TipoRecurso; operacion: 'mitad' | 'maximo' | 'todo'; destino?: Destino; siNoHay?: Efecto[]; motivo?: string; motivoDelJuego?: MotivoDeRecurso }
   | { tipo: TipoRecurso; operacion?: 'sumar' | 'fijar' | 'tope'; cantidad: number; destino?: Destino; siNoHay?: Efecto[]; motivo?: string; motivoDelJuego?: MotivoDeRecurso }
-  | { tipo: 'poner_condicion'; condicion: string; turnos?: number; partes?: string[]; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean }
+  | { tipo: 'poner_condicion'; condicion: string; turnos?: number; partes?: string[]; evento?: string; rasgoAlDescubrir?: RasgoDelMapa; enMarAbierto?: boolean; sinCosta?: boolean }
   | { tipo: 'perder_turnos'; cantidad: number };

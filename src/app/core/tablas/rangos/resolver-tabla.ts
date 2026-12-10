@@ -1,3 +1,5 @@
+import { rangoDeTirada } from '../../dados/tirada';
+import { gastarTrampaOculta } from '../../dados/trampa-oculta';
 import type { Dados } from '../../dados/dados';
 import type { CantidadDefinicion, Efecto, EfectoDefinicion } from '../efecto';
 import type { ResultadoTabla } from './resultado-tabla';
@@ -13,8 +15,11 @@ import type { Fila, Tabla } from './tabla';
  * se vayan a usar o no: así la tabla gasta los mismos dados tengas o no seguidores.
  */
 export function resolverTabla(tabla: Tabla, modificador: number, dados: Dados): ResultadoTabla {
-  // 1. Tirar el dado de la tabla y sumar el modificador.
-  const tirada = dados.tirar(tabla.dado);
+  // 1. Tirar el dado de la tabla y sumar el modificador. En la pantalla de pruebas, la trampa "próxima tirada"
+  //    (7-dic) fija lo que suman los dados, como en los eventos: buscar información, pescar, cazar...
+  const rango = rangoDeTirada(tabla.dado);
+  const trampa = gastarTrampaOculta(dados, rango.min, rango.max);
+  const tirada = trampa !== null ? { dados: [trampa], total: trampa } : dados.tirar(tabla.dado);
   const total = tirada.total + modificador;
 
   // 2. Buscar la fila que corresponde a ese total.

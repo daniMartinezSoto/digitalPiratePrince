@@ -1,0 +1,25 @@
+{
+  "id": "pirata_maldito",
+  "titulo": "Pirata maldito",
+  "libro": "E078",
+  "pasos": {
+    "inicio": {
+      "texto": "Una figura espectral emerge de la neblina: un pirata muerto viviente que carga hacia ti. Dicen que vuelve a levantarse una y otra vez.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_maldito"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al pirata maldito",
+        "victoria": {
+          "evento": "botin_pirata_maldito"
+        },
+        "huida": {
+          "texto": "Corres entre la niebla hasta que dejas de oír sus pasos."
+        }
+      }
+    }
+  }
+}

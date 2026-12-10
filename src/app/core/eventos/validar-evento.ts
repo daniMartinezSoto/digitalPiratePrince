@@ -9,7 +9,7 @@ import { validarEfecto } from '../tablas/rangos/validar-tabla';
 import { DIRECCIONES } from '../mapa/hexagonos';
 import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
 import { TIENDAS } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
 
 // REVISOR DE EVENTOS (Sprint 10, paso 1). Revisa lo que se escribe en data/eventos/ y devuelve
 // los errores en castellano, todos a la vez. Lista vacía = está bien. No lanza errores.
@@ -31,7 +31,7 @@ const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 const FORMATO_LIBRO = /^E\d{3}$/;
 
 const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'maxVeces', 'juntarRepetidos', 'pasos', 'libro', 'muerte'];
-const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla'];
+const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla'];
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
 const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene', 'local', 'tienda', 'elegirDireccion'];
@@ -40,7 +40,7 @@ const LUGARES_DE_SEGUN = ['barco', 'puerto', 'otro'];
 const MARCA_DE_CANTIDAD = `{${CANTIDAD_DEL_EVENTO}}`;
 const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa', 'cerrarLocal'];
 const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'oculta', 'alEntrar', 'sinAmuletoDelDestino', 'eligeEntreDosCon', 'filas'];
-const CAMPOS_FILA = ['min', 'max', 'volverATirar', 'saltarSiTiene', 'salvaSi', 'soloNatural', ...CAMPOS_RAMA];
+const CAMPOS_FILA = ['min', 'max', 'resumen', 'volverATirar', 'saltarSiTiene', 'salvaSi', 'soloNatural', ...CAMPOS_RAMA];
 const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'alEntrar', 'exito', 'fallo'];
 const CAMPOS_COMBATE = ['enemigos', 'encuentro', 'boton', 'botonDelEncuentro', 'puedeHuir', 'noMortal', 'sorpresa', 'victoria', 'huida', 'derrota'];
 const CAMPOS_COMBATE_NAVAL = ['barco', 'boton', 'victoria', 'huida'];
@@ -61,6 +61,17 @@ export function validarEventos(eventos: readonly Evento[]): string[] {
   }
   for (const evento of eventos) {
     errores.push(...validarEvento(evento));
+  }
+  // "empezarEn": el paso tiene que existir en el evento al que se salta (si ese evento ya está escrito).
+  const porId = new Map(eventos.map(e => [e.id, e]));
+  for (const evento of eventos) {
+    recorrer(evento.pasos, valor => {
+      if (!esObjeto(valor) || typeof valor['empezarEn'] !== 'string' || typeof valor['evento'] !== 'string') return;
+      const destino = porId.get(valor['evento']);
+      if (destino && !(valor['empezarEn'] in destino.pasos)) {
+        errores.push(`${evento.id}: "empezarEn": el paso "${valor['empezarEn']}" no existe en "${destino.id}".`);
+      }
+    });
   }
   return errores;
 }
@@ -245,6 +256,7 @@ function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): st
   }
   const errores: string[] = [...camposQueSobran(siTiene, ['id', 'si', 'no'], donde)];
   for (const id of ids) {
+    if (id === SIN_SITIO_PARA_ISLA) continue;
     if (id.startsWith(PREFIJO_BANDERA)) {
       if (!/^[a-z0-9_]+$/.test(id.slice(PREFIJO_BANDERA.length))) errores.push(`${donde}: "${id}" debe ser "bandera:" y el nombre de la bandera en minúsculas con guiones bajos.`);
     } else if (id.startsWith(PREFIJO_AGOTADO)) {
@@ -292,6 +304,9 @@ function validarRama(rama: Objeto, donde: string, contexto: Contexto, conCampos:
 
   if (rama['tiradaOculta'] !== undefined && (rama['tiradaOculta'] !== true || rama['evento'] === undefined)) {
     errores.push(`${donde}: "tiradaOculta" solo puede ser true y solo sirve con "evento" (la tirada de ese evento se tira sola).`);
+  }
+  if (rama['empezarEn'] !== undefined && (typeof rama['empezarEn'] !== 'string' || rama['evento'] === undefined)) {
+    errores.push(`${donde}: "empezarEn" es el nombre de un paso y solo sirve con "evento".`);
   }
   if (rama['desviar'] !== undefined) {
     const desviar = rama['desviar'];
@@ -401,14 +416,14 @@ function validarRequisitos(requiere: unknown, donde: string, contexto: Contexto)
   for (const [clave, valor] of Object.entries(requiere)) {
     if (!(REQUISITOS as readonly string[]).includes(clave)) {
       errores.push(`${donde}: el requisito "${clave}" no existe (válidos: ${REQUISITOS.join(', ')}).`);
-    } else if (clave === 'sinObjeto' && (typeof valor !== 'string' || !OBJETOS.some(o => o.id === valor))) {
-      errores.push(`${donde}: el objeto "${String(valor)}" de "sinObjeto" no existe en el catálogo de objetos (data/objetos.json).`);
+    } else if ((clave === 'sinObjeto' || clave === 'cabeObjeto') && (typeof valor !== 'string' || !OBJETOS.some(o => o.id === valor))) {
+      errores.push(`${donde}: el objeto "${String(valor)}" de "${clave}" no existe en el catálogo de objetos (data/objetos.json).`);
     } else if (clave === 'puedeSubir' && valor !== 'fuerza' && valor !== 'ingenio') {
       errores.push(`${donde}: "puedeSubir" debe ser "fuerza" o "ingenio".`);
     } else if (clave === 'noLleno' && valor !== 'tripulacion' && valor !== 'comida') {
       errores.push(`${donde}: "noLleno" debe ser "tripulacion" o "comida".`);
-    } else if (clave === 'sinCondicion' && (typeof valor !== 'string' || !CONDICIONES.some(c => c.id === valor))) {
-      errores.push(`${donde}: la condición "${String(valor)}" de "sinCondicion" no existe en data/condiciones.json.`);
+    } else if ((clave === 'sinCondicion' || clave === 'conCondicion') && (typeof valor !== 'string' || !CONDICIONES.some(c => c.id === valor))) {
+      errores.push(`${donde}: la condición "${String(valor)}" de "${clave}" no existe en data/condiciones.json.`);
     } else if (clave === 'comida' && (!Number.isInteger(valor) || (valor as number) < 1)) {
       errores.push(`${donde}: "comida" debe ser un número entero mayor que 0.`);
     } else if (clave === 'famaMaxima' && (!Number.isInteger(valor) || (valor as number) < 0)) {
@@ -479,6 +494,19 @@ function validarTirada(tirada: unknown, donde: string, contexto: Contexto): stri
   if (!Array.isArray(filas) || filas.length === 0) {
     errores.push(`${donde}: no tiene filas.`);
     return errores;
+  }
+
+  // Lista del amuleto del destino (7-dic): cada fila tiene que decir algo, o saldría "no pasa nada".
+  const conAmuleto = tirada['oculta'] !== true && tirada['sinAmuletoDelDestino'] !== true;
+  for (const fila of filas) {
+    if (!esObjeto(fila)) continue;
+    if (fila['resumen'] !== undefined && !esTexto(fila['resumen'])) {
+      errores.push(`${donde}, fila ${String(fila['min'])}: "resumen" debe ser un texto.`);
+    }
+    const diceAlgo = ['texto', 'evento', 'llamar', 'efectos', 'resumen'].some(c => fila[c] !== undefined);
+    if (conAmuleto && !diceAlgo) {
+      errores.push(`${donde}, fila ${String(fila['min'])}: sin texto, evento ni efectos necesita "resumen" (lo que se ve al elegir con el amuleto del destino), o la tirada "sinAmuletoDelDestino".`);
+    }
   }
 
   const buenas: { min: number; max: number }[] = [];

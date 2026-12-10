@@ -31,7 +31,7 @@
               {
                 "tipo": "poner_condicion",
                 "condicion": "mapa_misterioso",
-                "evento": "cofre"
+                "evento": "cofre_del_mapa"
               }
             ]
           },
@@ -78,7 +78,18 @@
     },
     "leyenda": {
       "siTiene": {
-        "id": "bandera:leyendas_del_mapa_agotadas",
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "paso": "leyenda_hay_ciudad"
+        },
+        "no": {
+          "paso": "cual_leyenda"
+        }
+      }
+    },
+    "leyenda_hay_ciudad": {
+      "siTiene": {
+        "id": "bandera:isla_misteriosa_en_el_mapa",
         "si": {
           "paso": "descifrar"
         },
@@ -109,80 +120,34 @@
       }
     },
     "ciudad": {
-      "siTiene": {
-        "id": "bandera:isla_misteriosa_en_el_mapa",
-        "si": {
-          "efectos": [
-            {
-              "tipo": "poner_condicion",
-              "condicion": "mapa_misterioso",
-              "evento": "ciudad_perdida",
-              "rasgoAlDescubrir": "ciudad_perdida"
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "ciudad_perdida_en_el_mapa"
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "leyendas_del_mapa_agotadas"
-            }
-          ]
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "mapa_misterioso",
+          "evento": "ciudad_perdida",
+          "rasgoAlDescubrir": "ciudad_perdida",
+          "sinCosta": true
         },
-        "no": {
-          "efectos": [
-            {
-              "tipo": "poner_condicion",
-              "condicion": "mapa_misterioso",
-              "evento": "ciudad_perdida",
-              "rasgoAlDescubrir": "ciudad_perdida"
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "ciudad_perdida_en_el_mapa"
-            }
-          ]
+        {
+          "tipo": "bandera",
+          "bandera": "ciudad_perdida_en_el_mapa"
         }
-      }
+      ]
     },
     "isla": {
-      "siTiene": {
-        "id": "bandera:ciudad_perdida_en_el_mapa",
-        "si": {
-          "efectos": [
-            {
-              "tipo": "poner_condicion",
-              "condicion": "mapa_misterioso",
-              "evento": "isla_misteriosa",
-              "rasgoAlDescubrir": "isla_misteriosa",
-              "enMarAbierto": true
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "isla_misteriosa_en_el_mapa"
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "leyendas_del_mapa_agotadas"
-            }
-          ]
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "mapa_misterioso",
+          "evento": "isla_misteriosa",
+          "rasgoAlDescubrir": "isla_misteriosa",
+          "enMarAbierto": true
         },
-        "no": {
-          "efectos": [
-            {
-              "tipo": "poner_condicion",
-              "condicion": "mapa_misterioso",
-              "evento": "isla_misteriosa",
-              "rasgoAlDescubrir": "isla_misteriosa",
-              "enMarAbierto": true
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "isla_misteriosa_en_el_mapa"
-            }
-          ]
+        {
+          "tipo": "bandera",
+          "bandera": "isla_misteriosa_en_el_mapa"
         }
-      }
+      ]
     }
   }
 }

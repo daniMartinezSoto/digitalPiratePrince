@@ -8,7 +8,7 @@ import { rasgoEn } from '../mapa/sitio-actual';
 import { ponerTrampaOculta } from '../dados/trampa-oculta';
 import { crearPartida } from '../partida/crear-partida';
 import { esAgua } from '../turno/lugar';
-import { elegirOpcion, lanzarEventos, tirarDadosDelEvento, vistaDelEvento, type ResultadoMotor } from './motor';
+import { continuarEvento, elegirOpcion, lanzarEventos, tirarDadosDelEvento, usarAmuletoDelDestino, vistaDelEvento, type ResultadoMotor } from './motor';
 
 // ¡PERDIDOS! (E013), decidido por el autor el 2-dic:
 //   1d6 (+1 con cartógrafo): 1 toda la comida y la próxima acción · 2 −10 de comida y la próxima acción ·
@@ -92,6 +92,12 @@ describe('¡perdidos! (E013)', () => {
   describe('5-6: la visión de una isla', () => {
     const vision = (e: Estado) => tirar(lanzar(e), 5);
 
+    it('con el amuleto del destino, el 5 y el 6 dicen qué son (no "no pasa nada", 7-dic)', () => {
+      const r = elegirOpcion(vision(enAltaMar({ inventario: [{ id: 'amuleto_del_destino', usosRestantes: 1 }] })).estado, 0, new Dados(1));
+      const resultados = vistaDelEvento(usarAmuletoDelDestino(r.estado, new Dados(1)).estado)!.resultados!;
+      expect(resultados.map(x => x.resumen)).toEqual([undefined, undefined, 'Tierra: la isla es real', 'La isla misteriosa surge de la bruma (si ya existe, como el 5)']);
+    });
+
     it('dejarla pasar: la niebla se disipa y no pasa nada', () => {
       const e = enAltaMar();
       const r = elegirOpcion(vision(e).estado, 1, new Dados(1));
@@ -107,7 +113,10 @@ describe('¡perdidos! (E013)', () => {
 
     it('con un 5: tierra a la vista (E028)', () => {
       const r = elegirConDado(vision(enAltaMar()), 0, 5);
-      expect(r.estado.mundo.pilaEventos[0].siguiente).toMatchObject({ evento: 'tierra' });
+      expect(r.estado.mundo.pilaEventos[0].siguiente).toEqual({ tipo: 'evento', evento: 'tierra', empezarEn: 'acercarse' });
+      // Sin la presentación de tierra a la vista ("Tus cálculos eran incorrectos..."): perdidos ya ha contado la isla.
+      const enTierra = continuarEvento(r.estado, new Dados(1));
+      expect(JSON.stringify(vistaDelEvento(enTierra.estado))).not.toContain('Tus cálculos');
     });
 
     it('con un 6: la isla misteriosa surge al lado, en mar abierto; al desembarcar saltará E025', () => {
@@ -136,10 +145,33 @@ describe('¡perdidos! (E013)', () => {
       expect(con6.estado.mundo.pilaEventos[0].siguiente).toMatchObject({ evento: 'islote' });
     });
 
-    it('con la ciudad perdida ya en la partida, la isla agota las leyendas del mapa misterioso', () => {
+    it('el islote ya no pregunta si te acercas: empieza explorándolo, con su 2d6 hecho (7-dic)', () => {
+      const r = elegirConDado(vision(enAltaMar({}, { evento_veces_tierra: 3 })), 0, 5);
+      expect(r.estado.mundo.pilaEventos[0].siguiente).toEqual({ tipo: 'evento', evento: 'islote', empezarEn: 'explorar' });
+      const dados = new Dados(1);
+      ponerTrampaOculta(dados, 11);
+      const enElIslote = continuarEvento(r.estado, dados);
+      expect(enElIslote.estado.mundo.pilaEventos.at(-1)!.evento).toBe('islote');
+      expect(vista(enElIslote).opciones!.map(o => o.texto)).toEqual(['Volver al barco y zarpar', 'Seguir explorando (pierdes la próxima acción)']);
+    });
+
+    it('con la ciudad perdida ya en la partida, la isla surge igual (y el mapa misterioso ya no dará leyendas)', () => {
       const e = enAltaMar({}, { ciudad_perdida_en_el_mapa: true });
       const r = elegirConDado(vision(e), 0, 6);
-      expect(r.estado.mundo.banderas['leyendas_del_mapa_agotadas']).toBe(true);
+      expect(r.estado.mundo.banderas['isla_misteriosa_en_el_mapa']).toBe(true);
+    });
+
+    it('sin sitio para una isla a tu lado, el 5 y el 6 llevan al islote (no a un espejismo) y no gastan "tierra a la vista" (7-dic)', () => {
+      const base = enAltaMar();
+      const mapa = mapaDeLaPartida(base);
+      // Todas las vecinas ocupadas por marcas de evento: ninguna vale para una isla nueva.
+      const ocupadas = vecinas(mapa, base.mundo.posicion).map(c => ({ col: c.col, fila: c.fila, tipo: 'evento' as const, evento: 'cofre' }));
+      const e: Estado = { ...base, mundo: { ...base.mundo, marcas: [...base.mundo.marcas, ...ocupadas] } };
+      for (const dado of [5, 6]) {
+        const r = elegirConDado(vision(e), 0, dado);
+        expect(r.estado.mundo.pilaEventos[0].siguiente).toEqual({ tipo: 'evento', evento: 'islote', empezarEn: 'explorar' });
+        expect(r.estado.mundo.banderas['isla_misteriosa_en_el_mapa']).toBeUndefined();
+      }
     });
   });
 });

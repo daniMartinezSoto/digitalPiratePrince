@@ -98,7 +98,7 @@ export type ResultadoEnElLocal =
  */
 export type Siguiente =
   | { tipo: 'paso'; paso: string; pausa?: boolean }
-  | { tipo: 'evento'; evento: string; tiradaOculta?: boolean }
+  | { tipo: 'evento'; evento: string; tiradaOculta?: boolean; empezarEn?: string }
   | { tipo: 'llamar'; eventos: string[]; despues: Siguiente }
   | { tipo: 'repetir' }
   | { tipo: 'fin' };
@@ -149,6 +149,10 @@ export interface MarcoEvento {
   // Lo pone el motor solo, para cualquier objeto de cualquier evento; también una acción (explorar unas
   // ruinas...) con el evento "objeto_sin_sitio", que solo sirve para esto.
   objetoSinSitio?: string;
+
+  // Eventos que vienen con ese objeto y que solo pasan si lo coges (el ídolo dorado de las ruinas trae
+  // su maldición, E049 → E022: si lo dejas estar, no te maldice). Se juegan tras "Cogerlo".
+  alCogerlo?: string[];
 
   // true = la primera tirada de este evento se tira sola, sin enseñarla (el 2 del tesoro mágico: "pensabas
   // que era mágico, pero no" → un tesoro normal, sin otra tirada que ver). Se borra al usarla.

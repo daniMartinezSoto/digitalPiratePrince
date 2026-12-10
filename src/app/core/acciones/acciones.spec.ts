@@ -422,6 +422,16 @@ describe('reposar (la acción de pasar el día recuperándose)', () => {
       expect(conVinculo).toEqual({ accion: 'reposar', disponible: true });
     });
 
+    it('en una aldea amiga se puede reposar aunque no tengas vínculo nativo; en otra aldea, no (7-dic)', () => {
+      const base = estadoCon();
+      const amiga: Estado = { ...base, mundo: { ...base.mundo, marcas: [...base.mundo.marcas, { col: 4, fila: 4, tipo: 'aldea_amiga' }] } };
+      const aqui = { lugar: 'aldea' as const, hex: { col: 4, fila: 4 } };
+      expect(accionesDisponibles(amiga, aqui).find(a => a.accion === 'reposar')).toEqual({ accion: 'reposar', disponible: true });
+      expect(reposar(amiga, aqui, new Dados(1)).estado.jugador.vida).toBe(10 + AJUSTES.curaAlReposar);
+      const otra = { lugar: 'aldea' as const, hex: { col: 5, fila: 4 } };
+      expect(accionesDisponibles(amiga, otra).find(a => a.accion === 'reposar')).toMatchObject({ disponible: false, motivo: 'sin_vinculo_nativo' });
+    });
+
     it('en un sitio seguro no se gasta ningún dado', () => {
       const dados = new Dados(3);
       const estadoInicial = dados.obtenerEstado();

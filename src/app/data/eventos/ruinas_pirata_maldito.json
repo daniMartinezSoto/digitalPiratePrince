@@ -1,0 +1,30 @@
+{
+  "id": "ruinas_pirata_maldito",
+  "titulo": "El guardián de las ruinas",
+  "libro": "E078",
+  "pasos": {
+    "inicio": {
+      "texto": "En lo más hondo de las ruinas, un pirata muerto viviente monta guardia junto a un cofre. Al verte, desenvaina.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_maldito"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al pirata maldito",
+        "victoria": {
+          "llamar": "botin_pirata_maldito",
+          "paso": "cofre"
+        },
+        "huida": {
+          "texto": "Sales de las ruinas a toda prisa. El cofre tendrá que esperar."
+        }
+      }
+    },
+    "cofre": {
+      "texto": "Ya nadie guarda el cofre.",
+      "evento": "cofre"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "esqueletos",
+  "titulo": "Dos esqueletos escondidos",
+  "libro": "E053",
+  "pasos": {
+    "inicio": {
+      "texto": "En una cámara de las ruinas yacen dos esqueletos, uno junto al otro.",
+      "llamar": "esqueleto",
+      "paso": "segundo"
+    },
+    "segundo": {
+      "texto": "Queda el otro esqueleto.",
+      "llamar": "esqueleto"
+    }
+  }
+}

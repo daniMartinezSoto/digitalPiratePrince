@@ -8,6 +8,8 @@ import { resolverConSubtablas } from '../tablas/rangos/resolver-tabla';
 import type { Sitio } from './accion';
 import { accionesDisponibles } from './acciones-disponibles';
 import { investigarNaufragio, registrarRuinas } from './explorar';
+import { cogerObjetoDelEvento, continuarEvento, dejarObjetoDelEvento, vistaDelEvento } from '../eventos/motor';
+import { tirarObjeto } from '../objetos/tirar-objeto';
 
 // INVESTIGAR NAUFRAGIO y REGISTRAR RUINAS (paso 12 del Sprint 6). Semillas comprobadas:
 //   naufragio (1d6 y, si toca, el 1d6 de "el hogar de alguien"): 7 → 1 · 14 → 3 · 1 → 4 y luego 1 · 4 → 6.
@@ -90,6 +92,24 @@ describe('registrar ruinas', () => {
 
     expect(estado.jugador.inventario).toEqual([{ id: 'idolo_dorado' }]);
     expect(eventos).toEqual(['maldicion']);
+  });
+
+  it('3 sin sitio para el ídolo: "No te cabe", y la maldición solo si lo coges (6-dic)', () => {
+    const lleno = estadoCon({ inventario: Array.from({ length: 6 }, () => ({ id: 'bigote_falso' })) });
+    const { estado, eventos } = registrarRuinas(lleno, EN_LAS_RUINAS, new Dados(12));
+    expect(eventos).toEqual([]); // la maldición espera
+    expect(vistaDelEvento(estado)?.objetoSinSitio).toEqual({ objeto: 'idolo_dorado', faltan: 4 });
+
+    // Lo dejas estar: ni ídolo ni maldición.
+    expect(dejarObjetoDelEvento(estado, new Dados(1)).estado.mundo.pilaEventos).toEqual([]);
+
+    // Haces sitio y lo coges: tras leerlo, llega la maldición.
+    let conSitio = estado;
+    for (let i = 0; i < 4; i++) conSitio = tirarObjeto(conSitio, 0, new Dados(1)).estado;
+    const cogido = cogerObjetoDelEvento(conSitio, new Dados(1)).estado;
+    expect(cogido.jugador.inventario.map(o => o.id)).toContain('idolo_dorado');
+    const tras = continuarEvento(cogido, new Dados(1)).estado;
+    expect(tras.mundo.pilaEventos.map(m => m.evento)).toContain('maldicion');
   });
 
   it('4: dos esqueletos (un evento pendiente)', () => {

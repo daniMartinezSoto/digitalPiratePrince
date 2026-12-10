@@ -42,6 +42,21 @@ describe('dormir en la aldea: convencer a los nativos', () => {
     expect(noche.amigoDeLaAldea).toBeUndefined();
   });
 
+  it('si al hacerte amigo ya tienes otras dos aldeas amigas, +1 de fama una vez (7-dic)', () => {
+    const base = deNoche();
+    const conMarcas: Estado = {
+      ...base,
+      mundo: {
+        ...base.mundo,
+        marcas: [{ col: 0, fila: 0, tipo: 'aldea_amiga' }, { col: 1, fila: 0, tipo: 'aldea_amiga' }, { col: 10, fila: 10, tipo: 'nativos_convencidos' }],
+      },
+    };
+    const noche = descansar(conMarcas, 'convencer_nativos', 'aldea', new Dados(7), undefined, ALDEA);
+    expect(noche.amigoDeLaAldea).toBe(true);
+    expect(noche.estado.jugador.fama).toBe(base.jugador.fama + 1);
+    expect(noche.cambios).toContainEqual(expect.objectContaining({ tipo: 'recurso', recurso: 'fama', motivo: 'tres_aldeas_amigas' }));
+  });
+
   it('si los convences por segunda vez en la misma aldea, te haces su amigo: desde entonces duermes allí gratis y sin chequeo', () => {
     const primera = descansar(deNoche(), 'convencer_nativos', 'aldea', new Dados(7), undefined, ALDEA);
     const segundaNoche: Estado = { ...primera.estado, mundo: { ...primera.estado.mundo, fase: 'descanso' } };

@@ -36,6 +36,7 @@
           {
             "min": 5,
             "max": 5,
+            "resumen": "Una carta de la hija del gobernador",
             "paso": "la_hija"
           },
           {

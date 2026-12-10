@@ -1,0 +1,12 @@
+{
+  "id": "ruinas_mas_antiguas",
+  "titulo": "Ruinas antiguas",
+  "libro": "E040",
+  "pasos": {
+    "inicio": {
+      "texto": "Bajo los escombros que estabas registrando descubres un pasadizo que baja hacia una parte aún más antigua de las ruinas. Jeroglíficos misteriosos cubren las paredes.",
+      "evento": "ruinas",
+      "empezarEn": "idolo"
+    }
+  }
+}

@@ -189,12 +189,16 @@ describe('la tabla de aldeas', () => {
     expect(tirada?.modificador).toBe(1);
   });
 
-  it('3-4: tabú sagrado (evento pendiente)', () => {
-    expect(buscarInformacion(estadoCon(), EN_ALDEA, 0, new Dados(SALE[3])).eventos).toEqual(['tabu_sagrado']);
+  it('3-6: tabú sagrado (7-dic: ampliado de 3-4 a 3-6)', () => {
+    for (const total of [3, 4, 5, 6] as const) {
+      expect(buscarInformacion(estadoCon(), EN_ALDEA, 0, new Dados(SALE[total])).eventos).toEqual(['tabu_sagrado']);
+    }
   });
 
-  it('7: el niño curioso deja amigos en la aldea', () => {
-    expect(buscarInformacion(estadoCon(), EN_ALDEA, 0, new Dados(SALE[7])).estado.mundo.marcas).toEqual([{ col: 10, fila: 10, tipo: 'amigos' }]);
+  it('7: nadie entiende tu idioma (7-dic: el niño curioso ya no está en la tabla de aldeas)', () => {
+    const r = buscarInformacion(estadoCon(), EN_ALDEA, 0, new Dados(SALE[7]));
+    expect(r.estado.mundo.marcas).toEqual([]);
+    expect(r.eventos).toEqual([]);
   });
 
   it('9: la curandera os cura 1d6 a todos (una tirada)', () => {
@@ -206,20 +210,8 @@ describe('la tabla de aldeas', () => {
     expect(cambios.some(c => c.tipo === 'resistencia_seguidor')).toBe(true);
   });
 
-  it('12-13: fiesta de bienvenida: hoy come gratis y esta noche duerme en la aldea gratis y sin eventos', () => {
-    const { estado } = buscarInformacion(estadoCon({ comida: 3 }), EN_ALDEA, 0, new Dados(SALE[13]));
-    expect(estado.mundo.comidaGratis).toBe(true);
-    expect(opcionesDeComida(estado, 'aldea').invitado).toBe(true);
-
-    const comida = comer(estado, 'invitado', 'aldea', new Dados(1));
-    expect(comida.haComido).toBe(true);
-    expect(comida.estado.jugador.comida).toBe(3);
-
-    expect(opcionesDeDescanso(comida.estado, 'aldea')).toEqual([{ eleccion: 'techo_todos', precio: 0, alcanzaElOro: true }]);
-    const noche = descansar(comida.estado, 'techo_todos', 'aldea', new Dados(1));
-    expect(noche.eventos).toEqual([]);
-    expect(noche.haDormidoGenial).toBeDefined();
-    expect(noche.estado.mundo).toMatchObject({ comidaGratis: false, nochePagada: false, dia: 2 });
+  it('12-13: los nativos te ofrecen un trueque (7-dic: en lugar de la fiesta de bienvenida)', () => {
+    expect(buscarInformacion(estadoCon(), EN_ALDEA, 0, new Dados(SALE[13])).eventos).toEqual(['trueque']);
   });
 
   it('sin fiesta, "invitado" no se puede elegir', () => {

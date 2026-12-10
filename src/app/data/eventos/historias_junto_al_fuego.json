@@ -1,0 +1,19 @@
+{
+  "id": "historias_junto_al_fuego",
+  "titulo": "Historias junto al fuego",
+  "pasos": {
+    "inicio": {
+      "texto": "Al calor de la hoguera, los ancianos de la aldea cuentan viejas historias. Una de ellas habla de unas ruinas olvidadas, no muy lejos de aquí, donde dicen que los antiguos escondieron sus tesoros… y sus maldiciones.",
+      "efectos": [
+        {
+          "tipo": "poner_lugar",
+          "rasgo": "ruinas",
+          "distancia": [
+            2,
+            4
+          ]
+        }
+      ]
+    }
+  }
+}

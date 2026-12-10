@@ -32,6 +32,22 @@ import tierra from '../../data/eventos/tierra.json';
 import perdidos from '../../data/eventos/perdidos.json';
 import islote from '../../data/eventos/islote.json';
 import naufragoDelIslote from '../../data/eventos/naufrago_del_islote.json';
+import cofreDelMapa from '../../data/eventos/cofre_del_mapa.json';
+import caceria from '../../data/eventos/caceria.json';
+import tabuSagrado from '../../data/eventos/tabu_sagrado.json';
+import historiasJuntoAlFuego from '../../data/eventos/historias_junto_al_fuego.json';
+import trueque from '../../data/eventos/trueque.json';
+import esqueleto from '../../data/eventos/esqueleto.json';
+import esqueletos from '../../data/eventos/esqueletos.json';
+import restosAntiguos from '../../data/eventos/restos_antiguos.json';
+import botinPirataMaldito from '../../data/eventos/botin_pirata_maldito.json';
+import pirataMaldito from '../../data/eventos/pirata_maldito.json';
+import ruinasPirataMaldito from '../../data/eventos/ruinas_pirata_maldito.json';
+import piratasEsqueleto from '../../data/eventos/piratas_esqueleto.json';
+import barcoMaldito from '../../data/eventos/barco_maldito.json';
+import cueva from '../../data/eventos/cueva.json';
+import ruinas from '../../data/eventos/ruinas.json';
+import ruinasMasAntiguas from '../../data/eventos/ruinas_mas_antiguas.json';
 import objetoSinSitio from '../../data/eventos/objeto_sin_sitio.json';
 import elMal from '../../data/eventos/el_mal.json';
 import escorbuto from '../../data/eventos/escorbuto.json';
@@ -72,7 +88,7 @@ export const EVENTOS: readonly Evento[] = [
   mapaMisterioso as Evento, islaAvistada as Evento,
   // Sprint 12, bloque 4 (mar con mapa)
   vientosFuertes as Evento, vientosFavorables as Evento, tierra as Evento, perdidos as Evento,
-  islote as Evento, naufragoDelIslote as Evento,
+  islote as Evento, naufragoDelIslote as Evento, cofreDelMapa as Evento, caceria as Evento, tabuSagrado as Evento, historiasJuntoAlFuego as Evento, trueque as Evento, esqueleto as Evento, esqueletos as Evento, restosAntiguos as Evento, botinPirataMaldito as Evento, pirataMaldito as Evento, ruinasPirataMaldito as Evento, piratasEsqueleto as Evento, barcoMaldito as Evento, cueva as Evento, ruinas as Evento, ruinasMasAntiguas as Evento,
   // "No te cabe" de las acciones (registrar ruinas...): ver core/eventos/objeto-sin-sitio.ts (6-dic)
   objetoSinSitio as Evento,
   // Los que ponen una condición (si ya la tienes, empeora: −1d6 de tripulación; 27-nov)

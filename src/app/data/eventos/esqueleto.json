@@ -1,0 +1,80 @@
+{
+  "id": "esqueleto",
+  "titulo": "Esqueleto escondido",
+  "libro": "E053",
+  "pasos": {
+    "inicio": {
+      "texto": "Ves un esqueleto semioculto, aferrado a algo. Hay algo en él que no te gusta: está demasiado entero, como si los años no lo hubieran tocado.",
+      "opciones": [
+        {
+          "texto": "Registrarlo",
+          "paso": "registrar"
+        },
+        {
+          "texto": "Dejarlo en paz",
+          "paso": "dejarlo"
+        }
+      ]
+    },
+    "registrar": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Registrar el esqueleto",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "texto": "Al tocarlo, un fulgor esmeralda brilla en sus cuencas vacías. El esqueleto se levanta y se lanza a por ti.",
+            "paso": "pelea"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Entre sus huesos encuentras un papel amarillento: un viejo mapa.",
+            "evento": "mapa_misterioso"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "saltarSiTiene": "amuleto_kalinago",
+            "texto": "Es el esqueleto de un nativo. Junto a él, un amuleto kalinago.",
+            "efectos": [
+              {
+                "tipo": "ganar_objeto",
+                "objeto": "amuleto_kalinago"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Entre sus pertenencias encuentras algo de valor.",
+            "evento": "tesoro"
+          }
+        ]
+      }
+    },
+    "pelea": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "esqueleto"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte al esqueleto",
+        "victoria": {
+          "texto": "El esqueleto se desmorona en un montón de huesos. Entre ellos brilla algo.",
+          "evento": "tesoro"
+        },
+        "huida": {
+          "texto": "Echas a correr y no miras atrás hasta que dejas de oír el traqueteo de sus huesos."
+        }
+      }
+    },
+    "dejarlo": {
+      "texto": "Hay cosas que es mejor no tocar. Sigues tu camino."
+    }
+  }
+}

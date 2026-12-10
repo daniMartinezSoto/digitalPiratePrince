@@ -1,0 +1,342 @@
+{
+  "id": "trueque",
+  "titulo": "Trueque",
+  "pasos": {
+    "inicio": {
+      "texto": "Unos nativos se acercan con algo envuelto en hojas de palma: un hallazgo de la playa o de la selva. No quieren tu oro. Lo que les falta es comida.",
+      "tirada": {
+        "dado": "2d6",
+        "boton": "¿Qué te ofrecen?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 2,
+            "max": 3,
+            "paso": "amuleto_kalinago"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "paso": "estoque"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "paso": "lanza_kalinago"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "bomba_de_humo"
+          },
+          {
+            "min": 7,
+            "max": 7,
+            "paso": "ropajes_de_pirata"
+          },
+          {
+            "min": 8,
+            "max": 8,
+            "paso": "kit_de_tahur"
+          },
+          {
+            "min": 9,
+            "max": 9,
+            "paso": "tienda_de_campana"
+          },
+          {
+            "min": 10,
+            "max": 10,
+            "paso": "mapa_misterioso"
+          },
+          {
+            "min": 11,
+            "max": 11,
+            "paso": "kit_de_reparaciones"
+          },
+          {
+            "min": 12,
+            "max": 12,
+            "paso": "pistola_de_chispa"
+          }
+        ]
+      }
+    },
+    "amuleto_kalinago": {
+      "texto": "Te ofrecen: Amuleto kalinago. A cambio, piden 20 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (20 de comida)",
+          "requiere": {
+            "comida": 20,
+            "cabeObjeto": "amuleto_kalinago"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "amuleto_kalinago"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -20
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "estoque": {
+      "texto": "Te ofrecen: Estoque de calidad suprema. A cambio, piden 20 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (20 de comida)",
+          "requiere": {
+            "comida": 20,
+            "cabeObjeto": "estoque"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "estoque"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -20
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "lanza_kalinago": {
+      "texto": "Te ofrecen: Lanza kalinago. A cambio, piden 18 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (18 de comida)",
+          "requiere": {
+            "comida": 18,
+            "cabeObjeto": "lanza_kalinago"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "lanza_kalinago"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -18
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "bomba_de_humo": {
+      "texto": "Te ofrecen: Bomba de humo. A cambio, piden 15 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (15 de comida)",
+          "requiere": {
+            "comida": 15,
+            "cabeObjeto": "bomba_de_humo"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "bomba_de_humo"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -15
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "ropajes_de_pirata": {
+      "texto": "Te ofrecen: Ropajes de pirata profesional. A cambio, piden 15 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (15 de comida)",
+          "requiere": {
+            "comida": 15,
+            "cabeObjeto": "ropajes_de_pirata"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "ropajes_de_pirata"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -15
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "kit_de_tahur": {
+      "texto": "Te ofrecen: Kit de tahúr. A cambio, piden 15 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (15 de comida)",
+          "requiere": {
+            "comida": 15,
+            "cabeObjeto": "kit_de_tahur"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "kit_de_tahur"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -15
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "tienda_de_campana": {
+      "texto": "Te ofrecen: Tienda de campaña. A cambio, piden 18 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (18 de comida)",
+          "requiere": {
+            "comida": 18,
+            "cabeObjeto": "tienda_de_campana"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "tienda_de_campana"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -18
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "mapa_misterioso": {
+      "texto": "Te ofrecen: Mapa misterioso. A cambio, piden 20 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (20 de comida)",
+          "requiere": {
+            "comida": 20,
+            "cabeObjeto": "mapa_misterioso"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "mapa_misterioso"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -20
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "kit_de_reparaciones": {
+      "texto": "Te ofrecen: Kit de cabos, tablones y herramientas. A cambio, piden 20 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (20 de comida)",
+          "requiere": {
+            "comida": 20,
+            "cabeObjeto": "kit_de_reparaciones"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "kit_de_reparaciones"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -20
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "pistola_de_chispa": {
+      "texto": "Te ofrecen: Pistola de chispa. A cambio, piden 20 de comida.",
+      "opciones": [
+        {
+          "texto": "Aceptar el trato (20 de comida)",
+          "requiere": {
+            "comida": 20,
+            "cabeObjeto": "pistola_de_chispa"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "pistola_de_chispa"
+            },
+            {
+              "tipo": "comida",
+              "cantidad": -20
+            }
+          ],
+          "paso": "trato"
+        },
+        {
+          "texto": "Rechazarlo",
+          "paso": "rechazo"
+        }
+      ]
+    },
+    "trato": {
+      "texto": "Cerráis el trato. Los nativos se marchan cargados de provisiones, encantados con el cambio."
+    },
+    "rechazo": {
+      "texto": "Niegas con la cabeza. Los nativos se encogen de hombros y se llevan su hallazgo de vuelta a la aldea."
+    }
+  }
+}

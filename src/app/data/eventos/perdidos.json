@@ -101,36 +101,27 @@
           {
             "min": 5,
             "max": 5,
+            "resumen": "Tierra: la isla es real",
             "paso": "tierra_o_islote"
           },
           {
             "min": 6,
             "max": 6,
             "saltarSiTiene": "bandera:isla_misteriosa_en_el_mapa",
+            "resumen": "La isla misteriosa surge de la bruma (si ya existe, como el 5)",
             "paso": "isla_misteriosa"
           }
         ]
       }
     },
     "isla_misteriosa": {
-      "texto": "De la bruma surge una isla cubierta de selva espesa, rodeada de un silencio extraño...",
       "siTiene": {
-        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "id": "sin_sitio_para_isla",
         "si": {
-          "efectos": [
-            {
-              "tipo": "crear_isla",
-              "rasgo": "isla_misteriosa",
-              "evento": "isla_misteriosa",
-              "bandera": "isla_misteriosa_en_el_mapa"
-            },
-            {
-              "tipo": "bandera",
-              "bandera": "leyendas_del_mapa_agotadas"
-            }
-          ]
+          "paso": "tierra_o_islote"
         },
         "no": {
+          "texto": "De la bruma surge una isla cubierta de selva espesa, rodeada de un silencio extraño...",
           "efectos": [
             {
               "tipo": "crear_isla",
@@ -147,14 +138,19 @@
     },
     "tierra_o_islote": {
       "siTiene": {
-        "id": "agotado:tierra",
+        "id": [
+          "agotado:tierra",
+          "sin_sitio_para_isla"
+        ],
         "si": {
           "texto": "No era un sueño, aunque la isla resulta ser poco más que un islote perdido en el océano.",
-          "evento": "islote"
+          "evento": "islote",
+          "empezarEn": "explorar"
         },
         "no": {
           "texto": "No era un sueño: la isla sigue ahí cuando os acercáis.",
-          "evento": "tierra"
+          "evento": "tierra",
+          "empezarEn": "acercarse"
         }
       }
     },

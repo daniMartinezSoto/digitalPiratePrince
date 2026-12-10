@@ -72,11 +72,12 @@ function explorar(estado: Estado, sitio: Sitio, accion: IdExploracion, dados: Da
 
   const resultados = resolverConSubtablas(obtenerTabla(exploracion.tabla), 0, dados, obtenerTabla);
   const efectos: Efecto[] = resultados.flatMap(r => r.efectos);
-  const eventos: string[] = resultados.flatMap(r => (r.evento ? [r.evento] : []));
+  // Los eventos que no salen de una fila (el tesoro mágico si ya tienes el ídolo antediluviano).
+  const otrosEventos: string[] = [];
 
   if (resultados.some(r => r.especial === 'idolo_antediluviano')) {
     if (estado.jugador.inventario.some(o => o.id === OBJETO_IDOLO_ANTEDILUVIANO)) {
-      eventos.push(EVENTO_TESORO_MAGICO);
+      otrosEventos.push(EVENTO_TESORO_MAGICO);
     } else {
       efectos.push({ tipo: 'ganar_objeto', objeto: OBJETO_IDOLO_ANTEDILUVIANO });
     }
@@ -86,8 +87,13 @@ function explorar(estado: Estado, sitio: Sitio, accion: IdExploracion, dados: Da
   const resultado = { ...aplicado, estado: conCausaDeMuerte(aplicado.estado, { tipo: 'accion', accion: accion }) };
   const marcado = conMarca(resultado.estado, exploracion.marca, sitio.hex);
   const tiradas = resultados.map(paraEnsenar);
-  // Lo que no cabe no se pierde: "Cogerlo" (haciendo sitio) o "Dejarlo estar" (6-dic).
-  const conSinSitio = conObjetosSinSitio(cerrarFaseDeAccion(marcado, dados), resultado.cambios);
+  // Lo que no cabe no se pierde: "Cogerlo" (haciendo sitio) o "Dejarlo estar" (6-dic). El evento de la
+  // misma fila que el objeto (la maldición del ídolo dorado, E049 → E022) solo pasa si lo coges.
+  const noCupo = new Set(resultado.cambios.flatMap(c => (c.tipo === 'objeto_no_cabe' ? [c.objeto] : [])));
+  const daObjeto = (r: ResultadoTabla, objeto?: string) => r.efectos.some(e => e.tipo === 'ganar_objeto' && (objeto === undefined ? noCupo.has(e.objeto) : e.objeto === objeto));
+  const alCogerlo = (objeto: string) => resultados.flatMap(r => (r.evento && daObjeto(r, objeto) ? [r.evento] : []));
+  const eventos = [...resultados.flatMap(r => (r.evento && !daObjeto(r) ? [r.evento] : [])), ...otrosEventos];
+  const conSinSitio = conObjetosSinSitio(cerrarFaseDeAccion(marcado, dados), resultado.cambios, alCogerlo);
   return { estado: conSinSitio, cambios: resultado.cambios, tirada: tiradas[0], tiradas, eventos };
 }
 

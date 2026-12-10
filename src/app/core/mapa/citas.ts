@@ -20,9 +20,11 @@ import { aldeaOfendida, casillaBloqueada, rasgoEn } from './sitio-actual';
  * ninguna libre, valen las más cercanas por fuera de esa distancia que cumplan lo demás.
  * "marAbierto" (la isla misteriosa, decidido por el autor el 1-dic: es una isla): solo casillas de agua con sus 6
  * vecinas dentro del mapa y de agua, para que no quede pegada a la costa: si a esa distancia no hay, el mar abierto
- * más cercano; y si en todo el mapa no hay ninguno, se olvida esa condición.
+ * más cercano; y si en todo el mapa no hay ninguno, la lista sale vacía (quien pone la cita la olvida).
+ * "sinCosta" (la ciudad perdida, 7-dic): tierra, o agua en mar abierto; nunca agua pegada a la costa, que al
+ * descubrirla se vuelve tierra y podría cerrar un paso estrecho.
  */
-export function casillasParaCita(estado: Estado, lugar: LugarDeCita, distanciaEntre?: readonly [number, number], marAbierto = false): Coordenada[] {
+export function casillasParaCita(estado: Estado, lugar: LugarDeCita, distanciaEntre?: readonly [number, number], donde: 'cualquiera' | 'marAbierto' | 'sinCosta' = 'cualquiera'): Coordenada[] {
   const { posicion, posicionBarco, marcas } = estado.mundo;
   // Tampoco bajo tu barco (1-dic): si no, no saltaría hasta que lo movieras y volvieras.
   const libre = (c: Coordenada) => !mismaCasilla(c, posicion) && !mismaCasilla(c, posicionBarco) && !casillaBloqueada(estado, c) && !marcas.some(m => m.tipo === 'evento' && mismaCasilla(m, c));
@@ -31,7 +33,11 @@ export function casillasParaCita(estado: Estado, lugar: LugarDeCita, distanciaEn
   if (lugar === 'lejos') {
     const [minima, maxima] = distanciaEntre ?? [1, Infinity];
     const sinRasgo = casillas.filter(c => libre(c) && rasgoEn(estado, c) === undefined);
-    const enAlta = marAbierto ? sinRasgo.filter(c => enMarAbierto(mapa, c)) : sinRasgo;
+    const agua = (c: Coordenada) => esAgua(casillaEn(mapa, c.col, c.fila)!.terreno);
+    const validas =
+      donde === 'marAbierto' ? sinRasgo.filter(c => enMarAbierto(mapa, c))
+      : donde === 'sinCosta' ? sinRasgo.filter(c => !agua(c) || enMarAbierto(mapa, c))
+      : sinRasgo;
     // Las que están a esa distancia; si no hay, las más cercanas a ella (primero por dentro de la máxima, luego por fuera).
     const aEsaDistancia = (lista: Coordenada[]): Coordenada[] => {
       const dentro = lista.filter(c => distancia(c, posicion) >= minima && distancia(c, posicion) <= maxima);
@@ -40,8 +46,7 @@ export function casillasParaCita(estado: Estado, lugar: LugarDeCita, distanciaEn
       const mejor = Math.min(...lista.map(fuera));
       return lista.filter(c => fuera(c) === mejor);
     };
-    const conMar = aEsaDistancia(enAlta);
-    return conMar.length > 0 ? conMar : aEsaDistancia(sinRasgo);
+    return aEsaDistancia(validas);
   }
   return casillas.filter(c => rasgoEn(estado, c) === lugar && libre(c) && !aldeaOfendida(estado, c));
 }
@@ -75,6 +80,31 @@ export function casillasParaIslaNueva(estado: Estado): Coordenada[] {
       !casillaBloqueada(estado, c) &&
       !marcas.some(m => m.tipo === 'evento' && mismaCasilla(m, c)),
   );
+}
+
+/**
+ * Dónde puede aparecer un lugar nuevo en tierra (efecto "poner_lugar", 7-dic: las ruinas de las historias junto al
+ * fuego): una casilla de TIERRA entre distancia[0] y distancia[1] casillas de ti, sin ningún rasgo (ni ruinas, ni
+ * naufragio, ni puerto, aldea, guarida, monasterio...), sin marcas de evento (citas), no bloqueada, y nunca la tuya
+ * ni la del barco. Vacía = no hay sitio.
+ */
+export function casillasParaLugarNuevo(estado: Estado, [minima, maxima]: readonly [number, number]): Coordenada[] {
+  const { posicion, posicionBarco, marcas } = estado.mundo;
+  const mapa = mapaDeLaPartida(estado);
+  return mapa.casillas
+    .map(c => ({ col: c.col, fila: c.fila }))
+    .filter(c => {
+      const d = distancia(c, posicion);
+      return (
+        d >= minima &&
+        d <= maxima &&
+        !esAgua(casillaEn(mapa, c.col, c.fila)!.terreno) &&
+        rasgoEn(estado, c) === undefined &&
+        !mismaCasilla(c, posicionBarco) &&
+        !casillaBloqueada(estado, c) &&
+        !marcas.some(m => m.tipo === 'evento' && mismaCasilla(m, c))
+      );
+    });
 }
 
 /** El nombre de un puerto nuevo: el primero de la lista de nombres que no lleve ya otro puerto del mapa. */

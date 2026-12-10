@@ -1,0 +1,87 @@
+{
+  "id": "piratas_esqueleto",
+  "titulo": "Piratas esqueleto",
+  "libro": "E085",
+  "pasos": {
+    "inicio": {
+      "texto": "Entre la bruma emergen tres figuras desgarbadas: piratas esqueleto, armados y reanimados por algún oscuro hechizo. Algunos se levantan otra vez después de caer.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_esqueleto",
+            "cantidad": 3
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Enfrentarte a los piratas esqueleto",
+        "victoria": {
+          "paso": "botin"
+        },
+        "huida": {
+          "texto": "Te alejas a toda prisa del traqueteo de sus huesos."
+        }
+      }
+    },
+    "botin": {
+      "texto": "Entre sus restos hay monedas… y algo más.",
+      "efectos": [
+        {
+          "tipo": "oro",
+          "cantidad": "1d6x10"
+        }
+      ],
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Rebuscar entre los huesos",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "texto": "Más monedas, escondidas entre los harapos.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": "1d6x10"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "texto": "Un amuleto.",
+            "paso": "amuleto"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Algo de valor.",
+            "evento": "tesoro"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Algo que brilla con una luz extraña.",
+            "evento": "tesoro_magico"
+          }
+        ]
+      }
+    },
+    "amuleto": {
+      "texto": "Entre sus restos, un amuleto con una calavera brilla débilmente.",
+      "opciones": [
+        {
+          "texto": "Ponértelo (puede traerte una bendición… o una maldición)",
+          "evento": "amuleto_maldito"
+        },
+        {
+          "texto": "Dejarlo donde está",
+          "paso": "dejarlo"
+        }
+      ]
+    },
+    "dejarlo": {
+      "texto": "Hay cosas que es mejor no llevar encima. Dejas el amuleto donde estaba."
+    }
+  }
+}
