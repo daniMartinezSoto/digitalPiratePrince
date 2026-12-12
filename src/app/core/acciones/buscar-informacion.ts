@@ -6,6 +6,7 @@ import type { Cambio } from '../efectos/cambio';
 import type { Estado } from '../estado/estado';
 import { conMarca, hayMarca, sinMarca } from '../estado/marcas';
 import { calcularModificador } from '../modificadores/calcular-modificador';
+import { efectosDeGastarAlUsar } from '../condiciones/gastar-al-usar';
 import type { Efecto } from '../tablas/efecto';
 import { obtenerTabla } from '../tablas/rangos/cargar-tablas';
 import { conObjetosSinSitio } from '../eventos/objeto-sin-sitio';
@@ -107,7 +108,9 @@ export function buscarInformacion(estado: Estado, sitio: Sitio, sobornos: number
   const modificador = calcularModificador(estado.jugador, idTirada) + sobornos + (amigos ? 1 : 0);
   const tirada = resolverTabla(obtenerTabla(enPuerto ? 'buscar_informacion' : 'buscar_informacion_aldea'), modificador, dados);
 
-  const sobornado = precioSobornos > 0 ? aplicarEfectos(actual, [{ tipo: 'oro', cantidad: -precioSobornos }], dados) : { estado: actual, cambios: [] };
+  // Lo que se paga antes de leer la fila: los sobornos y las condiciones que se gastan al usarlas ("Conoces sus costumbres").
+  const antes = [...(precioSobornos > 0 ? [{ tipo: 'oro' as const, cantidad: -precioSobornos }] : []), ...efectosDeGastarAlUsar(estado.jugador, idTirada)];
+  const sobornado = antes.length > 0 ? aplicarEfectos(actual, antes, dados) : { estado: actual, cambios: [] };
   const fila = aplicarFilaDeBuscarInformacion(sobornado.estado, tirada, sitio.hex, dados);
   actual = fila.estado;
   const cambios: Cambio[] = [...sobornado.cambios, ...fila.cambios];

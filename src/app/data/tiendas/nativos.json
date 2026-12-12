@@ -1,0 +1,34 @@
+{
+  "id": "nativos",
+  "nombre": "Los nativos amistosos",
+  "vende": [
+    {
+      "tipo": "comida",
+      "precio": 3,
+      "lotes": [
+        5,
+        10
+      ]
+    },
+    {
+      "tipo": "objeto",
+      "objeto": "unguento",
+      "precio": 6
+    },
+    {
+      "tipo": "objeto",
+      "objeto": "lanza_kalinago",
+      "precio": 50
+    },
+    {
+      "tipo": "objeto",
+      "objeto": "ayahuasca",
+      "precio": 20
+    },
+    {
+      "tipo": "objeto",
+      "objeto": "joyas_kalinago",
+      "precio": 40
+    }
+  ]
+}

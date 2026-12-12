@@ -334,6 +334,9 @@ describe('todos los eventos, probados solos', () => {
       const paso = e.pasos[nombre];
       // Las tiradas ocultas tampoco esperan: se tiran solas (si es neutral u hostil, el barco pirata).
       if (paso.tirada?.oculta) return paso.tirada.filas.flatMap(f => (f.paso ? [`${e.id} › ${f.paso}`] : []));
+      // Igual el chequeo "alEntrar" que sigue a otro paso sin pausa (10-dic: ganarse a los nativos amistosos, E055,
+      // y a la tienda): se tira solo y no se ve en la pila; su test a mano (nativos-amistosos.spec.ts) lo juega.
+      if (paso.chequeo?.alEntrar) return [paso.chequeo.exito, paso.chequeo.fallo].flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));
       if (paso.opciones || paso.tirada || paso.chequeo || paso.combate || paso.combateNaval) return [];
       const ramas = [paso.siTiene?.si, paso.siTiene?.no, paso.segun?.barco, paso.segun?.puerto, paso.segun?.otro];
       return ramas.flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));

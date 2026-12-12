@@ -1,0 +1,174 @@
+{
+  "id": "ritual",
+  "titulo": "Ritual indígena",
+  "libro": "E054",
+  "imagen": "eventos/ritual.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Entre los árboles, unos nativos celebran un antiguo ritual alrededor de un gran ídolo dorado. Un guerrero vigila mientras un chamán con máscara dirige los cánticos. Los tambores resuenan en la jungla.",
+      "opciones": [
+        {
+          "texto": "Ocultarte y observar",
+          "paso": "observar"
+        },
+        {
+          "texto": "Atacar e interrumpir el ritual",
+          "paso": "atacar"
+        },
+        {
+          "texto": "Unirte al ritual (con vínculo nativo)",
+          "requiere": {
+            "conCondicion": "vinculo_nativo"
+          },
+          "paso": "unirse"
+        },
+        {
+          "texto": "Marcharte sin hacer ruido",
+          "paso": "marcharse"
+        }
+      ]
+    },
+    "observar": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Observar desde la maleza",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Te descubren y el chamán te maldice",
+            "texto": "Una rama cruje bajo tu pie. Huyes, pero el chamán te señala y lanza un embrujo.",
+            "evento": "maldicion"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Te descubren y dos nativos van a por ti",
+            "texto": "Te descubren. Huyes, pero dos nativos te dan alcance.",
+            "paso": "descubierto"
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "resumen": "Observas sin entender nada",
+            "texto": "Observas el ritual hasta el final, pero no entiendes nada. Al cabo de un rato, los nativos se marchan.",
+            "paso": "idolo"
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "resumen": "Aprendes sus costumbres",
+            "texto": "Observas el ritual sin que te vean y aprendes mucho de sus costumbres. Al cabo de un rato, los nativos se marchan.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "costumbres_nativas"
+              }
+            ],
+            "paso": "idolo"
+          }
+        ]
+      }
+    },
+    "descubierto": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "nativo",
+            "cantidad": 2
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Defenderte",
+        "victoria": {
+          "texto": "Los nativos caen y te alejas de allí antes de que lleguen más."
+        },
+        "huida": {
+          "texto": "Corres entre la maleza hasta que dejas de oír los tambores."
+        }
+      }
+    },
+    "atacar": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "guerrero_nativo"
+          },
+          {
+            "enemigo": "chaman"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Interrumpir el ritual",
+        "victoria": {
+          "texto": "El ritual queda interrumpido. Entre las ofrendas hay oro, y el chamán llevaba un tocado de plumas.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": "1d6x10"
+            },
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "tocado_de_chaman"
+            }
+          ],
+          "paso": "idolo"
+        },
+        "huida": {
+          "texto": "Te retiras entre los árboles mientras los tambores vuelven a sonar."
+        }
+      }
+    },
+    "unirse": {
+      "siTiene": {
+        "id": "bandera:ritual_compartido",
+        "si": {
+          "texto": "Te reciben como a uno de los suyos y bailas con ellos al son de los tambores hasta el amanecer."
+        },
+        "no": {
+          "texto": "Te reconocen como amigo de su pueblo y te invitan a unirte. Bailas con ellos al son de los tambores hasta el amanecer: pocos extranjeros han visto algo así.",
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por unirte a un ritual sagrado de los nativos"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "ritual_compartido"
+            }
+          ]
+        }
+      }
+    },
+    "marcharse": {
+      "texto": "Te alejas sin hacer ruido. Los tambores se pierden poco a poco a tu espalda."
+    },
+    "idolo": {
+      "texto": "El gran ídolo dorado se queda solo en el claro. Pesa muchísimo, y al tocarlo sientes un escalofrío extraño...",
+      "opciones": [
+        {
+          "texto": "Llevarte el ídolo (ocupa 4 huecos)",
+          "requiere": {
+            "cabeObjeto": "idolo_dorado"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "idolo_dorado"
+            }
+          ],
+          "evento": "maldicion"
+        },
+        {
+          "texto": "Dejarlo donde está",
+          "paso": "dejar_idolo"
+        }
+      ]
+    },
+    "dejar_idolo": {
+      "texto": "Decides no tentar a la suerte y dejas el ídolo donde está."
+    }
+  }
+}

@@ -430,3 +430,11 @@ export const PREFIJO_AGOTADO = 'agotado:';
 // "siTiene" con este id (7-dic): ¿NO cabe aquí una isla nueva? (ninguna casilla vecina de mar abierto libre, como
 // pide crear_isla). Perdidos (E013): sin sitio, la visión lleva al islote en vez de a un espejismo.
 export const SIN_SITIO_PARA_ISLA = 'sin_sitio_para_isla';
+// "siTiene" con este id (10-dic): ¿la casilla donde estás puede pasar a ser un lugar nuevo? (tierra, sin rasgo, sin el
+// barco, sin bloquear: lo que pide "cambiar_rasgo_aqui"). Los nativos amistosos (E055) solo te llevan a su aldea si cabe.
+export const SITIO_LIBRE_AQUI = 'sitio_libre_aqui';
+// En "siTiene" y "saltarSiTiene" (11-dic): "en_curso:ruinas" = ese evento está abierto DEBAJO de este (te ha llamado y
+// espera a que acabes). El explorador perdido (E051) no te indica unas ruinas si vienes de unas ruinas.
+export const PREFIJO_EN_CURSO = 'en_curso:';
+// En "siTiene" (11-dic): "sobrenombre:el_nativo" = ¿es ese tu sobrenombre? (el explorador te ve como un salvaje).
+export const PREFIJO_SOBRENOMBRE = 'sobrenombre:';

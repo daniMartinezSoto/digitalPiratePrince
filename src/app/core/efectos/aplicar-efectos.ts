@@ -12,7 +12,7 @@ import type { FinPartida } from '../estado/fin-partida';
 import type { Jugador } from '../estado/jugador';
 import type { Seguidor } from '../estado/seguidor';
 import { efectosPorAldeasAmigas } from './aldeas-amigas';
-import { casillasParaCita, casillasParaIslaNueva, casillasParaLugarNuevo, nombreDePuertoNuevo, veElDestinoDeLosMapas } from '../mapa/citas';
+import { casillaLibreAqui, casillasParaCita, casillasParaIslaNueva, casillasParaLugarNuevo, nombreDePuertoNuevo, veElDestinoDeLosMapas } from '../mapa/citas';
 import { DISTANCIA_DE_PRUEBA, mapasCerca } from '../mapa/trampa-mapas-cerca';
 import { mapaDeLaPartida } from '../mapa/donde-estas';
 import { distancia, rumboAproximado } from '../mapa/hexagonos';
@@ -208,6 +208,13 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       estado.mundo.marcas.push({ col, fila, tipo: 'rasgo_cambiado', rasgo: efecto.rasgo });
       const { posicion } = estado.mundo;
       cambios.push({ tipo: 'lugar_revelado', rasgo: efecto.rasgo, col, fila, distancia: distancia(posicion, { col, fila }), rumbo: rumboAproximado(posicion, { col, fila }) });
+      return;
+    }
+    case 'cambiar_rasgo_aqui': {
+      // Sin cambio que contar: el texto del evento ya lo dice ("te llevan a su aldea").
+      if (!casillaLibreAqui(estado)) return;
+      const { col, fila } = estado.mundo.posicion;
+      estado.mundo.marcas.push({ col, fila, tipo: 'rasgo_cambiado', rasgo: efecto.rasgo });
       return;
     }
     case 'marcar_casilla': {

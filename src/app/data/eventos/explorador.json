@@ -1,0 +1,332 @@
+{
+  "id": "explorador",
+  "titulo": "Explorador perdido",
+  "libro": "E051",
+  "imagen": "eventos/exploradorPerdido.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Encuentras a un explorador desaliñado y perdido. Parece llevar días vagando sin rumbo. Lleva un zurrón abultado y un cuaderno lleno de dibujos.",
+      "siTiene": {
+        "id": "nativo",
+        "si": {
+          "texto": "Al ver a {seguidor} a tu lado, retrocede de un salto y echa mano de su pistola. «¡Atrás, salvaje! ¡Atrás!»",
+          "paso": "asustado"
+        },
+        "no": {
+          "paso": "sobrenombre"
+        }
+      }
+    },
+    "sobrenombre": {
+      "siTiene": {
+        "id": "sobrenombre:el_nativo",
+        "si": {
+          "texto": "Al verte, retrocede de un salto y echa mano de su pistola. Te ha tomado por un salvaje. «¡No te acerques, salvaje!»",
+          "paso": "asustado"
+        },
+        "no": {
+          "paso": "adornos"
+        }
+      }
+    },
+    "adornos": {
+      "siTiene": {
+        "id": "vinculo_nativo",
+        "si": {
+          "texto": "Al ver tus adornos kalinago, retrocede de un salto y echa mano de su pistola. Para él eres un aliado de los salvajes. «¡Ni un paso más, amigo de salvajes!»",
+          "paso": "asustado"
+        },
+        "no": {
+          "paso": "eleccion"
+        }
+      }
+    },
+    "asustado": {
+      "opciones": [
+        {
+          "texto": "Calmarlo (chequeo de Ingenio)",
+          "paso": "calmar"
+        },
+        {
+          "texto": "Atacarle antes de que dispare",
+          "paso": "pelea"
+        }
+      ]
+    },
+    "calmar": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Le hablas despacio, con las manos a la vista. Poco a poco baja la pistola y, aliviado de ver a alguien, empieza a contarte sus descubrimientos.",
+          "paso": "descubrimientos"
+        },
+        "fallo": {
+          "texto": "No hay manera de calmarlo: el explorador aprieta el gatillo.",
+          "paso": "pelea_sorpresa"
+        }
+      }
+    },
+    "pelea_sorpresa": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "explorador",
+            "resistencia": 8
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Defenderte",
+        "victoria": {
+          "texto": "El explorador cae. Entre sus cosas hay unas monedas.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": "3d6"
+            }
+          ],
+          "paso": "botin"
+        },
+        "huida": {
+          "texto": "Te alejas entre la maleza mientras el explorador sigue gritando a tu espalda."
+        },
+        "sorpresa": "suya"
+      }
+    },
+    "eleccion": {
+      "opciones": [
+        {
+          "texto": "Hablar con él (chequeo de Ingenio)",
+          "paso": "hablar"
+        },
+        {
+          "texto": "Atacarle para robarle",
+          "paso": "pelea"
+        }
+      ]
+    },
+    "hablar": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Te ganas su confianza y, aliviado de ver a alguien, empieza a contarte sus descubrimientos.",
+          "paso": "descubrimientos"
+        },
+        "fallo": {
+          "texto": "Desconfía de ti y no suelta prenda... aunque mira con hambre tus provisiones.",
+          "paso": "sin_hablar"
+        }
+      }
+    },
+    "sin_hablar": {
+      "opciones": [
+        {
+          "texto": "Darle 5 de comida a cambio de lo que sabe",
+          "requiere": {
+            "comida": 5
+          },
+          "efectos": [
+            {
+              "tipo": "comida",
+              "cantidad": -5
+            }
+          ],
+          "paso": "descubrimientos"
+        },
+        {
+          "texto": "Atacarle",
+          "paso": "pelea"
+        }
+      ]
+    },
+    "pelea": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "explorador",
+            "resistencia": 8
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Luchar contra el explorador",
+        "victoria": {
+          "texto": "El explorador cae. Entre sus cosas hay unas monedas.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": "3d6"
+            }
+          ],
+          "paso": "botin"
+        },
+        "huida": {
+          "texto": "Te alejas entre la maleza mientras el explorador sigue gritando a tu espalda."
+        }
+      }
+    },
+    "botin": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Registrar sus pertenencias",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Nada más",
+            "texto": "No lleva nada más de valor."
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Unas monedas más",
+            "texto": "En el fondo del zurrón hay unas monedas más.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": "1d6"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Un objeto curioso",
+            "texto": "Entre sus cosas encuentras algo curioso.",
+            "efectos": [
+              {
+                "tipo": "ganar_objeto",
+                "objeto": "al_azar",
+                "entre": [
+                  "medicina",
+                  "bigote_falso",
+                  "ron",
+                  "kit_de_reparaciones",
+                  "ropajes_caros",
+                  "ropajes_de_pirata",
+                  "biblia",
+                  "red_de_pesca",
+                  "perfume",
+                  "trampas_de_caza",
+                  "barril_de_ron_anejo",
+                  "limones_en_salmuera",
+                  "cartas_de_recomendacion",
+                  "kit_de_tahur",
+                  "ayahuasca"
+                ]
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Un mapa misterioso",
+            "texto": "En su cuaderno hay un mapa a medio terminar.",
+            "evento": "mapa_misterioso"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Un tesoro",
+            "texto": "En el zurrón guarda un pequeño tesoro.",
+            "evento": "tesoro"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Un tesoro mágico",
+            "texto": "En el zurrón guarda algo que brilla de forma extraña.",
+            "evento": "tesoro_magico"
+          }
+        ]
+      }
+    },
+    "descubrimientos": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Escuchar lo que ha descubierto",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Te lleva hasta un ídolo gigante",
+            "texto": "«Venid, os enseñaré algo.» Te lleva hasta un gigantesco ídolo de oro, medio cubierto de lianas. «Yo no puedo cargar con él... pero quizá vos sí.»",
+            "paso": "idolo"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "saltarSiTiene": "en_curso:ruinas",
+            "resumen": "Te indica unas ruinas a lo lejos",
+            "texto": "Te lleva hasta un claro elevado y señala el horizonte: a lo lejos, entre la vegetación, asoman unas ruinas antiguas.",
+            "efectos": [
+              {
+                "tipo": "poner_lugar",
+                "rasgo": "ruinas",
+                "distancia": [
+                  2,
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Te lleva hasta un lugar extraño",
+            "texto": "Te lleva hasta un lugar extraño que descubrió hace unos días.",
+            "evento": "nido"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Te lleva hasta una guarida pirata",
+            "texto": "Te lleva hasta una guarida pirata escondida.",
+            "evento": "guarida_pirata"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Te lleva hasta una cueva",
+            "texto": "Te lleva hasta la entrada de una cueva.",
+            "evento": "cueva"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Te lleva hasta un árbol extraño",
+            "texto": "Te lleva hasta un árbol extraño que ha descubierto, cargado de frutas que nunca habías visto.",
+            "evento": "fruta_misteriosa"
+          }
+        ]
+      }
+    },
+    "idolo": {
+      "texto": "Pesa muchísimo, y al tocarlo sientes un escalofrío extraño...",
+      "opciones": [
+        {
+          "texto": "Llevarte el ídolo (ocupa 4 huecos)",
+          "requiere": {
+            "cabeObjeto": "idolo_dorado"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "idolo_dorado"
+            }
+          ],
+          "evento": "maldicion"
+        },
+        {
+          "texto": "Dejarlo donde está",
+          "paso": "dejar_idolo"
+        }
+      ]
+    },
+    "dejar_idolo": {
+      "texto": "Decides no tentar a la suerte y dejas el ídolo donde está."
+    }
+  }
+}

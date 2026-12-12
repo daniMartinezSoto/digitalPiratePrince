@@ -26,7 +26,7 @@ describe('cargar eventos', () => {
 
   // No es un error (salen como "pendiente"), pero así se ve qué falta por escribir.
   it('los eventos a los que se salta y aún no existen son los esperados', () => {
-    expect(eventosQueFaltan(EVENTOS)).toEqual(['arrestado', 'contrabandista', 'explorador', 'fugitivo', 'hija_del_gobernador', 'nativos', 'nativos_hostiles', 'ritual', 'subasta_secreta', 'traicion', 'tripulacion_enterrando_tesoro']);
+    expect(eventosQueFaltan(EVENTOS)).toEqual(['arrestado', 'contrabandista', 'fruta_misteriosa', 'fugitivo', 'guarida_pirata', 'hija_del_gobernador', 'nido', 'subasta_secreta', 'traicion']);
   });
 
   describe('el deseo (E041)', () => {

@@ -1,0 +1,389 @@
+{
+  "id": "tripulacion_enterrando_tesoro",
+  "titulo": "Piratas enterrando un tesoro",
+  "libro": "E074",
+  "imagen": "eventos/enterrando.png",
+  "pasos": {
+    "inicio": {
+      "texto": "Durante tu exploración, te encuentras con un grupo de piratas ocupados enterrando un cofre pesado. Están concentrados en su tarea y todavía no te han visto.",
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Cuántos son?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "texto": "Cuentas tres piratas, armados con palas y sables.",
+            "paso": "opciones_3"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "Cuentas tres piratas armados y un grumete escuálido que vigila con un cuchillo oxidado.",
+            "paso": "opciones_4"
+          }
+        ]
+      }
+    },
+    "cofre": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué hay en el cofre?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Abres el cofre: dentro solo hay un papel arrugado. «El verdadero tesoro es el poder de la amistad». Lo guardas, sin saber muy bien por qué.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "poder_de_la_amistad"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 5,
+            "evento": "cofre"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "reliquia"
+          }
+        ],
+        "oculta": true
+      }
+    },
+    "reliquia": {
+      "siTiene": {
+        "id": [
+          "idolo_antediluviano",
+          "bandera:idolo_antediluviano_vendido"
+        ],
+        "si": {
+          "evento": "cofre"
+        },
+        "no": {
+          "texto": "Abres el cofre: dentro, envuelto en trapos, hay un ídolo muy antiguo que parece latir con luz propia. Es el ídolo antediluviano.",
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "idolo_antediluviano"
+            }
+          ]
+        }
+      }
+    },
+    "opciones_3": {
+      "opciones": [
+        {
+          "texto": "Espiarlos desde la maleza (chequeo de Ingenio)",
+          "paso": "espiar_3"
+        },
+        {
+          "texto": "Negociar con ellos",
+          "paso": "negociar_3"
+        },
+        {
+          "texto": "Emboscarlos (atacas por sorpresa)",
+          "paso": "emboscar_3"
+        }
+      ]
+    },
+    "espiar_3": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Te escondes entre la maleza y esperas sin hacer ruido. Cuando acaban y se marchan, desentierras el cofre.",
+          "paso": "cofre"
+        },
+        "fallo": {
+          "texto": "Una rama cruje bajo tu pie. «¡Eh, tú!» Te han visto.",
+          "paso": "pelea_3"
+        }
+      }
+    },
+    "negociar_3": {
+      "texto": "Sales de la maleza con las manos a la vista. Los piratas dejan las palas y te miran de arriba abajo, como si intentaran recordar dónde han oído tu nombre...",
+      "tirada": {
+        "dado": "1d6",
+        "idTirada": "negociar_piratas",
+        "alEntrar": true,
+        "boton": "¿Te conocen?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "resumen": "Te toman por una amenaza",
+            "texto": "«Este viene a por nuestro tesoro.» Desenvainan los sables.",
+            "paso": "pelea_3"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "resumen": "Te dejan marcharte",
+            "texto": "«Lárgate y olvida lo que has visto, y aquí no ha pasado nada.»",
+            "paso": "marcharse_3"
+          },
+          {
+            "min": 7,
+            "max": 8,
+            "resumen": "Te dan una parte para tener la fiesta en paz",
+            "texto": "«Tengamos la fiesta en paz.» Te dan una parte del botín y cada uno sigue su camino.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": "1d6x10"
+              }
+            ]
+          },
+          {
+            "min": 9,
+            "max": 9,
+            "resumen": "Te reconocen como un pirata legendario",
+            "texto": "«¡Eres tú! ¡El de las historias!» Te reconocen como un pirata legendario: se unen a tu tripulación y te entregan lo que estaban enterrando.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": "1d6"
+              }
+            ],
+            "paso": "cofre"
+          }
+        ]
+      }
+    },
+    "marcharse_3": {
+      "opciones": [
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        },
+        {
+          "texto": "Luchar con ellos por el cofre",
+          "paso": "pelea_3"
+        }
+      ]
+    },
+    "emboscar_3": {
+      "texto": "Te acercas sin hacer ruido y caes sobre ellos antes de que puedan reaccionar.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_enterrador",
+            "cantidad": 3,
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Emboscarlos",
+        "victoria": {
+          "texto": "Los piratas caen uno tras otro. Ahora el cofre es tuyo: lo desentierras.",
+          "paso": "cofre"
+        },
+        "huida": {
+          "texto": "Sales corriendo entre la maleza mientras los piratas te maldicen a gritos."
+        },
+        "sorpresa": "nuestra"
+      }
+    },
+    "pelea_3": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_enterrador",
+            "cantidad": 3,
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Luchar contra los piratas",
+        "victoria": {
+          "texto": "Los piratas caen uno tras otro. Ahora el cofre es tuyo: lo desentierras.",
+          "paso": "cofre"
+        },
+        "huida": {
+          "texto": "Sales corriendo entre la maleza mientras los piratas te maldicen a gritos."
+        }
+      }
+    },
+    "opciones_4": {
+      "opciones": [
+        {
+          "texto": "Espiarlos desde la maleza (chequeo de Ingenio)",
+          "paso": "espiar_4"
+        },
+        {
+          "texto": "Negociar con ellos",
+          "paso": "negociar_4"
+        },
+        {
+          "texto": "Emboscarlos (atacas por sorpresa)",
+          "paso": "emboscar_4"
+        }
+      ]
+    },
+    "espiar_4": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Te escondes entre la maleza y esperas sin hacer ruido. Cuando acaban y se marchan, desentierras el cofre.",
+          "paso": "cofre"
+        },
+        "fallo": {
+          "texto": "Una rama cruje bajo tu pie. «¡Eh, tú!» Te han visto.",
+          "paso": "pelea_4"
+        }
+      }
+    },
+    "negociar_4": {
+      "texto": "Sales de la maleza con las manos a la vista. Los piratas dejan las palas y te miran de arriba abajo, como si intentaran recordar dónde han oído tu nombre...",
+      "tirada": {
+        "dado": "1d6",
+        "idTirada": "negociar_piratas",
+        "alEntrar": true,
+        "boton": "¿Te conocen?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "resumen": "Te toman por una amenaza",
+            "texto": "«Este viene a por nuestro tesoro.» Desenvainan los sables.",
+            "paso": "pelea_4"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "resumen": "Te dejan marcharte",
+            "texto": "«Lárgate y olvida lo que has visto, y aquí no ha pasado nada.»",
+            "paso": "marcharse_4"
+          },
+          {
+            "min": 7,
+            "max": 8,
+            "resumen": "Te dan una parte para tener la fiesta en paz",
+            "texto": "«Tengamos la fiesta en paz.» Te dan una parte del botín y cada uno sigue su camino.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": "1d6x10"
+              }
+            ]
+          },
+          {
+            "min": 9,
+            "max": 9,
+            "resumen": "Te reconocen como un pirata legendario",
+            "texto": "«¡Eres tú! ¡El de las historias!» Te reconocen como un pirata legendario: se unen a tu tripulación y te entregan lo que estaban enterrando.",
+            "efectos": [
+              {
+                "tipo": "tripulacion",
+                "cantidad": "1d6"
+              }
+            ],
+            "paso": "cofre"
+          }
+        ]
+      }
+    },
+    "marcharse_4": {
+      "opciones": [
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        },
+        {
+          "texto": "Luchar con ellos por el cofre",
+          "paso": "pelea_4"
+        }
+      ]
+    },
+    "emboscar_4": {
+      "texto": "Te acercas sin hacer ruido y caes sobre ellos antes de que puedan reaccionar.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_enterrador",
+            "cantidad": 3,
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          },
+          {
+            "enemigo": "grumete",
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Emboscarlos",
+        "victoria": {
+          "texto": "Los piratas caen uno tras otro. Ahora el cofre es tuyo: lo desentierras.",
+          "paso": "cofre"
+        },
+        "huida": {
+          "texto": "Sales corriendo entre la maleza mientras los piratas te maldicen a gritos."
+        },
+        "sorpresa": "nuestra"
+      }
+    },
+    "pelea_4": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "pirata_enterrador",
+            "cantidad": 3,
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          },
+          {
+            "enemigo": "grumete",
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Luchar contra los piratas",
+        "victoria": {
+          "texto": "Los piratas caen uno tras otro. Ahora el cofre es tuyo: lo desentierras.",
+          "paso": "cofre"
+        },
+        "huida": {
+          "texto": "Sales corriendo entre la maleza mientras los piratas te maldicen a gritos."
+        }
+      }
+    },
+    "marcharte": {
+      "texto": "Te alejas sin mirar atrás. Que se queden con su cofre."
+    }
+  }
+}

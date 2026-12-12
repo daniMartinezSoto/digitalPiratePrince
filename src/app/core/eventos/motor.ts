@@ -26,7 +26,7 @@ import type { Encuentro } from '../encuentros/encuentro';
 import type { EnemigoPedido } from '../combate/combate';
 import { banderaDeEventoOcurrido, banderaDeVecesDelEvento, eventoYaOcurrido, vecesDelEvento } from './una-vez';
 import { rasgoEn, sitioActual } from '../mapa/sitio-actual';
-import { casillasParaIslaNueva } from '../mapa/citas';
+import { casillaLibreAqui, casillasParaIslaNueva } from '../mapa/citas';
 import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldito';
@@ -37,7 +37,7 @@ import { conMarca } from '../estado/marcas';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -453,7 +453,10 @@ function tirarALaVista(
   const elegido = opciones.resultadoElegido ?? opciones.resultadoTrucado;
   if (elegido !== undefined) {
     const rango = rangoDeTirada(tirada.dado);
-    if (!Number.isInteger(elegido) || elegido < rango.min || elegido > rango.max) {
+    // Con el amuleto del destino se elige una FILA, que puede estar por encima del dado si la tirada lleva bonos
+    // (11-dic: negociar con los piratas de E074, filas hasta 9). La trampa de pruebas sigue fijando el dado.
+    const filaElegible = porAmuleto && opciones.resultadoElegido !== undefined && tirada.filas.some(f => f.min === elegido);
+    if (!filaElegible && (!Number.isInteger(elegido) || elegido < rango.min || elegido > rango.max)) {
       throw new Error(`tirarDadosDelEvento: con "${tirada.dado}" solo se puede elegir del ${rango.min} al ${rango.max}`);
     }
   }
@@ -497,7 +500,11 @@ function llevaOTiene(estado: Estado, id: string): boolean {
   if (id.startsWith(PREFIJO_BANDERA)) return estado.mundo.banderas[id.slice(PREFIJO_BANDERA.length)] !== undefined;
   if (id.startsWith(PREFIJO_VENTAJA)) return tieneVentaja(estado, id.slice(PREFIJO_VENTAJA.length) as VentajaDeTirada);
   if (id.startsWith(PREFIJO_AGOTADO)) return eventoYaOcurrido(estado, id.slice(PREFIJO_AGOTADO.length));
+  // Debajo del evento de arriba (el que pregunta), ¿está abierto ese evento?
+  if (id.startsWith(PREFIJO_EN_CURSO)) return estado.mundo.pilaEventos.slice(0, -1).some(m => m.evento === id.slice(PREFIJO_EN_CURSO.length));
+  if (id.startsWith(PREFIJO_SOBRENOMBRE)) return estado.jugador.sobrenombre === id.slice(PREFIJO_SOBRENOMBRE.length);
   if (id === SIN_SITIO_PARA_ISLA) return casillasParaIslaNueva(estado).length === 0;
+  if (id === SITIO_LIBRE_AQUI) return casillaLibreAqui(estado);
   const jugador = estado.jugador;
   return tieneCondicion(jugador, id) || jugador.inventario.some(o => o.id === id) || seguidorDeTipo(jugador, [id]) !== undefined;
 }
@@ -924,6 +931,7 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   // ni dados a la vista, y se llega a la fila que toque.
   if ((marco.tiradaOculta || paso.tirada?.oculta) && paso.tirada) {
     delete marco.tiradaOculta;
+    guardarLoLeido(marco);
     tirarAOcultas(t, paso.tirada, dados);
   }
   // Tirada "alEntrar" (3-dic): se tira ya, sin botón, y el dado se enseña. Si llevas el amuleto del
@@ -936,14 +944,26 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   ) {
     const rango = rangoDeTirada(paso.tirada.dado);
     const trampa = gastarTrampaOculta(dados, rango.min, rango.max);
+    guardarLoLeido(marco);
     tirarALaVista(t, paso.tirada, dados, trampa !== null ? { resultadoTrucado: trampa } : {}, false);
   }
   // Chequeo "alEntrar": se hace ya, sin botón (el dado sí se enseña).
   if (paso.chequeo?.alEntrar) {
     const definicion = paso.chequeo;
+    guardarLoLeido(marco);
     const resultado = chequeo(t.estado.jugador, definicion.caracteristica, definicion.modificador ?? 0, dados, gastarTrampaOculta(dados, 1, 6) ?? undefined);
     llegarARama(t, resultado.superado ? definicion.exito : definicion.fallo, dados, { chequeo: resultado });
   }
+}
+
+/**
+ * Lo leído al entrar en un paso que se tira solo (tirada oculta, tirada o chequeo "alEntrar") pasa arriba, a lo
+ * leído antes: si no, el resultado lo pisaba y el texto del paso no se veía nunca (12-dic: la presentación del
+ * barco, del trueque, del barco maldito... y de los piratas que entierran un tesoro, E074).
+ */
+function guardarLoLeido(marco: MarcoEvento): void {
+  if (hayAlgoQueLeer(marco.lectura)) marco.anteriores = [...(marco.anteriores ?? []), marco.lectura!];
+  marco.lectura = null;
 }
 
 /** La tirada oculta: los dados (con los bonificadores) deciden la fila, pero no se enseñan. */

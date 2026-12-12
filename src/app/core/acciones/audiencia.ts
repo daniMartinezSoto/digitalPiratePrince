@@ -5,6 +5,7 @@ import type { Estado } from '../estado/estado';
 import { buscarMarca, conMarca, hayMarca, sinMarca } from '../estado/marcas';
 import type { IdTirada } from '../modificadores/id-tirada';
 import { calcularModificador } from '../modificadores/calcular-modificador';
+import { efectosDeGastarAlUsar } from '../condiciones/gastar-al-usar';
 import { obtenerTabla } from '../tablas/rangos/cargar-tablas';
 import { resolverTabla } from '../tablas/rangos/resolver-tabla';
 import type { Lugar } from '../turno/lugar';
@@ -77,7 +78,8 @@ export function solicitarAudiencia(estado: Estado, sitio: Sitio, dados: Dados): 
   let actual = sinMarca(estado, 'audiencia_aplazada', sitio.hex);
 
   const tirada = resolverTabla(obtenerTabla(quien.tabla), calcularModificador(estado.jugador, quien.tirada) + (bonoDeAyer ? 1 : 0), dados);
-  const aplicado = aplicarEfectos(actual, tirada.efectos, dados);
+  // Las condiciones que se gastan al usarlas ("Conoces sus costumbres") se quitan tras contar en la tirada.
+  const aplicado = aplicarEfectos(actual, [...tirada.efectos, ...efectosDeGastarAlUsar(estado.jugador, quien.tirada)], dados);
   const resultado = { ...aplicado, estado: conCausaDeMuerte(aplicado.estado, { tipo: 'accion', accion: 'solicitar_audiencia' }) };
   actual = resultado.estado;
 

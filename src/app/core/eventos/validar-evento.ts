@@ -9,7 +9,8 @@ import { validarEfecto } from '../tablas/rangos/validar-tabla';
 import { DIRECCIONES } from '../mapa/hexagonos';
 import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
 import { TIENDAS } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
+import sobrenombresJson from '../../data/personaje/sobrenombres.json';
+import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_SOBRENOMBRE, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
 
 // REVISOR DE EVENTOS (Sprint 10, paso 1). Revisa lo que se escribe en data/eventos/ y devuelve
 // los errores en castellano, todos a la vez. Lista vacía = está bien. No lanza errores.
@@ -256,11 +257,15 @@ function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): st
   }
   const errores: string[] = [...camposQueSobran(siTiene, ['id', 'si', 'no'], donde)];
   for (const id of ids) {
-    if (id === SIN_SITIO_PARA_ISLA) continue;
+    if (id === SIN_SITIO_PARA_ISLA || id === SITIO_LIBRE_AQUI) continue;
     if (id.startsWith(PREFIJO_BANDERA)) {
       if (!/^[a-z0-9_]+$/.test(id.slice(PREFIJO_BANDERA.length))) errores.push(`${donde}: "${id}" debe ser "bandera:" y el nombre de la bandera en minúsculas con guiones bajos.`);
     } else if (id.startsWith(PREFIJO_AGOTADO)) {
       if (!/^[a-z][a-z0-9_]*$/.test(id.slice(PREFIJO_AGOTADO.length))) errores.push(`${donde}: "${id}" debe ser "agotado:" y el id de un evento.`);
+    } else if (id.startsWith(PREFIJO_EN_CURSO)) {
+      if (!/^[a-z][a-z0-9_]*$/.test(id.slice(PREFIJO_EN_CURSO.length))) errores.push(`${donde}: "${id}" debe ser "en_curso:" y el id de un evento.`);
+    } else if (id.startsWith(PREFIJO_SOBRENOMBRE)) {
+      if (!esSobrenombre(id.slice(PREFIJO_SOBRENOMBRE.length))) errores.push(`${donde}: "${id}": ese sobrenombre no existe.`);
     } else if (id.startsWith(PREFIJO_VENTAJA)) {
       if (!(VENTAJAS_DE_TIRADA as readonly string[]).includes(id.slice(PREFIJO_VENTAJA.length))) errores.push(`${donde}: "${id}": las ventajas son ${VENTAJAS_DE_TIRADA.map(v => PREFIJO_VENTAJA + v).join(', ')}.`);
     } else if (!OBJETOS.some(o => o.id === id) && !CONDICIONES.some(c => c.id === id) && !TIPOS_SEGUIDOR.some(t => t.id === id)) {
@@ -555,7 +560,9 @@ function validarTirada(tirada: unknown, donde: string, contexto: Contexto): stri
     // También "bandera:<nombre>" (E024: si la ciudad perdida ya tiene su mapa, sale la isla).
     const saltar = fila['saltarSiTiene'];
     const esBandera = typeof saltar === 'string' && saltar.startsWith(PREFIJO_BANDERA) && /^[a-z][a-z0-9_]*$/.test(saltar.slice(PREFIJO_BANDERA.length));
-    if (saltar !== undefined && !esBandera && !CONDICIONES.some(c => c.id === saltar) && !OBJETOS.some(o => o.id === saltar)) {
+    // Y "en_curso:<evento>" (11-dic: el explorador perdido llamado desde las ruinas).
+    const esEnCurso = typeof saltar === 'string' && saltar.startsWith(PREFIJO_EN_CURSO) && /^[a-z][a-z0-9_]*$/.test(saltar.slice(PREFIJO_EN_CURSO.length));
+    if (saltar !== undefined && !esBandera && !esEnCurso && !CONDICIONES.some(c => c.id === saltar) && !OBJETOS.some(o => o.id === saltar)) {
       errores.push(`${dondeFila}: "saltarSiTiene" debe ser el id de una condición o de un objeto del catálogo, o "bandera:<nombre>".`);
     }
     errores.push(...validarRama(fila, dondeFila, contexto, false));
@@ -579,7 +586,10 @@ function validarTirada(tirada: unknown, donde: string, contexto: Contexto): stri
     if (primera !== rango.min) {
       errores.push(`${donde}: "${String(tirada['dado'])}" saca como mínimo ${rango.min}, pero la primera fila empieza en ${primera}.`);
     }
-    if (ultima !== rango.max) {
+    // Con bonos ("idTirada" o "modificador") el total puede pasar del dado: la última fila puede acabar más arriba
+    // (11-dic: negociar con los piratas de E074, 1d6 + la fama, con filas hasta 9). Lo que se pase, a la última.
+    const conBonos = tirada['idTirada'] !== undefined || (tirada['modificador'] !== undefined && tirada['modificador'] !== 0);
+    if (ultima !== rango.max && !(conBonos && ultima > rango.max)) {
       errores.push(`${donde}: "${String(tirada['dado'])}" saca como máximo ${rango.max}, pero la última fila acaba en ${ultima}.`);
     }
   }
@@ -719,4 +729,9 @@ function esObjeto(valor: unknown): valor is Objeto {
 
 function esTexto(valor: unknown): boolean {
   return typeof valor === 'string' && valor.trim() !== '';
+}
+
+/** ¿Existe ese sobrenombre? (para "sobrenombre:<id>" en "siTiene"). */
+function esSobrenombre(id: string): boolean {
+  return (sobrenombresJson as { id: string }[]).some(s => s.id === id);
 }

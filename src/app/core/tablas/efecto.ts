@@ -82,6 +82,8 @@ export const OBJETO_AL_AZAR = 'al_azar';
 export const MARCAS_DE_EFECTO = ['amigos'] as const;
 // Lo que puede aparecer en tierra con "poner_lugar" (7-dic).
 export const RASGOS_DE_LUGAR_NUEVO = ['ruinas'] as const;
+// Los rasgos que puede poner "cambiar_rasgo_aqui" en la casilla donde estás (10-dic: la aldea de los nativos amistosos).
+export const RASGOS_AQUI = ['aldea'] as const;
 
 export const OTROS_EFECTOS = [
   'ganar_objeto',
@@ -96,6 +98,7 @@ export const OTROS_EFECTOS = [
   'amigo_de_la_aldea',
   'marcar_casilla',
   'poner_lugar',
+  'cambiar_rasgo_aqui',
 ] as const;
 
 // En el JSON la cantidad es un número fijo (8, -1) o una expresión de dados
@@ -133,6 +136,9 @@ type EfectoSinDados =
   // Un lugar nuevo para el resto de la partida en una casilla de tierra libre a esa distancia (7-dic: las ruinas
   // de las historias junto al fuego; luego se registran con su acción). Sin sitio, no pasa nada (y se dice).
   | { tipo: 'poner_lugar'; rasgo: (typeof RASGOS_DE_LUGAR_NUEVO)[number]; distancia: [number, number] }
+  // La casilla donde estás pasa a ser ese lugar para el resto de la partida (10-dic: los nativos amistosos te
+  // llevan a su aldea, E055). Solo en tierra y en una casilla sin nada (ni ruinas, ni puerto...); si no, nada.
+  | { tipo: 'cambiar_rasgo_aqui'; rasgo: (typeof RASGOS_AQUI)[number] }
   // seguidor = id del TIPO en el catálogo ("forzudo"), o "al_azar". El nombre propio se le pone al unirse.
   // despedir NO se escribe en el JSON: lo añade el juego cuando el grupo está lleno y el jugador
   // elige a quién despide para hacer sitio (es el id del seguidor en la partida, p. ej. "forzudo_1").

@@ -1,0 +1,125 @@
+{
+  "id": "nativos_hostiles",
+  "titulo": "Nativos hostiles",
+  "libro": "E046",
+  "imagen": "eventos/nativosHostiles.png",
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "vinculo_nativo",
+        "si": {
+          "paso": "amigos"
+        },
+        "no": {
+          "texto": "Un grito de guerra rompe el silencio de la jungla. Unos nativos armados te cierran el paso.",
+          "paso": "quien"
+        }
+      }
+    },
+    "amigos": {
+      "texto": "Unos nativos armados te cierran el paso, pero al verte bajan las lanzas: te reconocen como amigo de su pueblo.",
+      "opciones": [
+        {
+          "texto": "Ir con ellos (amigo de los nativos)",
+          "evento": "nativos"
+        }
+      ]
+    },
+    "quien": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Quién te ataca?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "paso": "guerrero"
+          },
+          {
+            "min": 3,
+            "max": 5,
+            "paso": "chaman"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "jefe"
+          }
+        ]
+      }
+    },
+    "guerrero": {
+      "texto": "Un guerrero nativo se lanza contra ti con su lanza.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "guerrero_nativo"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Luchar contra el guerrero",
+        "victoria": {
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "ornamentos_nativos"
+            }
+          ],
+          "texto": "El guerrero cae. Llevaba brazaletes y collares de plumas, conchas y hueso."
+        },
+        "huida": {
+          "texto": "Te abres paso entre la maleza y dejas atrás sus gritos de guerra."
+        }
+      }
+    },
+    "chaman": {
+      "texto": "Un chamán agita sus amuletos y empieza a recitar un conjuro vudú contra ti.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "chaman"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Luchar contra el chamán",
+        "victoria": {
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "tocado_de_chaman"
+            }
+          ],
+          "texto": "El chamán cae y su conjuro se apaga. Su tocado de plumas y abalorios queda en el suelo."
+        },
+        "huida": {
+          "texto": "Te abres paso entre la maleza y dejas atrás sus gritos de guerra."
+        }
+      }
+    },
+    "jefe": {
+      "texto": "Un jefe guerrero, cubierto de pinturas de guerra, avanza hacia ti.",
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "jefe_guerrero_nativo"
+          }
+        ],
+        "puedeHuir": true,
+        "boton": "Luchar contra el jefe guerrero",
+        "victoria": {
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "tocado_de_plumas_del_jefe"
+            }
+          ],
+          "texto": "El jefe guerrero cae. Su gran tocado de plumas es tuyo."
+        },
+        "huida": {
+          "texto": "Te abres paso entre la maleza y dejas atrás sus gritos de guerra."
+        }
+      }
+    }
+  }
+}

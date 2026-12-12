@@ -1,0 +1,77 @@
+{
+  "id": "nativos",
+  "titulo": "Nativos amistosos",
+  "libro": "E055",
+  "imagen": "eventos/nativosAmistosos.jpg",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Un grupo de nativos te recibe con sonrisas y gestos de bienvenida. Parecen dispuestos a comerciar contigo.",
+          "paso": "comerciar"
+        },
+        "puerto": {
+          "texto": "Un grupo de nativos te recibe con sonrisas y gestos de bienvenida. Parecen dispuestos a comerciar contigo.",
+          "paso": "aldea"
+        },
+        "otro": {
+          "texto": "Un grupo de nativos te recibe con sonrisas y gestos de bienvenida. Parecen dispuestos a comerciar contigo.",
+          "paso": "aldea"
+        }
+      }
+    },
+    "aldea": {
+      "siTiene": {
+        "id": "sitio_libre_aqui",
+        "si": {
+          "paso": "amigo"
+        },
+        "no": {
+          "paso": "comerciar"
+        }
+      }
+    },
+    "amigo": {
+      "siTiene": {
+        "id": "vinculo_nativo",
+        "si": {
+          "texto": "Te reconocen enseguida como amigo de su pueblo. Te llevan a su aldea, aquí mismo, escondida entre los árboles. A partir de ahora podrás volver a visitarla.",
+          "efectos": [
+            {
+              "tipo": "cambiar_rasgo_aqui",
+              "rasgo": "aldea"
+            }
+          ],
+          "paso": "comerciar"
+        },
+        "no": {
+          "paso": "ganarselos"
+        }
+      }
+    },
+    "ganarselos": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Con gestos y paciencia os acabáis entendiendo. Te llevan a su aldea, aquí mismo, escondida entre los árboles. A partir de ahora podrás volver a visitarla.",
+          "efectos": [
+            {
+              "tipo": "cambiar_rasgo_aqui",
+              "rasgo": "aldea"
+            }
+          ],
+          "paso": "comerciar"
+        },
+        "fallo": {
+          "texto": "No acabáis de entenderos y no te invitan a su aldea, pero el oro lo entiende todo el mundo.",
+          "paso": "comerciar"
+        }
+      }
+    },
+    "comerciar": {
+      "texto": "Extienden sobre unas hojas lo que tienen para cambiar. Aceptan monedas de oro.",
+      "tienda": "nativos"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "poder_de_la_amistad",
+  "titulo": "El poder de la amistad",
+  "pasos": {
+    "inicio": {
+      "ofreceSeguidor": "al_azar",
+      "texto": "Nada más llegar al puerto, alguien se te acerca: ha oído hablar de ti y quiere unirse a tu grupo sin cobrar nada. Se llama {seguidor} ({tipoSeguidor}). Quizá aquel papel tenía razón.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ]
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ]
+        },
+        {
+          "texto": "Mejor no",
+          "paso": "no"
+        }
+      ]
+    },
+    "no": {
+      "texto": "Le das las gracias, pero sigues tu camino sin él."
+    }
+  }
+}

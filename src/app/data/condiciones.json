@@ -19,6 +19,14 @@
     }
   },
   {
+    "id": "costumbres_nativas",
+    "nombre": "Conoces sus costumbres",
+    "descripcion": "Observaste un ritual nativo y aprendiste sus costumbres: +1 la próxima vez que busques información o solicites audiencia en una aldea. Se gasta al usarlo.",
+    "categoria": "otra",
+    "seGastaAlUsar": true,
+    "modificadores": { "buscar_info_aldea": 1, "audiencia_aldea": 1 }
+  },
+  {
     "id": "pistas_criatura",
     "nombre": "Pistas sobre la criatura",
     "descripcion": "Sabes cómo enfrentarte a la criatura del barco: +1 en la tirada diaria de \"El mal está a bordo\".",
@@ -222,6 +230,14 @@
     "descripcion": "Tu fiesta a bordo fue sonada. Al llegar a un puerto, 2d6 marineros querrán unirse a tu tripulación.",
     "categoria": "otra",
     "alLlegar": { "lugar": "puerto", "evento": "marineros_en_el_puerto" }
+  },
+  {
+    "id": "poder_de_la_amistad",
+    "imagen": "iconosCondiciones/carta.svg",
+    "nombre": "El poder de la amistad",
+    "descripcion": "Un papel que encontraste en un cofre pirata: «El verdadero tesoro es el poder de la amistad». En el próximo puerto, alguien querrá unirse a ti sin cobrar nada.",
+    "categoria": "otra",
+    "alLlegar": { "lugar": "puerto", "evento": "poder_de_la_amistad" }
   },
   {
     "id": "mensaje_del_nativo",

@@ -21,7 +21,7 @@
   "precioVenderComida": 2,
   "marinerosDisponibles": "1d6x3+4",
   "precioMarinero": 2,
-  "bonificadorPorFama": { "audiencia_guarida": 2, "buscar_info_guarida": 2 },
+  "bonificadorPorFama": { "audiencia_guarida": 2, "buscar_info_guarida": 2, "negociar_piratas": 1 },
   "castigoHambreMaximo": 3,
   "caracteristicaMaxima": 5
 }

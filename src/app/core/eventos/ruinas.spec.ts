@@ -9,7 +9,7 @@ import { cerrarCombateDelEvento, continuarEvento, elegirOpcion, empezarCombateDe
 
 // RUINAS ANTIGUAS (E040; decidido por el autor el 9-dic): si llevas el ídolo antediluviano, brilla y apunta la
 // ciudad perdida (si aún no está). Acercarte o marcharte. Alrededores (1d6): 1 te pierdes (−1 acción, se acaba) ·
-// 2 trampa · 3 dos guerreros nativos · 4 esqueleto (E053) · 5-6 explorador perdido (E051, pendiente). Después, la
+// 2 trampa · 3 dos guerreros nativos · 4 esqueleto (E053) · 5-6 explorador perdido (E051; al acabar, vuelve aquí). Después, la
 // losa: entrar (chequeo de Fuerza al elegirlo) o no; superado, el interior (1d6): 1 trampa · 2-3 gólem (si ganas,
 // tesoro mágico o 50 % mapa de la ciudad perdida, como en la cueva) · 4 cofre · 5 tesoro · 6 tesoro mágico.
 
@@ -82,11 +82,12 @@ describe('ruinas antiguas (E040)', () => {
     expect(vistaDelEvento(r.estado)?.opciones).toBeFalsy();
   });
 
-  it('alrededores 2: trampa · 4: esqueleto · 5-6: explorador perdido (pendiente); después, la losa', () => {
+  it('alrededores 2: trampa · 4: esqueleto · 5-6: explorador perdido (11-dic: ya existe; al acabar, la losa)', () => {
     expect(cima(elegirCon(lanzar(), ACERCARTE, 2)).evento).toBe('trampa');
     expect(cima(elegirCon(lanzar(), ACERCARTE, 4)).evento).toBe('esqueleto');
     const explorador = elegirCon(lanzar(), ACERCARTE, 5);
-    expect(textos(explorador)).toEqual(['Entrar (mover la losa: chequeo de Fuerza)', 'No entrar']);
+    expect(cima(explorador).evento).toBe('explorador');
+    expect(textos(explorador)).toEqual(['Hablar con él (chequeo de Ingenio)', 'Atacarle para robarle']);
   });
 
   it('alrededores 3: dos guerreros nativos; si ganas, la losa', () => {

@@ -46,6 +46,12 @@ import ruinasPirataMaldito from '../../data/eventos/ruinas_pirata_maldito.json';
 import piratasEsqueleto from '../../data/eventos/piratas_esqueleto.json';
 import barcoMaldito from '../../data/eventos/barco_maldito.json';
 import cueva from '../../data/eventos/cueva.json';
+import nativosHostiles from '../../data/eventos/nativos_hostiles.json';
+import nativos from '../../data/eventos/nativos.json';
+import ritual from '../../data/eventos/ritual.json';
+import explorador from '../../data/eventos/explorador.json';
+import tripulacionEnterrandoTesoro from '../../data/eventos/tripulacion_enterrando_tesoro.json';
+import poderDeLaAmistad from '../../data/eventos/poder_de_la_amistad.json';
 import ruinas from '../../data/eventos/ruinas.json';
 import ruinasMasAntiguas from '../../data/eventos/ruinas_mas_antiguas.json';
 import objetoSinSitio from '../../data/eventos/objeto_sin_sitio.json';
@@ -89,6 +95,8 @@ export const EVENTOS: readonly Evento[] = [
   // Sprint 12, bloque 4 (mar con mapa)
   vientosFuertes as Evento, vientosFavorables as Evento, tierra as Evento, perdidos as Evento,
   islote as Evento, naufragoDelIslote as Evento, cofreDelMapa as Evento, caceria as Evento, tabuSagrado as Evento, historiasJuntoAlFuego as Evento, trueque as Evento, esqueleto as Evento, esqueletos as Evento, restosAntiguos as Evento, botinPirataMaldito as Evento, pirataMaldito as Evento, ruinasPirataMaldito as Evento, piratasEsqueleto as Evento, barcoMaldito as Evento, cueva as Evento, ruinas as Evento, ruinasMasAntiguas as Evento,
+  // Sprint 12, bloque 5b (los del islote)
+  nativosHostiles as Evento, nativos as Evento, ritual as Evento, explorador as Evento, tripulacionEnterrandoTesoro as Evento, poderDeLaAmistad as Evento,
   // "No te cabe" de las acciones (registrar ruinas...): ver core/eventos/objeto-sin-sitio.ts (6-dic)
   objetoSinSitio as Evento,
   // Los que ponen una condición (si ya la tienes, empeora: −1d6 de tripulación; 27-nov)

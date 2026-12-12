@@ -24,6 +24,7 @@ export const IDS_TIRADA = [
   'mayor_o_menor', // Mayor o menor: con un bonificador (el kit de tahúr), una carta igual cuenta como acierto (30-nov)
   'rocas', // el paso rocoso (E012): navegante y cartógrafo, +1 cada uno (decidido por el autor el 26-nov)
   'perdidos', // perdidos en la niebla (E013): el cartógrafo, +1
+  'negociar_piratas', // negociar con los piratas que entierran un tesoro (E074, 11-dic): +1 por cada punto de fama
 ] as const;
 
 export type IdTirada = (typeof IDS_TIRADA)[number];

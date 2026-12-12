@@ -73,6 +73,12 @@ function validarCondicion(condicion: Condicion): string[] {
   if (c['acumulable'] !== undefined && c['acumulable'] !== true) {
     errores.push(`${nombre}: "acumulable" solo puede ser true (si no se acumula, no se pone).`);
   }
+  if (c['seGastaAlUsar'] !== undefined && c['seGastaAlUsar'] !== true) {
+    errores.push(`${nombre}: "seGastaAlUsar" solo puede ser true (si no se gasta, no se pone).`);
+  }
+  if (c['seGastaAlUsar'] === true && c['modificadores'] === undefined) {
+    errores.push(`${nombre}: "seGastaAlUsar" necesita "modificadores" (se gasta al contar en una tirada).`);
+  }
 
   return errores;
 }

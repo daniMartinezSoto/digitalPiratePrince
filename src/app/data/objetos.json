@@ -3,10 +3,10 @@
     "id": "idolo_dorado",
     "nombre": "Ídolo dorado",
     "imagen": "iconosObjetos/idoloDorado.svg",
-    "descripcion": "Un gigantesco ídolo de oro con joyas engarzadas. Es demasiado grande y pesado.",
+    "descripcion": "Un gigantesco ídolo de oro con joyas engarzadas. Es demasiado grande y pesado, y tiene algo inquietante.",
     "tipo": "pasivo",
     "espacios": 4,
-    "precioVenta": 800
+    "precioVenta": 400
   },
   {
     "id": "mano_de_mono",
@@ -402,5 +402,26 @@
     "descripcion": "Brazaletes y collares de plumas, conchas y hueso. A algún comerciante del puerto le interesarán.",
     "tipo": "pasivo",
     "precioVenta": 25
+  },
+  {
+    "id": "tocado_de_chaman",
+    "nombre": "Tocado de chamán",
+    "descripcion": "Un tocado de plumas, huesos y abalorios que llevaba un chamán. A algún comerciante del puerto le interesará.",
+    "tipo": "pasivo",
+    "precioVenta": 30
+  },
+  {
+    "id": "tocado_de_plumas_del_jefe",
+    "nombre": "Tocado de plumas del jefe",
+    "descripcion": "El gran tocado de plumas de un jefe guerrero nativo. A algún comerciante del puerto le interesará.",
+    "tipo": "pasivo",
+    "precioVenta": 50
+  },
+  {
+    "id": "joyas_kalinago",
+    "nombre": "Joyas kalinago",
+    "descripcion": "Collares y brazaletes de oro y conchas, trabajados por los kalinago. En los puertos pagan bien por ellas.",
+    "tipo": "pasivo",
+    "precioVenta": 90
   }
 ]

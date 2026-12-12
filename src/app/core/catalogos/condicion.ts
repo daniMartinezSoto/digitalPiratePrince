@@ -128,4 +128,9 @@ export interface Condicion {
   // ("veces" en la condición activa). Al llegar ("alLlegar"), sus efectos y su evento van una vez por
   // cada una: dos cargamentos de esclavos (E008) = dos ventas de 100. Sin ponerlo = no se repite nunca.
   acumulable?: boolean;
+
+  // true = SE GASTA AL USARLA (11-dic): la primera vez que sus "modificadores" cuentan en una tirada de una acción
+  // (buscar información, solicitar audiencia), se quita. "Conoces sus costumbres" (ritual, E054): +1 una sola vez.
+  // Lo hace core/condiciones/gastar-al-usar.ts; cada acción que tira lo llama después de su tirada.
+  seGastaAlUsar?: boolean;
 }

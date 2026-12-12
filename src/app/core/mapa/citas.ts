@@ -107,6 +107,19 @@ export function casillasParaLugarNuevo(estado: Estado, [minima, maxima]: readonl
     });
 }
 
+/** Si la casilla donde estás puede pasar a ser un lugar nuevo (10-dic, "cambiar_rasgo_aqui"): tierra, sin rasgo, sin el barco y sin bloquear. */
+export function casillaLibreAqui(estado: Estado): boolean {
+  const { posicion, posicionBarco } = estado.mundo;
+  const casilla = casillaEn(mapaDeLaPartida(estado), posicion.col, posicion.fila);
+  return (
+    casilla != null &&
+    !esAgua(casilla.terreno) &&
+    rasgoEn(estado, posicion) === undefined &&
+    !mismaCasilla(posicion, posicionBarco) &&
+    !casillaBloqueada(estado, posicion)
+  );
+}
+
 /** El nombre de un puerto nuevo: el primero de la lista de nombres que no lleve ya otro puerto del mapa. */
 export function nombreDePuertoNuevo(estado: Estado): string {
   const usados = new Set([

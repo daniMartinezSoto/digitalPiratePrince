@@ -12,6 +12,7 @@ import {
   OPERACIONES,
   MARCAS_DE_EFECTO,
   RASGOS_DE_LUGAR_NUEVO,
+  RASGOS_AQUI,
   OTROS_EFECTOS,
   RECURSOS,
   RECURSOS_CON_MAXIMO,
@@ -185,6 +186,11 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
         ...(bien ? [] : [`${donde}: la "distancia" de "poner_lugar" es [mínima, máxima], enteros de 1 o más.`]),
       ];
     }
+    case 'cambiar_rasgo_aqui':
+      return [
+        ...soloEstosCampos(e, ['rasgo'], donde),
+        ...((RASGOS_AQUI as readonly unknown[]).includes(e['rasgo']) ? [] : [`${donde}: "cambiar_rasgo_aqui" lleva un "rasgo" de estos: ${RASGOS_AQUI.join(', ')}.`]),
+      ];
     case 'marcar_casilla':
       return [
         ...soloEstosCampos(e, ['marca'], donde),
