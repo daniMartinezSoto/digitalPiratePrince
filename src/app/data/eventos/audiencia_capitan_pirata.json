@@ -1,11 +1,64 @@
 {
   "id": "audiencia_capitan_pirata",
   "titulo": "Audiencia con el capitán pirata",
-  "imagen": "eventos/audienciaCapitan.jpg",
+  "imagen": "eventos/capitanPirata.png",
   "libro": "E045",
   "pasos": {
     "inicio": {
       "texto": "Te llevan ante el capitán. Está repantigado en un sillón robado a algún gobernador, con las botas sobre una mesa llena de mapas y una copa de ron en la mano. Te mira de arriba abajo sin decir palabra, esperando a ver qué clase de pirata eres.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Al verte, un par de piratas escupen al suelo y se tocan los amuletos: tu maldición es famosa entre la gente del mar.",
+        "el_conformista": "Te sientas sin que te lo pidan y te sirves tú mismo. Al capitán le hace gracia tanta tranquilidad.",
+        "el_nativo": "El capitán se fija en tus adornos kalinago: «¿Ahora reclutan salvajes en las tripulaciones?», dice, más curioso que burlón.",
+        "el_fuerte": "Su guardaespaldas te mide de arriba abajo, como quien calcula si podría contigo.",
+        "el_navegante": "El capitán señala sus mapas: «Dicen que conoces estas aguas mejor que nadie. Ya veremos».",
+        "el_superviviente": "«Me han contado que te comiste las botas para no morir de hambre», se ríe el capitán. «Eso aquí se respeta».",
+        "el_influyente": "«Vaya, la celebridad de las tabernas en persona», dice el capitán, alzando la copa con sorna.",
+        "el_afortunado": "Al entrar ganas, sin querer, una apuesta a los dados que había en la mesa. El capitán te mira con interés.",
+        "el_contable": "Echas un vistazo al reparto del botín apuntado en la pared: alguien está engañando al capitán, y se te nota que lo has visto.",
+        "el_hermano": "«Dos hermanos en el mismo barco», murmura el capitán. «Eso, o sale muy bien, o muy mal».",
+        "el_heredero": "«¿Un niño rico jugando a piratas?», se burla el capitán al ver tus ropas caras, aunque gastadas."
+      },
+      "siTiene": {
+        "id": "patente_de_corso",
+        "si": {
+          "texto": "El capitán olfatea el aire con una mueca: «Aquí huele a perro de la corona». Todos saben que llevas una patente de corso, y no gusta nada (−1 al dado).",
+          "bonoAlDado": -1,
+          "paso": "companeros"
+        },
+        "no": {
+          "paso": "companeros"
+        }
+      }
+    },
+    "companeros": {
+      "siTiene": {
+        "id": [
+          "pirata_experto",
+          "pirata_anciano"
+        ],
+        "si": {
+          "texto": "El capitán reconoce a {seguidor} y se le escapa una sonrisa: navegaron juntos hace años.",
+          "paso": "dama"
+        },
+        "no": {
+          "paso": "dama"
+        }
+      }
+    },
+    "dama": {
+      "siTiene": {
+        "id": "hija_del_gobernador",
+        "si": {
+          "texto": "El capitán se queda mirando a {seguidor}: «¿Una dama de palacio entre piratas? Esto sí que no lo había visto nunca».",
+          "paso": "presentarte"
+        },
+        "no": {
+          "paso": "presentarte"
+        }
+      }
+    },
+    "presentarte": {
       "tirada": {
         "dado": "1d6",
         "boton": "Presentarte ante el capitán",
@@ -130,7 +183,13 @@
         "caracteristica": "ingenio",
         "alEntrar": true,
         "exito": {
-          "texto": "Le enredas con historias de tesoros y viejas batallas hasta que se olvida del impuesto. Sales de allí con todo tu oro y una copa de ron de regalo."
+          "texto": "Le enredas con historias de tesoros y viejas batallas hasta que se olvida del impuesto. Al despedirte, entre carcajadas, te pone en la mano una botella de ron: «Para el camino».",
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "ron"
+            }
+          ]
         },
         "fallo": {
           "texto": "El capitán ve venir el truco a la legua. «¿Me tomas por idiota?». Da una palmada y de las sombras sale su guardaespaldas.",
@@ -249,7 +308,7 @@
       "siTiene": {
         "id": "bandera:aliado_de_un_capitan_pirata",
         "si": {
-          "texto": "Ya tienes fama de amigo de los capitanes piratas, y este no quiere ser menos: añade otras 30 monedas a la bolsa.",
+          "texto": "Por las guaridas se comenta que otro capitán ya te respalda. Este no piensa quedarse atrás: añade otras 30 monedas a la bolsa.",
           "efectos": [
             {
               "tipo": "oro",

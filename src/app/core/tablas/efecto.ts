@@ -79,7 +79,9 @@ export type FinDePartida = (typeof FINES_DE_PARTIDA)[number];
 export const SEGUIDOR_AL_AZAR = 'al_azar';
 export const OBJETO_AL_AZAR = 'al_azar';
 
-export const MARCAS_DE_EFECTO = ['amigos'] as const;
+// audiencia_concedida / audiencia_vetada (14-dic): el gobernador ya te ha recibido aquí / no quiere volver a verte
+// (si llegas a él por las cartas de recomendación, el alguacil o su hija, el evento lo apunta él mismo).
+export const MARCAS_DE_EFECTO = ['amigos', 'audiencia_concedida', 'audiencia_vetada', 'hija_enamorada', 'hija_fugada', 'elegido'] as const;
 // Lo que puede aparecer en tierra con "poner_lugar" (7-dic).
 export const RASGOS_DE_LUGAR_NUEVO = ['ruinas'] as const;
 // Los rasgos que puede poner "cambiar_rasgo_aqui" en la casilla donde estás (10-dic: la aldea de los nativos amistosos).
@@ -99,6 +101,7 @@ export const OTROS_EFECTOS = [
   'marcar_casilla',
   'poner_lugar',
   'cambiar_rasgo_aqui',
+  'hospitalidad',
 ] as const;
 
 // En el JSON la cantidad es un número fijo (8, -1) o una expresión de dados
@@ -130,6 +133,8 @@ type EfectoSinDados =
   // La aldea donde estás te hace su amigo (la cacería, 7-dic): duermes allí gratis y sin chequeo, como al
   // convencerlos dos veces; con 3 aldeas amigas, +1 fama una vez (core/efectos/aldeas-amigas.ts).
   | { tipo: 'amigo_de_la_aldea' }
+  // Esta noche comes y duermes gratis donde estás (14-dic: el jefe de la aldea te escucha, E043, 3).
+  | { tipo: 'hospitalidad' }
   // Pone una marca en la casilla donde estás (7-dic). Solo las de MARCAS_DE_EFECTO: "amigos" = +1 la próxima
   // vez que busques información aquí (como el niño curioso; ganar el duelo del tabú sagrado).
   | { tipo: 'marcar_casilla'; marca: (typeof MARCAS_DE_EFECTO)[number] }

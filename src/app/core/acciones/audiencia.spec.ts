@@ -1,3 +1,4 @@
+import { lanzarEventos } from '../eventos/motor';
 import { contratarMarineros } from '../contratar/contratar';
 import { Dados } from '../dados/dados';
 import type { Estado } from '../estado/estado';
@@ -93,10 +94,13 @@ describe('el gobernador (puerto)', () => {
     expect(disponibilidad(diasDespues(estado, 1), EN_PUERTO)?.disponible).toBe(true);
   });
 
-  it('5-6: te recibe (evento) y aquí ya no se puede volver a pedir en toda la partida', () => {
-    const { estado, eventos } = solicitarAudiencia(estadoCon(), EN_PUERTO, new Dados(SALE[6]));
+  it('5-6: te recibe (evento) y aquí ya no se puede volver a pedir en toda la partida (lo apunta el evento, 14-dic)', () => {
+    const enLaHabana: Estado = { ...estadoCon(), mundo: { ...estadoCon().mundo, posicion: { col: 6, fila: 2 } } };
+    const pedida = solicitarAudiencia(enLaHabana, EN_PUERTO, new Dados(SALE[6]));
+    expect(pedida.eventos).toEqual(['audiencia_gobernador']);
+    const lanzado = lanzarEventos(pedida.estado, pedida.eventos, new Dados(1)).estado;
+    const estado: Estado = { ...lanzado, mundo: { ...lanzado.mundo, pilaEventos: [] } };
 
-    expect(eventos).toEqual(['audiencia_gobernador']);
     expect(disponibilidad(diasDespues(estado, 30), EN_PUERTO)?.motivo).toBe('audiencia_ya_concedida');
     expect(() => solicitarAudiencia(diasDespues(estado, 1), EN_PUERTO, new Dados(1))).toThrow(/audiencia_ya_concedida/);
   });

@@ -96,6 +96,10 @@ export interface Rama {
   // te echan a patadas, se te lleva la guardia (beber y bailar, 30-nov).
   cerrarLocal?: true;
 
+  // Suma al dado de TODAS las tiradas que queden en este evento (14-dic). La carta de la hija del gobernador
+  // (E044): +1 mientras dure la conversación. Se acumula con el de los chequeos con "sumaAlDado".
+  bonoAlDado?: number;
+
   // true = al ir a otro paso, se para en "Continuar" antes de enseñarlo. Sin esto, lo leído se queda
   // arriba y el paso siguiente sale debajo, en la misma pantalla (decidido por el autor el 22-nov).
   pausa?: boolean;
@@ -152,6 +156,19 @@ export interface Paso extends Rama {
   // Otra imagen desde este paso (ruta en public/), en lugar de la del evento. Se queda para los pasos
   // siguientes del mismo evento. Barco a la vista (E008, 30-nov): una imagen por barco.
   imagen?: string;
+
+  // BUSCAR INFORMACIÓN desde un evento (14-dic): al entrar en el paso se tira UNA vez en la tabla de buscar
+  // información del puerto (con los bonos del jugador y este "modificador") y se juega la fila: su texto y sus
+  // efectos se leen aquí, y si la fila lleva a un evento (Bob, la taberna...), se juega encima y se vuelve para
+  // seguir por "paso". Si sale un evento que ya está en marcha (el gobernador dentro del gobernador), se vuelve
+  // a tirar. Para tirar dos veces, dos pasos seguidos. Escuchar tras una puerta en palacio (E042): +4.
+  //   "buscarInformacion": { "modificador": 4 }, "paso": "siguiente"
+  buscarInformacion?: { modificador?: number };
+
+  // Una frase más según el SOBRENOMBRE del personaje (14-dic): se lee detrás del texto del paso. Si el tuyo no está,
+  // no se añade nada. El gobernador y su hija (E042, E044) reconocen al personaje.
+  //   "textoSegunSobrenombre": { "el_fuerte": "Dos escoltas se colocan a tu lado...", "el_maldito": "..." }
+  textoSegunSobrenombre?: Record<string, string>;
 }
 
 export const TIPOS_DE_LOCAL = ['taberna'] as const;
@@ -347,6 +364,11 @@ export interface ChequeoDeEvento {
   // las tiradas ocultas.
   alEntrar?: true;
 
+  // true = el chequeo SUMA AL DADO de la próxima tirada del evento (14-dic): +1 si lo superas, −1 si no.
+  // Se acumula mientras dure el evento. Secuestrar al gobernador (E042): un chequeo de Fuerza y otro de
+  // Ingenio, y después la tirada con lo que hayan sumado.
+  sumaAlDado?: true;
+
   exito: Rama;
   fallo: Rama;
 }
@@ -438,3 +460,12 @@ export const SITIO_LIBRE_AQUI = 'sitio_libre_aqui';
 export const PREFIJO_EN_CURSO = 'en_curso:';
 // En "siTiene" (11-dic): "sobrenombre:el_nativo" = ¿es ese tu sobrenombre? (el explorador te ve como un salvaje).
 export const PREFIJO_SOBRENOMBRE = 'sobrenombre:';
+// "lugar:<lugar>" en siTiene (14-dic): qué hay en la casilla donde estás, a pie (aunque vayas a bordo): "lugar:puerto",
+// "lugar:guarida"... (los de core/turno/lugar.ts). El gobernador: en su palacio, o de incógnito en una guarida.
+export const PREFIJO_LUGAR = 'lugar:';
+// "marca:<tipo>" en siTiene (14-dic): hay una marca de ese tipo en la casilla donde estás (core/estado/mundo.ts).
+// La hija del gobernador de este puerto ya está enamorada (E044): "marca:hija_enamorada".
+export const PREFIJO_MARCA = 'marca:';
+// "algun_seguidor" en siTiene (14-dic): llevas algún seguidor, el que sea (también un inseparable o el hermano: pueden
+// morir aunque no puedan marcharse). El secuestro del gobernador (E042): muere uno al azar; sin ninguno, te atrapan a ti.
+export const ALGUN_SEGUIDOR = 'algun_seguidor';

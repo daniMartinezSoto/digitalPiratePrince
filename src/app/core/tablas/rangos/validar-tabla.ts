@@ -176,6 +176,7 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
     case 'bandera':
       return [...soloEstosCampos(e, ['bandera'], donde), ...validarIdBandera(e['bandera'], donde)];
     case 'amigo_de_la_aldea':
+    case 'hospitalidad':
       return soloEstosCampos(e, [], donde);
     case 'poner_lugar': {
       const d = e['distancia'];

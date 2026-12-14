@@ -209,6 +209,8 @@ export const TEXTO_DE_MOTIVO_PARA_NO_USAR: Record<MotivoParaNoUsar, string> = {
   no_es_fase_accion: 'Solo se usa en la fase de acción',
   accion_en_curso: 'Primero termina lo que estás haciendo',
   solo_en_puerto: 'Solo se puede usar en un puerto',
+  audiencia_ya_concedida: 'El gobernador ya te recibió aquí',
+  audiencia_vetada: 'Aquí no quieren volver a verte',
   vida_llena: 'Tienes la vida llena',
   sin_maldicion: 'No tienes ninguna maldición',
   sin_bendicion: 'No tienes ninguna bendición',
@@ -462,6 +464,8 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
       return 'Pero por más que preguntas, nadie sabe decirte dónde están: los ancianos se pierden en sus recuerdos.';
     case 'aldea_amiga':
       return 'Te has hecho amigo de esta aldea: a partir de ahora podrás descansar aquí siempre que quieras.';
+    case 'hospitalidad':
+      return 'Esta noche comes y duermes gratis.';
     case 'isla_sin_sitio':
       return 'Pero al acercaros, la isla se desvanece entre la bruma: no era más que un espejismo.';
     case 'desvio_bloqueado':

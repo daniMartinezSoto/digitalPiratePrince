@@ -66,6 +66,9 @@ import mercadoDeEsclavos from '../../data/eventos/mercado_de_esclavos.json';
 import tabernaClandestina from '../../data/eventos/taberna_clandestina.json';
 import beberYBailar from '../../data/eventos/beber_y_bailar.json';
 import audienciaCapitanPirata from '../../data/eventos/audiencia_capitan_pirata.json';
+import audienciaGobernador from '../../data/eventos/audiencia_gobernador.json';
+import hijaDelGobernador from '../../data/eventos/hija_del_gobernador.json';
+import audienciaJefeAldea from '../../data/eventos/audiencia_jefe_aldea.json';
 import bobVendedorAmbulante from '../../data/eventos/bob_vendedor_ambulante.json';
 import tiendaDelMercante from '../../data/eventos/tienda_del_mercante.json';
 import esclavosVendidos from '../../data/eventos/esclavos_vendidos.json';
@@ -97,6 +100,8 @@ export const EVENTOS: readonly Evento[] = [
   islote as Evento, naufragoDelIslote as Evento, cofreDelMapa as Evento, caceria as Evento, tabuSagrado as Evento, historiasJuntoAlFuego as Evento, trueque as Evento, esqueleto as Evento, esqueletos as Evento, restosAntiguos as Evento, botinPirataMaldito as Evento, pirataMaldito as Evento, ruinasPirataMaldito as Evento, piratasEsqueleto as Evento, barcoMaldito as Evento, cueva as Evento, ruinas as Evento, ruinasMasAntiguas as Evento,
   // Sprint 12, bloque 5b (los del islote)
   nativosHostiles as Evento, nativos as Evento, ritual as Evento, explorador as Evento, tripulacionEnterrandoTesoro as Evento, poderDeLaAmistad as Evento,
+  // Sprint 12, bloque 6 (audiencias)
+  audienciaGobernador as Evento, hijaDelGobernador as Evento, audienciaJefeAldea as Evento,
   // "No te cabe" de las acciones (registrar ruinas...): ver core/eventos/objeto-sin-sitio.ts (6-dic)
   objetoSinSitio as Evento,
   // Los que ponen una condición (si ya la tienes, empeora: −1d6 de tripulación; 27-nov)

@@ -170,6 +170,10 @@ export interface MarcoEvento {
   // La imagen que puso un paso (en lugar de la del evento): la de cada barco en E008.
   imagen?: string;
 
+  // Lo que han sumado los chequeos con "sumaAlDado" (+1 superado, −1 fallado) a las tiradas de este evento
+  // (14-dic: el secuestro del gobernador, E042). Dura lo que dure el evento.
+  bonoAlDado?: number;
+
   // Dentro de un local (la taberna): lo que lleva hecho y lo que tiene a medias.
   local?: LocalEnCurso;
 

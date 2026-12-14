@@ -109,9 +109,10 @@ describe('las citas de la botella', () => {
     expect(e.jugador.tripulacion).toBe(31);
   });
 
-  it('la hija del gobernador: +1 de fama y la audiencia con ella (todavía pendiente)', () => {
-    const { r, pendientes } = continuar(lanzar('carta_de_la_hija'));
+  it('la hija del gobernador: +1 de fama y la audiencia con ella, con +1 al dado (E044, 14-dic)', () => {
+    const { r } = continuar(lanzar('carta_de_la_hija'));
     expect(r.estado.jugador.fama).toBe(1);
-    expect(pendientes).toEqual(['hija_del_gobernador']);
+    expect(r.estado.mundo.pilaEventos.at(-1)!.evento).toBe('hija_del_gobernador');
+    expect(vistaDelEvento(r.estado)!.tirada!.modificador).toBe(1);
   });
 });

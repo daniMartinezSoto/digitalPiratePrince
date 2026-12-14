@@ -1,0 +1,337 @@
+{
+  "id": "audiencia_gobernador",
+  "titulo": "Audiencia con el gobernador",
+  "imagen": "eventos/gobernador.png",
+  "libro": "E042",
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "lugar:puerto",
+        "si": { "paso": "en_su_puerto" },
+        "no": { "paso": "de_incognito" }
+      }
+    },
+    "en_su_puerto": {
+      "siTiene": {
+        "id": "marca:audiencia_vetada",
+        "si": {
+          "texto": "Llegas hasta las puertas del palacio, pero un guardia te reconoce y te cierra el paso: aquí no quieren volver a verte."
+        },
+        "no": { "paso": "ya_te_recibio" }
+      }
+    },
+    "ya_te_recibio": {
+      "siTiene": {
+        "id": "marca:audiencia_concedida",
+        "si": {
+          "texto": "Llegas hasta las puertas del palacio, pero un secretario te despacha en la entrada: el gobernador ya te recibió una vez y no tiene tiempo para ti."
+        },
+        "no": { "paso": "en_palacio" }
+      }
+    },
+    "en_palacio": {
+      "texto": "Se te ha concedido una audiencia con el gobernador. Entras en el majestuoso palacio y recorres corredores llenos de tapices y trofeos hasta llegar a la gran sala del trono, donde el gobernador te espera.",
+      "efectos": [{ "tipo": "marcar_casilla", "marca": "audiencia_concedida" }],
+      "paso": "comitiva"
+    },
+    "de_incognito": {
+      "siTiene": {
+        "id": "lugar:guarida",
+        "si": {
+          "texto": "Al fondo de la guarida, en un rincón apartado, un hombre con peluca empolvada intenta pasar desapercibido bajo una capa raída: es el gobernador, que ha venido de incógnito a tratar asuntos que prefiere que no se sepan en palacio. Uno de sus escoltas te hace una seña: te recibirá.",
+          "paso": "comitiva"
+        },
+        "no": {
+          "texto": "En un reservado del fondo, lejos de las miradas, te espera un hombre con peluca empolvada que intenta pasar desapercibido bajo una capa raída: es el gobernador, de incógnito, metido en asuntos que prefiere que no se sepan en palacio. Uno de sus escoltas te hace una seña: te recibirá.",
+          "paso": "comitiva"
+        }
+      }
+    },
+    "comitiva": {
+      "textoSegunSobrenombre": {
+        "el_maldito": "El gobernador se santigua disimuladamente al verte: hasta él han llegado las historias de tu maldición.",
+        "el_conformista": "Te presentas sin grandes pretensiones, y eso al gobernador le tranquiliza más de lo que debería.",
+        "el_nativo": "Su escolta murmura al ver tus adornos kalinago; el gobernador te mira como a una rareza.",
+        "el_fuerte": "Dos de sus escoltas se colocan discretamente a tu lado: tu fama de bruto ha llegado antes que tú.",
+        "el_navegante": "El gobernador tiene un mapa desplegado y, nada más verte, te pide opinión sobre una ruta.",
+        "el_superviviente": "«Dicen que has salido vivo de sitios de donde nadie sale», comenta el gobernador, impresionado.",
+        "el_influyente": "«Así que tú eres de quien tanto se habla en las tabernas», dice el gobernador, con más curiosidad que desprecio.",
+        "el_afortunado": "Al llegar, una moneda rueda por el suelo y se para justo a tus pies. El gobernador lo toma como una señal.",
+        "el_contable": "Echas un vistazo a las cuentas del gobernador: hay un par de números que no cuadran... y él sabe que lo has visto.",
+        "el_hermano": "El gobernador os mira a ti y a tu hermano: «Dos por el precio de uno», bromea.",
+        "el_heredero": "El gobernador arquea una ceja al oír tu apellido: conoció a tu familia en otros tiempos, cuando todavía tenía fortuna."
+      },
+      "siTiene": {
+        "id": "diplomatico",
+        "si": {
+          "texto": "{seguidor} se adelanta, hace tres reverencias impecables y te presenta con tantos títulos que hasta tú te los crees. El gobernador parece impresionado.",
+          "paso": "la_fugada"
+        },
+        "no": { "paso": "la_fugada" }
+      }
+    },
+    "la_fugada": {
+      "siTiene": {
+        "id": "hija_del_gobernador",
+        "si": { "paso": "la_fugada_es_suya" },
+        "no": { "paso": "decidir" }
+      }
+    },
+    "la_fugada_es_suya": {
+      "siTiene": {
+        "id": "marca:hija_fugada",
+        "si": {
+          "texto": "El gobernador se pone blanco al ver a {seguidor} a tu lado: ¡su propia hija, la que se fugó con un pirata! Ella le saluda con la mano como si nada.",
+          "paso": "decidir"
+        },
+        "no": {
+          "texto": "El gobernador mira de reojo a {seguidor}: ¿no es la hija de un colega suyo, la que se fugó con un pirata?",
+          "paso": "decidir"
+        }
+      }
+    },
+    "decidir": {
+      "siTiene": {
+        "id": "lugar:puerto",
+        "si": { "paso": "decidir_en_palacio" },
+        "no": { "paso": "decidir_de_incognito" }
+      }
+    },
+    "decidir_en_palacio": {
+      "opciones": [
+        { "texto": "Seguir adelante con la audiencia", "paso": "audiencia" },
+        { "texto": "Aprovechar para robar o espiar (podrían descubrirte)", "paso": "robar" },
+        { "texto": "Secuestrar al gobernador (Fuerza e Ingenio; no volverá a recibirte)", "paso": "secuestro" }
+      ]
+    },
+    "decidir_de_incognito": {
+      "opciones": [
+        { "texto": "Seguir adelante con la audiencia", "paso": "audiencia" },
+        { "texto": "Registrar su equipaje mientras su escolta se distrae (podrían pillarte)", "paso": "secretos" },
+        { "texto": "Secuestrarlo (Fuerza e Ingenio; de incógnito lleva poca escolta: +1 al dado)", "paso": "secuestro_de_incognito" }
+      ]
+    },
+    "audiencia": {
+      "texto": "Bastante te ha costado llegar hasta aquí como para echarlo todo a perder. Expones tus peticiones.",
+      "tirada": {
+        "dado": "1d6",
+        "idTirada": "audiencia_gobernador",
+        "alEntrar": true,
+        "boton": "Exponer tus peticiones",
+        "filas": [
+          { "min": 1, "max": 1, "texto": "Al gobernador le pareces un insolente, sin modales ni diplomacia. Frunce el ceño y mira a su escolta...", "paso": "insolente" },
+          { "min": 2, "max": 2, "texto": "«Tienes pinta de saber apreciar las cosas bonitas», dice el gobernador, y te invita a su subasta semanal.", "evento": "subasta_secreta" },
+          { "min": 3, "max": 4, "saltarSiTiene": "patente_de_corso", "paso": "ofrecer_patente", "resumen": "Te ofrece una patente de corso" },
+          {
+            "min": 5, "max": 5,
+            "texto": "El gobernador te escucha con atención y acaba convencido: se une a tu causa. Te entrega una bolsa de oro y manda cargar víveres en tu barco.",
+            "efectos": [{ "tipo": "oro", "cantidad": 100 }, { "tipo": "comida", "cantidad": 10 }]
+          },
+          {
+            "min": 6, "max": 6,
+            "texto": "Congeniáis tan bien que el gobernador no habla de otra cosa en semanas. Se une a tu causa y te ayuda con unas monedas.",
+            "efectos": [
+              { "tipo": "fama", "cantidad": 1, "motivo": "Por hacerte gran amigo de un gobernador" },
+              { "tipo": "oro", "cantidad": 70 }
+            ]
+          }
+        ]
+      }
+    },
+    "insolente": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "sinAmuletoDelDestino": true,
+        "boton": "¿Qué hará el gobernador?",
+        "filas": [
+          { "min": 1, "max": 3, "texto": "«¡Prendedle!». Su escolta te sujeta por los brazos antes de que puedas abrir la boca.", "evento": "arrestado" },
+          {
+            "min": 4, "max": 6,
+            "texto": "Al final suspira y te despacha con prisa. Para quitarse de encima a un pirata, te deja caer unas monedas.",
+            "efectos": [{ "tipo": "oro", "cantidad": "2d6x2" }]
+          }
+        ]
+      }
+    },
+    "ofrecer_patente": {
+      "texto": "El gobernador desenrolla un pergamino con el sello real: una patente de corso. Con ella, la marina te dejará en paz y la corona te pagará por cada barco pirata que hundas. Eso sí: entre piratas, quien la lleva es un perro de la corona.",
+      "opciones": [
+        {
+          "texto": "Aceptar la patente de corso",
+          "efectos": [{ "tipo": "poner_condicion", "condicion": "patente_de_corso" }],
+          "paso": "fama_patente"
+        },
+        { "texto": "Rechazarla", "paso": "patente_rechazada" }
+      ]
+    },
+    "fama_patente": {
+      "texto": "Firmas con una floritura. Desde hoy navegas al servicio de la corona.",
+      "siTiene": {
+        "id": "bandera:patente_del_gobernador",
+        "no": {
+          "efectos": [
+            { "tipo": "fama", "cantidad": 1, "motivo": "Por recibir una patente de corso de un gobernador" },
+            { "tipo": "bandera", "bandera": "patente_del_gobernador" }
+          ]
+        }
+      }
+    },
+    "patente_rechazada": {
+      "texto": "Enrollas el pergamino y se lo devuelves. El gobernador se encoge de hombros: «Tú sabrás. La oferta no se repetirá»."
+    },
+    "robar": {
+      "texto": "Mientras el gobernador atiende a otros asuntos, te escabulles a curiosear por tu cuenta.",
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Ir a curiosear",
+        "filas": [
+          { "min": 1, "max": 1, "texto": "Uno de sus escoltas te pilla con las manos en la masa y te pone los grilletes.", "evento": "arrestado" },
+          { "min": 2, "max": 2, "texto": "Uno de sus escoltas te sorprende rondando donde no debes.", "evento": "guardia" },
+          { "min": 3, "max": 3, "llamar": "hija_del_gobernador", "resumen": "Te pilla su hija" },
+          {
+            "min": 4, "max": 4,
+            "texto": "Unas joyas mal guardadas acaban en tu bolsillo. En el mercado negro te dan un buen puñado de monedas por ellas.",
+            "efectos": [{ "tipo": "oro", "cantidad": "2d6x2" }]
+          },
+          { "min": 5, "max": 6, "paso": "secretos", "resumen": "Secretos de palacio" }
+        ]
+      }
+    },
+    "secretos": {
+      "siTiene": {
+        "id": "lugar:puerto",
+        "si": { "texto": "Das con el despacho del gobernador, vacío. Cierras la puerta con cuidado y te pones a rebuscar.", "paso": "secretos_de_palacio" },
+        "no": { "texto": "Mientras su escolta se distrae, abres el baúl de viaje del gobernador y te pones a rebuscar.", "paso": "secretos_de_palacio" }
+      }
+    },
+    "secretos_de_palacio": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Rebuscar entre sus papeles",
+        "filas": [
+          { "min": 1, "max": 1, "paso": "secreto_uno", "resumen": "Nada útil (de incógnito, su escolta te pilla)" },
+          {
+            "min": 2, "max": 2,
+            "texto": "Entre sus papeles aparece un secreto muy vergonzoso del gobernador. Una nota anónima después, te paga con generosidad por tu silencio.",
+            "efectos": [{ "tipo": "oro", "cantidad": "1d6x10" }]
+          },
+          { "min": 3, "max": 3, "texto": "Entre sus papeles hay un mapa con una marca que nadie debía ver.", "evento": "mapa_misterioso" },
+          { "min": 4, "max": 4, "texto": "En un doble fondo encuentras una patente de corso en blanco, ya firmada y sellada.", "paso": "patente_en_blanco" },
+          { "min": 5, "max": 5, "texto": "Debajo de unos legajos hay un cofrecillo con algo de valor.", "evento": "tesoro" },
+          {
+            "min": 6, "max": 6,
+            "texto": "Con el sello del gobernador a mano, falsificas unos documentos oficiales: desde hoy, los registros de la corona dicen que eres un héroe del reino.",
+            "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por colarte en los registros de la corona como héroe del reino" }]
+          }
+        ]
+      }
+    },
+    "secreto_uno": {
+      "siTiene": {
+        "id": "lugar:puerto",
+        "si": { "texto": "Solo encuentras cartas de amor mal escritas y chismes de la corte. Nada que te sirva." },
+        "no": { "texto": "Uno de sus escoltas vuelve antes de tiempo y te pilla con las manos dentro del baúl.", "evento": "guardia" }
+      }
+    },
+    "patente_en_blanco": {
+      "siTiene": {
+        "id": "patente_de_corso",
+        "si": {
+          "texto": "Tú ya tienes la tuya, así que la vendes en el mercado negro.",
+          "efectos": [{ "tipo": "oro", "cantidad": 50 }]
+        },
+        "no": {
+          "texto": "Solo falta un nombre, y escribes el tuyo con buena letra. Desde hoy navegas al servicio de la corona... aunque la corona no lo sepa.",
+          "efectos": [{ "tipo": "poner_condicion", "condicion": "patente_de_corso" }]
+        }
+      }
+    },
+    "secuestro": {
+      "texto": "Secuestrar a un gobernador pide fuerza y cabeza a partes iguales.",
+      "efectos": [{ "tipo": "marcar_casilla", "marca": "audiencia_vetada" }],
+      "paso": "secuestro_fuerza"
+    },
+    "secuestro_de_incognito": {
+      "texto": "De incógnito, el gobernador apenas lleva escolta y nadie sabe que está aquí. No habrá mejor ocasión (+1 al dado).",
+      "bonoAlDado": 1,
+      "paso": "secuestro_fuerza"
+    },
+    "secuestro_fuerza": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "boton": "Reducir a su escolta (Fuerza)",
+        "sumaAlDado": true,
+        "exito": { "texto": "Reduces a su escolta antes de que nadie dé la voz de alarma (+1 al dado).", "paso": "secuestro_ingenio" },
+        "fallo": { "texto": "La escolta es más dura de lo que parecía: forcejeáis y se arma jaleo (−1 al dado).", "paso": "secuestro_ingenio" }
+      }
+    },
+    "secuestro_ingenio": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "boton": "Planear la huida (Ingenio)",
+        "sumaAlDado": true,
+        "exito": { "texto": "Tienes la huida bien pensada, salida por salida (+1 al dado).", "paso": "secuestro_golpe" },
+        "fallo": { "texto": "Tu plan hace aguas por todas partes (−1 al dado).", "paso": "secuestro_golpe" }
+      }
+    },
+    "secuestro_golpe": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¡A por él!",
+        "filas": [
+          { "min": 1, "max": 2, "texto": "Te atrapan antes de que puedas hacer nada.", "evento": "arrestado" },
+          { "min": 3, "max": 3, "texto": "No lo consigues, pero logras escapar por los pelos.", "paso": "seguidor_capturado" },
+          { "min": 4, "max": 4, "texto": "No lo consigues, pero escapas sin que nadie llegue a verte la cara." },
+          {
+            "min": 5, "max": 5,
+            "texto": "No logras llevártelo, pero en el forcejeo le dejas una buena cicatriz. La historia corre de boca en boca.",
+            "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por dejarle una cicatriz a un gobernador" }]
+          },
+          {
+            "min": 6, "max": 6,
+            "texto": "¡Lo consigues! Sacas al gobernador maniatado y lo subes a tu barco.",
+            "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por secuestrar a un gobernador" }],
+            "paso": "rehen"
+          }
+        ]
+      }
+    },
+    "seguidor_capturado": {
+      "siTiene": {
+        "id": "algun_seguidor",
+        "si": {
+          "texto": "No puede decir lo mismo uno de los tuyos: la escolta le echa el guante y, al amanecer, lo ahorcan en la plaza como escarmiento.",
+          "efectos": [{ "tipo": "vida", "operacion": "todo", "destino": "seguidor_azar" }]
+        },
+        "no": {
+          "texto": "Pero no llegas lejos: al doblar una esquina te topas de frente con su escolta.",
+          "evento": "arrestado"
+        }
+      }
+    },
+    "rehen": {
+      "texto": "El gobernador suda bajo la peluca. ¿Qué haces con él?",
+      "opciones": [
+        {
+          "texto": "Pedir un rescate (+200 de oro)",
+          "efectos": [{ "tipo": "oro", "cantidad": 200 }],
+          "paso": "rescate"
+        },
+        {
+          "texto": "Acabar con él (+1 de fama)",
+          "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por acabar con un gobernador" }],
+          "paso": "ejecutado"
+        }
+      ]
+    },
+    "rescate": {
+      "texto": "Al día siguiente, un bote se acerca con un cofre lleno de monedas. Sueltas al gobernador en la playa, sin peluca y sin dignidad."
+    },
+    "ejecutado": {
+      "texto": "El gobernador no volverá a firmar una orden. En todas las tabernas del Caribe se brinda por tu nombre... y en todos los palacios se maldice."
+    }
+  }
+}

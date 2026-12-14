@@ -198,6 +198,11 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       for (const extra of efectosPorAldeasAmigas(estado)) aplicarUno(estado, extra, dados, catalogos, cambios);
       return;
     }
+    case 'hospitalidad':
+      estado.mundo.comidaGratis = true;
+      estado.mundo.nochePagada = true;
+      cambios.push({ tipo: 'hospitalidad' });
+      return;
     case 'poner_lugar': {
       const sitios = casillasParaLugarNuevo(estado, efecto.distancia);
       if (sitios.length === 0) {
@@ -724,7 +729,8 @@ function ganarSeguidor(jugador: Jugador, efecto: EfectoGanarSeguidor, dados: Dad
   // "al_azar": primero se sortea el tipo entre TODOS los del catálogo (gasta un número), y a partir
   // de aquí es como si el efecto hubiera dicho ese tipo.
   if (efecto.seguidor === SEGUIDOR_AL_AZAR) {
-    efecto = { ...efecto, seguidor: tipos[dados.entero(0, tipos.length - 1)].id };
+    const alAzar = tipos.filter(t => !t.soloPorEvento);
+    efecto = { ...efecto, seguidor: alAzar[dados.entero(0, alAzar.length - 1)].id };
   }
   if (!tipos.some(t => t.id === efecto.seguidor)) {
     throw new Error(`aplicarEfectos: no existe el tipo de seguidor "${efecto.seguidor}" en el catálogo`);

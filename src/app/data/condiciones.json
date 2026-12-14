@@ -295,5 +295,21 @@
     "categoria": "otra",
     "acumulable": true,
     "cita": { "lugar": "lejos", "distancia": [3, 6] }
+  },
+  {
+    "id": "consejos_de_la_hija",
+    "nombre": "Consejos de la hija del gobernador",
+    "descripcion": "Sabes cómo ganarte a un gobernador: +2 la próxima vez que solicites audiencia en un puerto. Se gasta al usarlo.",
+    "categoria": "otra",
+    "seGastaAlUsar": true,
+    "modificadores": {
+      "audiencia_puerto": 2
+    }
+  },
+  {
+    "id": "invitado_por_la_hija",
+    "nombre": "Invitado por la hija del gobernador",
+    "descripcion": "Has llegado a la cita con la hija del gobernador: +1 al dado mientras habléis.",
+    "categoria": "otra"
   }
 ]

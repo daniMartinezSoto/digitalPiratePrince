@@ -1,0 +1,283 @@
+{
+  "id": "hija_del_gobernador",
+  "titulo": "La hija del gobernador",
+  "imagen": "eventos/hija.png",
+  "libro": "E044",
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "en_curso:audiencia_gobernador",
+        "si": {
+          "texto": "Una joven elegantísima te ha pillado con las manos en la masa: es la hija del gobernador. En vez de dar la voz de alarma, se echa a reír. Le haces gracia, así que te encubre... a cambio de que le cuentes tus aventuras.",
+          "paso": "presentacion"
+        },
+        "no": { "paso": "con_carta" }
+      }
+    },
+    "en_palacio": {
+      "siTiene": {
+        "id": "marca:hija_fugada",
+        "si": {
+          "texto": "Te recibe la hermana pequeña de la joven que se escapó contigo. Te mira con muchísima curiosidad.",
+          "paso": "presentacion"
+        },
+        "no": {
+          "texto": "La hija del gobernador te recibe en un saloncito lleno de libros de viajes. Te observa con una curiosidad poco propia de palacio.",
+          "paso": "presentacion"
+        }
+      }
+    },
+    "con_carta": {
+      "siTiene": {
+        "id": "invitado_por_la_hija",
+        "si": {
+          "efectos": [{ "tipo": "quitar_condicion", "condicion": "invitado_por_la_hija" }],
+          "bonoAlDado": 1,
+          "paso": "quien_escribio"
+        },
+        "no": { "paso": "en_palacio" }
+      }
+    },
+    "quien_escribio": {
+      "siTiene": {
+        "id": "marca:hija_fugada",
+        "si": {
+          "texto": "«¡Has venido!». Quien te recibe con la carta en la mano no es la joven que se escapó contigo, sino su hermana pequeña: quería conocer al pirata del que tanto se habla en palacio (+1 al dado mientras habléis).",
+          "paso": "presentacion"
+        },
+        "no": {
+          "texto": "«¡Has venido!». La hija del gobernador corre a recibirte con tu carta en la mano. Se nota que tenía ganas de conocerte (+1 al dado mientras habléis).",
+          "paso": "presentacion"
+        }
+      }
+    },
+    "presentacion": {
+      "textoSegunSobrenombre": {
+        "el_maldito": "Le brillan los ojos: ¿es verdad que llevas una maldición? Quiere saberlo todo.",
+        "el_conformista": "«Pensaba que los piratas eran más... ambiciosos», dice, un poco decepcionada.",
+        "el_nativo": "Le fascinan tus adornos kalinago y no para de preguntarte por la vida en la selva.",
+        "el_fuerte": "Te pide que levantes un sillón con una mano. Lo haces. Aplaude.",
+        "el_navegante": "Quiere que le cuentes todos los mares que has cruzado, uno por uno.",
+        "el_superviviente": "Se estremece con cada detalle de cómo sobreviviste en la jungla.",
+        "el_influyente": "Ha oído hablar de ti en los salones de palacio y no se cree que estés aquí.",
+        "el_afortunado": "«Dicen que tienes la suerte de tu lado. A ver si se me pega», bromea.",
+        "el_contable": "Se aburre un poco cuando le hablas de cuentas, pero te escucha por educación.",
+        "el_hermano": "Le encanta que viajes con tu hermano: siempre quiso tener uno.",
+        "el_heredero": "Conoce tu apellido de los bailes de palacio: tu familia era famosa antes de caer en desgracia."
+      },
+      "siTiene": {
+        "id": "diplomatico",
+        "si": {
+          "texto": "{seguidor} intenta presentarte con toda la pompa, pero ella le corta en seco: «Quiero oírlo de su boca».",
+          "paso": "otra_hija"
+        },
+        "no": { "paso": "otra_hija" }
+      }
+    },
+    "otra_hija": {
+      "siTiene": {
+        "id": "hija_del_gobernador",
+        "si": { "paso": "su_hermana" },
+        "no": { "paso": "charla" }
+      }
+    },
+    "su_hermana": {
+      "siTiene": {
+        "id": "marca:hija_fugada",
+        "si": {
+          "texto": "{seguidor} se lanza a abrazar a su hermana pequeña. Las dos lloran y ríen a la vez.",
+          "paso": "charla"
+        },
+        "no": {
+          "texto": "{seguidor} y ella se conocen de los bailes de palacio: se abrazan entre grititos.",
+          "paso": "charla"
+        }
+      }
+    },
+    "charla": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Hablar con ella",
+        "filas": [
+          { "min": 1, "max": 1, "texto": "La joven arruga la nariz: le pareces un maleducado. Empieza a aburrirse de ti...", "paso": "se_cansa" },
+          { "min": 2, "max": 2, "texto": "Te escucha con educación, pero no puede hacer nada por ti." },
+          { "min": 3, "max": 4, "texto": "Le caes bien. Mucho.", "paso": "le_caes_bien" },
+          { "min": 5, "max": 5, "texto": "Pasáis el día entero hablando, y te cuenta más de lo que debería...", "paso": "confesiones" },
+          { "min": 6, "max": 6, "paso": "enamorada", "resumen": "Se enamora de la vida pirata" }
+        ]
+      }
+    },
+    "charla_otra_vez": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Seguir hablando con ella",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "La joven arruga la nariz: le pareces un maleducado. Empieza a aburrirse de ti...",
+            "paso": "se_cansa"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Te escucha con educación, pero no puede hacer nada por ti."
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "texto": "Le caes bien. Mucho.",
+            "paso": "le_caes_bien"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Pasáis el día entero hablando, y te cuenta más de lo que debería...",
+            "paso": "confesiones"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "enamorada",
+            "resumen": "Se enamora de la vida pirata"
+          }
+        ]
+      }
+    },
+    "se_cansa": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "sinAmuletoDelDestino": true,
+        "boton": "¿Qué hará ella?",
+        "filas": [
+          { "min": 1, "max": 3, "texto": "«¡Guardias!». Antes de que puedas disculparte, te sacan a rastras.", "evento": "arrestado" },
+          { "min": 4, "max": 6, "texto": "Bosteza sin disimulo y te despide con un gesto. Al menos no ha llamado a la guardia." }
+        ]
+      }
+    },
+    "le_caes_bien": {
+      "siTiene": {
+        "id": ["en_curso:audiencia_gobernador", "marca:audiencia_concedida", "marca:audiencia_vetada"],
+        "si": { "paso": "seguir_o_despedirte" },
+        "no": { "paso": "ver_a_su_padre" }
+      }
+    },
+    "ver_a_su_padre": {
+      "texto": "«Si quieres, convenzo a mi padre para que te reciba ahora mismo».",
+      "opciones": [
+        { "texto": "Ver al gobernador", "evento": "audiencia_gobernador" },
+        { "texto": "Seguir hablando con ella (puede salir bien... o no)", "paso": "charla_otra_vez" }
+      ]
+    },
+    "seguir_o_despedirte": {
+      "texto": "Le encanta escucharte. ¿Sigues contándole tus aventuras?",
+      "opciones": [
+        { "texto": "Seguir hablando con ella (puede salir bien... o no)", "paso": "charla_otra_vez" },
+        { "texto": "Despedirte mientras vas ganando", "paso": "despedida" }
+      ]
+    },
+    "despedida": {
+      "texto": "Te despides con una reverencia exagerada. Ella se ríe y te dice adiós con la mano."
+    },
+    "confesiones": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Escuchar sus confidencias",
+        "filas": [
+          {
+            "min": 1, "max": 1,
+            "texto": "Te cuenta los gustos y las manías de su padre: ya sabes cómo ganarte a un gobernador.",
+            "efectos": [{ "tipo": "poner_condicion", "condicion": "consejos_de_la_hija" }]
+          },
+          { "min": 2, "max": 2, "saltarSiTiene": "en_curso:taberna_clandestina", "texto": "Te habla de una taberna clandestina que no sale en ningún mapa, y de cómo encontrarla.", "evento": "taberna_clandestina" },
+          {
+            "min": 3, "max": 3,
+            "texto": "Antes de despedirse, te regala un colgante «para que te acuerdes de mí».",
+            "efectos": [{ "tipo": "ganar_objeto", "objeto": "colgante_de_la_hija" }]
+          },
+          { "min": 4, "max": 4, "texto": "Te presenta a un diplomático de palacio, aburridísimo de su vida, que sueña con aventuras.", "paso": "diplomatico" },
+          { "min": 5, "max": 5, "texto": "Te cuenta los rumores que corren por palacio sobre un lugar muy interesante.", "evento": "mapa_misterioso" },
+          { "min": 6, "max": 6, "texto": "Te enseña dónde esconde su padre las joyas que no declara a la corona.", "evento": "tesoro" }
+        ]
+      }
+    },
+    "diplomatico": {
+      "ofreceSeguidor": "diplomatico",
+      "texto": "Se llama {seguidor} y te ruega que te lo lleves contigo.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} te acompañe",
+          "requiere": { "puedeGanarSeguidor": true },
+          "efectos": [{ "tipo": "ganar_seguidor", "seguidor": "{seguidor}" }]
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [{ "tipo": "ganar_seguidor", "seguidor": "{seguidor}" }]
+        },
+        { "texto": "Dejarlo en palacio", "paso": "diplomatico_se_queda" }
+      ]
+    },
+    "diplomatico_se_queda": {
+      "texto": "{seguidor} suspira y vuelve a sus papeles."
+    },
+    "enamorada": {
+      "siTiene": {
+        "id": "marca:hija_fugada",
+        "si": {
+          "texto": "La hermana pequeña se emociona con tus historias, pero su padre ya la vigila de cerca. Para compensarte, te cuenta un secreto...",
+          "paso": "confesiones"
+        },
+        "no": { "paso": "ya_enamorada" }
+      }
+    },
+    "ya_enamorada": {
+      "siTiene": {
+        "id": "marca:hija_enamorada",
+        "si": { "paso": "escaparse" },
+        "no": {
+          "texto": "La joven se enamora del estilo de vida pirata y en palacio ya no se habla de otra cosa.",
+          "efectos": [
+            { "tipo": "fama", "cantidad": 1, "motivo": "Porque la hija de un gobernador se ha enamorado de la vida pirata" },
+            { "tipo": "marcar_casilla", "marca": "hija_enamorada" }
+          ]
+        }
+      }
+    },
+    "escaparse": {
+      "ofreceSeguidor": "hija_del_gobernador",
+      "texto": "La joven (se llama {seguidor}) ya no aguanta más la vida de palacio. Te mira muy seria: quiere escaparse contigo.",
+      "opciones": [
+        {
+          "texto": "Llevarte a {seguidor} contigo",
+          "requiere": { "puedeGanarSeguidor": true },
+          "efectos": [
+            { "tipo": "ganar_seguidor", "seguidor": "{seguidor}" },
+            { "tipo": "marcar_casilla", "marca": "hija_fugada" }
+          ],
+          "paso": "fugada"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            { "tipo": "ganar_seguidor", "seguidor": "{seguidor}" },
+            { "tipo": "marcar_casilla", "marca": "hija_fugada" }
+          ],
+          "paso": "fugada"
+        },
+        { "texto": "Decirle que esta vida no es para ella", "paso": "consuelo" }
+      ]
+    },
+    "fugada": {
+      "texto": "Esa misma noche, {seguidor} se escapa con lo puesto y sube a tu barco. Su padre tardará días en darse cuenta."
+    },
+    "consuelo": {
+      "texto": "Se le escapa una lágrima, pero lo entiende. Para que no te olvides de ella, te cuenta un secreto...",
+      "paso": "confesiones"
+    }
+  }
+}

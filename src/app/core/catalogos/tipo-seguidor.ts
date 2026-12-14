@@ -30,6 +30,10 @@ export interface TipoSeguidor {
   // Oro que cuesta contratarlo en un puerto (0 = gratis).
   // Sin precio = no se contrata: solo llega por eventos (la bruja vudú).
   precio?: number;
+
+  // true = solo llega por su evento (14-dic: la hija del gobernador, E044): nunca sale al azar (ni en las tablas, ni
+  // como hermano, ni en "ofreceSeguidor": "al_azar").
+  soloPorEvento?: true;
 }
 
 // Números normales de un seguidor (los de casi todos; cada ficha los escribe siempre).

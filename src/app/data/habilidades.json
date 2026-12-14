@@ -72,7 +72,8 @@
     "modificadores": {
       "audiencia_puerto": 1,
       "audiencia_aldea": 1,
-      "audiencia_guarida": 1
+      "audiencia_guarida": 1,
+      "audiencia_gobernador": 1
     }
   },
   {
@@ -81,5 +82,15 @@
     "descripcion": "Sabe leer los mapas misteriosos: con él ves qué te espera en el destino de cada mapa (sin él, solo ves el icono). Nueva acción, Dibujar mapa: por 30 monedas de oro te dibuja un mapa misterioso. +1 cuando estás perdido en la niebla y al cruzar un paso rocoso.",
     "tipo": "activa",
     "modificadores": { "rocas": 1, "perdidos": 1 }
+  },
+  {
+    "id": "como_pez_en_palacio",
+    "nombre": "Como pez en el agua en palacio",
+    "descripcion": "Se crió entre gobernadores: +1 al solicitar audiencia en puertos y guaridas piratas.",
+    "tipo": "pasiva",
+    "modificadores": {
+      "audiencia_puerto": 1,
+      "audiencia_guarida": 1
+    }
   }
 ]

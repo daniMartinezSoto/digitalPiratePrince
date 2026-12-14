@@ -13,6 +13,7 @@ import type { Jugador } from '../estado/jugador';
 import { esPuerto, type Lugar, type TerrenoAlRaso } from './lugar';
 import { hayCombate } from '../combate/hay-combate';
 import { hayEventoEnCurso } from '../eventos/una-vez';
+import { hayMarca } from '../estado/marcas';
 
 const CATALOGOS_DEL_JUEGO: CatalogosEfectos = { objetos: OBJETOS, condiciones: CONDICIONES };
 
@@ -72,7 +73,8 @@ export function opcionesDeComida(
     reservas: estado.jugador.comida,
     alcanzanLasReservas: estado.jugador.comida >= necesarias,
     pago: sePuedePagarConOro(estado.jugador, lugar) ? { precio, alcanzaElOro: estado.jugador.oro >= precio } : null,
-    invitado: estado.mundo.comidaGratis,
+    // El elegido de una aldea (E043) come gratis en ella para siempre.
+    invitado: estado.mundo.comidaGratis || (lugar === 'aldea' && hayMarca(estado, 'elegido', estado.mundo.posicion)),
     superviviente:
       estado.jugador.sobrenombre === SOBRENOMBRE_SUPERVIVIENTE &&
       lugar === 'intemperie' &&

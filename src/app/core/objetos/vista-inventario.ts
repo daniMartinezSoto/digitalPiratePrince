@@ -5,7 +5,7 @@ import { hayCombate } from '../combate/hay-combate';
 import type { Estado } from '../estado/estado';
 import { hayEventoEnCurso } from '../eventos/una-vez';
 import { vidaMaxActual } from '../condiciones/consultas';
-import { capacidadInventarioActual, espaciosOcupados, estaDondeLoPide, motivoParaNoSoltar, tieneLoQuePide } from './consultas';
+import { audienciaGastadaAqui, capacidadInventarioActual, espaciosOcupados, estaDondeLoPide, motivoParaNoSoltar, tieneLoQuePide } from './consultas';
 import { cuadriculaInventario, type ObjetoEnCuadricula } from './cuadricula-inventario';
 
 // EL INVENTARIO, LISTO PARA PINTAR (6-dic). Es una CONSULTA: no cambia nada.
@@ -28,6 +28,8 @@ export type MotivoParaNoUsar =
   | 'no_es_fase_accion'
   | 'accion_en_curso'
   | 'solo_en_puerto' // las cartas de recomendación
+  | 'audiencia_ya_concedida' // las cartas de recomendación, donde ya te recibió el gobernador
+  | 'audiencia_vetada' // las cartas de recomendación, donde no quieren volver a verte
   | 'vida_llena' // la medicina, el ungüento
   | `sin_${CategoriaCondicion}`; // pide una condición que no tienes: la biblia, una maldición; los limones, una enfermedad
 
@@ -98,6 +100,8 @@ export function motivoParaNoUsar(estado: Estado, posicion: number, objetos: read
   if (estado.mundo.fase !== 'accion') return 'no_es_fase_accion';
   if (estado.mundo.accionEnCurso) return 'accion_en_curso';
   if (!estaDondeLoPide(estado, ficha)) return 'solo_en_puerto';
+  const gastada = audienciaGastadaAqui(estado, ficha);
+  if (gastada) return gastada;
   if (!tieneLoQuePide(estado.jugador, ficha)) {
     const vidaLlena = estado.jugador.vida >= vidaMaxActual(estado.jugador);
     return ficha.soloSiHerido && vidaLlena ? 'vida_llena' : `sin_${ficha.soloConCategoria ?? 'maldicion'}`;

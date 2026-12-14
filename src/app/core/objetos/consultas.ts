@@ -1,5 +1,6 @@
 import { OBJETOS } from '../catalogos/cargar-objetos';
 import { rasgoEn } from '../mapa/sitio-actual';
+import { hayMarca } from '../estado/marcas';
 import { CONDICIONES } from '../catalogos/cargar-condiciones';
 import { vidaMaxActual } from '../condiciones/consultas';
 import type { Objeto } from '../catalogos/objeto';
@@ -56,8 +57,19 @@ export function objetosUsablesAhora(estado: Estado, objetos: readonly Objeto[] =
   }
   return estado.jugador.inventario.flatMap((llevado, posicion) => {
     const ficha = fichaDe(llevado.id, objetos);
-    return ficha.cuandoSeUsa === 'accion' && tieneLoQuePide(estado.jugador, ficha) && estaDondeLoPide(estado, ficha) ? [posicion] : [];
+    return ficha.cuandoSeUsa === 'accion' && tieneLoQuePide(estado.jugador, ficha) && estaDondeLoPide(estado, ficha) && !audienciaGastadaAqui(estado, ficha) ? [posicion] : [];
   });
+}
+
+/**
+ * Los que cuentan como pedir audiencia (las cartas de recomendación, 14-dic): si aquí ya te recibieron o no quieren
+ * volver a verte, por qué no se pueden usar. undefined = se pueden.
+ */
+export function audienciaGastadaAqui(estado: Estado, ficha: Objeto): 'audiencia_ya_concedida' | 'audiencia_vetada' | undefined {
+  if (!ficha.comoAudiencia) return undefined;
+  if (hayMarca(estado, 'audiencia_vetada', estado.mundo.posicion)) return 'audiencia_vetada';
+  if (hayMarca(estado, 'audiencia_concedida', estado.mundo.posicion)) return 'audiencia_ya_concedida';
+  return undefined;
 }
 
 /** Los que piden un sitio (las cartas de recomendación: un puerto, también a bordo con el barco atracado): ¿está ahí? */

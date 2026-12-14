@@ -8,6 +8,7 @@ export const IDS_TIRADA = [
   'audiencia_puerto',
   'audiencia_aldea',
   'audiencia_guarida',
+  'audiencia_gobernador', // la tirada DENTRO de la audiencia con el gobernador (E042): el diplomático, +1 (14-dic)
   'pesca',
   'caza',
   'el_mal', // la tabla diaria de "el mal está a bordo"

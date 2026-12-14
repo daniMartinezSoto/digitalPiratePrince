@@ -102,10 +102,15 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       comida: s.objetos ? 18 : estado.jugador.comida,
       inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
       seguidores: s.objetos ? [BARBERO, CARTOGRAFO] : [],
-      condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }] : estado.jugador.condiciones,
+      condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }, { id: 'invitado_por_la_hija' }] : estado.jugador.condiciones,
     },
     // Con objetos, también la hazaña del paso rocoso ya hecha (E012, 3-dic: su otra elección).
-    mundo: { ...estado.mundo, fase: 'accion', posicion, banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true } : estado.mundo.banderas },
+    // Con objetos, la hija del gobernador de aquí ya enamorada (E044, 14-dic: la próxima vez quiere escaparse contigo).
+    mundo: {
+      ...estado.mundo, fase: 'accion', posicion,
+      banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true } : estado.mundo.banderas,
+      marcas: s.objetos ? [...estado.mundo.marcas, { ...posicion, tipo: 'hija_enamorada' }] : estado.mundo.marcas,
+    },
   };
 }
 
@@ -338,7 +343,8 @@ describe('todos los eventos, probados solos', () => {
       // y a la tienda): se tira solo y no se ve en la pila; su test a mano (nativos-amistosos.spec.ts) lo juega.
       if (paso.chequeo?.alEntrar) return [paso.chequeo.exito, paso.chequeo.fallo].flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));
       if (paso.opciones || paso.tirada || paso.chequeo || paso.combate || paso.combateNaval) return [];
-      const ramas = [paso.siTiene?.si, paso.siTiene?.no, paso.segun?.barco, paso.segun?.puerto, paso.segun?.otro];
+      // Un paso que solo lleva texto y sigue por "paso" tampoco espera (14-dic: el consuelo de la hija del gobernador, E044).
+      const ramas = [paso, paso.siTiene?.si, paso.siTiene?.no, paso.segun?.barco, paso.segun?.puerto, paso.segun?.otro];
       return ramas.flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));
     };
     // Y si el destino tampoco espera (7-dic: dos "siTiene" seguidos en el mapa misterioso), se sigue la cadena.

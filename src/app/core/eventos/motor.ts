@@ -18,14 +18,18 @@ import { resolverEfecto } from '../tablas/rangos/resolver-tabla';
 import type { EfectoDefinicion } from '../tablas/efecto';
 import { grupoLleno, seguidorDeTipo, seguidoresDespedibles } from '../seguidores/consultas';
 import { crearSeguidor } from '../seguidores/crear-seguidor';
-import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
+import { TIPOS_SEGUIDOR, TIPOS_SEGUIDOR_AL_AZAR } from '../catalogos/cargar-seguidores';
 import { SEGUIDOR_AL_AZAR } from '../tablas/efecto';
 import { EVENTOS } from './cargar-eventos';
 import { ENCUENTROS } from '../encuentros/cargar-encuentros';
 import type { Encuentro } from '../encuentros/encuentro';
 import type { EnemigoPedido } from '../combate/combate';
 import { banderaDeEventoOcurrido, banderaDeVecesDelEvento, eventoYaOcurrido, vecesDelEvento } from './una-vez';
-import { rasgoEn, sitioActual } from '../mapa/sitio-actual';
+import { rasgoEn, sitioActual, sitioEn } from '../mapa/sitio-actual';
+import { aplicarFilaDeBuscarInformacion } from '../acciones/buscar-informacion';
+import { efectosDeGastarAlUsar } from '../condiciones/gastar-al-usar';
+import { obtenerTabla } from '../tablas/rangos/cargar-tablas';
+import { resolverTabla } from '../tablas/rangos/resolver-tabla';
 import { casillaLibreAqui, casillasParaIslaNueva } from '../mapa/citas';
 import { esPuerto } from '../turno/lugar';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
@@ -33,11 +37,12 @@ import { recibirAmuletoMaldito } from '../amuleto-maldito/recibir-amuleto-maldit
 import { desviar, direccionesParaAvanzar, echarAVecinaAlAzar, type DireccionPosible } from '../viaje/mover';
 import type { Direccion } from '../mapa/hexagonos';
 import { tieneNavegacion } from '../viaje/navegacion';
-import { conMarca } from '../estado/marcas';
+import { conMarca, hayMarca } from '../estado/marcas';
+import type { TipoDeMarca } from '../estado/mundo';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
+import { ALGUN_SEGUIDOR, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -220,7 +225,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
   }
 
   const paso = pasoDe(evento, marco.paso);
-  const texto = conHuecos(paso.texto, marco);
+  const texto = textoDelPaso(estado, paso, marco);
   if (marco.objetoSinSitio) {
     const objeto = marco.objetoSinSitio;
     const leido = marco.lectura?.texto ?? texto;
@@ -263,7 +268,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
       texto,
       tirada: {
         dado: paso.tirada.dado,
-        modificador: modificadorDeTirada(estado, paso.tirada),
+        modificador: modificadorDeTirada(estado, paso.tirada, marco),
         minimo: rango.min,
         maximo: rango.max,
         puedeElegir: !paso.tirada.sinAmuletoDelDestino && usosDe(estado, OBJETO_ELEGIR_RESULTADO) > 0,
@@ -461,7 +466,8 @@ function tirarALaVista(
     }
   }
 
-  const modificador = modificadorDeTirada(t.estado, tirada);
+  const modificador = modificadorDeTirada(t.estado, tirada, marcoActual);
+  gastarCondicionesDeLaTirada(t, tirada, dados);
   // Si la fila lleva a un evento de una sola vez que ya ocurrió, se vuelve a tirar (con un tope).
   // Con el resultado elegido no: el jugador ha elegido esa fila.
   let sacados: number[] = [];
@@ -476,7 +482,7 @@ function tirarALaVista(
     // Con el amuleto del destino no: se elige una fila de verdad.
     fila = total < 1 && tirada.siSaleMenosDe1 && !porAmuleto
       ? { min: total, max: total, ...tirada.siSaleMenosDe1 }
-      : saltarFilasQueYaTiene(t.estado, tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, total), suma));
+      : saltarFilasQueYaTiene(conLaPila(t), tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, total), suma));
     if (elegido !== undefined || intento >= 20 || !llevaAEventoYaOcurrido(t, fila)) break;
   }
 
@@ -487,15 +493,42 @@ function tirarALaVista(
   llegarARama(t, fila, dados, { tirada: tiradaLeida }, fila.volverATirar ? { tipo: 'repetir' } : undefined);
 }
 
-/** Lo que se suma a una tirada: su número fijo y, si tiene nombre, los bonificadores del jugador para ella. */
-function modificadorDeTirada(estado: Estado, tirada: TiradaDeEvento): number {
-  return (tirada.modificador ?? 0) + (tirada.idTirada !== undefined ? calcularModificador(estado.jugador, tirada.idTirada) : 0);
+/**
+ * Lo que se suma a una tirada: su número fijo, si tiene nombre los bonificadores del jugador para ella, y lo que
+ * hayan sumado los chequeos del evento con "sumaAlDado" (el secuestro del gobernador, E042).
+ */
+function modificadorDeTirada(estado: Estado, tirada: TiradaDeEvento, marco?: MarcoEvento): number {
+  return (tirada.modificador ?? 0) + (tirada.idTirada !== undefined ? calcularModificador(estado.jugador, tirada.idTirada) : 0) + (marco?.bonoAlDado ?? 0);
+}
+
+/** Las condiciones que se gastan al usarlas ("seGastaAlUsar") y cuentan en esta tirada se quitan ya (14-dic). */
+function gastarCondicionesDeLaTirada(t: Trabajo, tirada: TiradaDeEvento, dados: Dados): void {
+  if (tirada.idTirada === undefined) return;
+  const efectos = efectosDeGastarAlUsar(t.estado.jugador, tirada.idTirada);
+  if (efectos.length === 0) return;
+  const aplicado = aplicarEfectos(t.estado, efectos, dados);
+  t.estado = aplicado.estado;
+  t.cambios.push(...aplicado.cambios);
+}
+
+/** Un chequeo con "sumaAlDado": +1 a las próximas tiradas del evento si se supera, −1 si no (14-dic). */
+function sumarAlDado(marco: MarcoEvento, definicion: { sumaAlDado?: true }, superado: boolean): void {
+  if (definicion.sumaAlDado) marco.bonoAlDado = (marco.bonoAlDado ?? 0) + (superado ? 1 : -1);
 }
 
 /**
  * ¿Lleva este objeto, tiene esta condición o lleva un seguidor de este tipo? ("saltarSiTiene" y "siTiene".)
  * "bandera:<nombre>" = ¿está puesta esa bandera de la partida? (E008: la fama de liberar esclavos, una vez).
  */
+/**
+ * El estado con la pila de eventos de AHORA (la del trabajo en curso): "en_curso:<evento>" tiene que ver también los
+ * eventos que se han llamado en este mismo botón (14-dic: robar en palacio llama a la hija del gobernador, E042 → E044,
+ * y ella tiene que saber que su padre sigue ahí).
+ */
+function conLaPila(t: Trabajo): Estado {
+  return { ...t.estado, mundo: { ...t.estado.mundo, pilaEventos: t.pila } };
+}
+
 function llevaOTiene(estado: Estado, id: string): boolean {
   if (id.startsWith(PREFIJO_BANDERA)) return estado.mundo.banderas[id.slice(PREFIJO_BANDERA.length)] !== undefined;
   if (id.startsWith(PREFIJO_VENTAJA)) return tieneVentaja(estado, id.slice(PREFIJO_VENTAJA.length) as VentajaDeTirada);
@@ -503,6 +536,9 @@ function llevaOTiene(estado: Estado, id: string): boolean {
   // Debajo del evento de arriba (el que pregunta), ¿está abierto ese evento?
   if (id.startsWith(PREFIJO_EN_CURSO)) return estado.mundo.pilaEventos.slice(0, -1).some(m => m.evento === id.slice(PREFIJO_EN_CURSO.length));
   if (id.startsWith(PREFIJO_SOBRENOMBRE)) return estado.jugador.sobrenombre === id.slice(PREFIJO_SOBRENOMBRE.length);
+  if (id.startsWith(PREFIJO_MARCA)) return hayMarca(estado, id.slice(PREFIJO_MARCA.length) as TipoDeMarca, estado.mundo.posicion);
+  if (id === ALGUN_SEGUIDOR) return estado.jugador.seguidores.length > 0;
+  if (id.startsWith(PREFIJO_LUGAR)) return sitioEn(estado, estado.mundo.posicion, false).lugar === id.slice(PREFIJO_LUGAR.length);
   if (id === SIN_SITIO_PARA_ISLA) return casillasParaIslaNueva(estado).length === 0;
   if (id === SITIO_LIBRE_AQUI) return casillaLibreAqui(estado);
   const jugador = estado.jugador;
@@ -568,6 +604,7 @@ export function hacerChequeo(
   }
 
   const resultado = chequeo(t.estado.jugador, definicion.caracteristica, definicion.modificador ?? 0, dados, trucado);
+  sumarAlDado(cima(t), definicion, resultado.superado);
   llegarARama(t, resultado.superado ? definicion.exito : definicion.fallo, dados, { chequeo: resultado });
   return avanzar(t, dados);
 }
@@ -894,12 +931,12 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   }
   // "ofreceSeguidor": se sortean ya su tipo y su nombre, para enseñarlos antes de decidir.
   if (paso.ofreceSeguidor !== undefined) {
-    const tipo = paso.ofreceSeguidor === SEGUIDOR_AL_AZAR ? TIPOS_SEGUIDOR[dados.entero(0, TIPOS_SEGUIDOR.length - 1)].id : paso.ofreceSeguidor;
+    const tipo = paso.ofreceSeguidor === SEGUIDOR_AL_AZAR ? TIPOS_SEGUIDOR_AL_AZAR[dados.entero(0, TIPOS_SEGUIDOR_AL_AZAR.length - 1)].id : paso.ofreceSeguidor;
     marco.seguidor = crearSeguidor(tipo, t.estado.jugador.seguidores, dados).nombre;
     marco.tipoSeguidor = tipo;
   }
   const { cambios, llamarAntes } = aplicarConAmuleto(t, paso, dados, paso.muerte);
-  const texto = conHuecos(paso.texto, marco);
+  const texto = textoDelPaso(t.estado, paso, marco);
   if (paso.cerrarLocal) cerrarLocalDeDebajo(t);
   if (paso.local) marco.local = { tipo: paso.local, hechas: [] };
   if (paso.tienda) {
@@ -914,12 +951,17 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
     // escrita = termina). Se lee el texto del paso y el de la rama, juntos.
     const rama: Rama = paso.segun
       ? paso.segun[dondeEstas(t.estado)] ?? {}
-      : (idsSiTiene.some(id => llevaOTiene(t.estado, id)) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
+      : (idsSiTiene.some(id => llevaOTiene(conLaPila(t), id)) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
     const deLaRama = aplicarConAmuleto(t, rama, dados, rama.muerte ?? paso.muerte);
     if (rama.cerrarLocal) cerrarLocalDeDebajo(t);
     const textos = [texto, conHuecos(rama.texto, marco)].filter((x): x is string => x !== undefined);
     marco.lectura = { ...(textos.length > 0 ? { texto: textos.join('\n\n') } : {}), cambios: [...cambios, ...deLaRama.cambios] };
     marco.siguiente = conLlamadas([...llamarAntes, ...deLaRama.llamarAntes], siguienteDe(rama));
+    return;
+  }
+
+  if (paso.buscarInformacion) {
+    buscarInformacionEnElPaso(t, marco, paso, texto, cambios, llamarAntes, dados);
     return;
   }
 
@@ -952,8 +994,40 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
     const definicion = paso.chequeo;
     guardarLoLeido(marco);
     const resultado = chequeo(t.estado.jugador, definicion.caracteristica, definicion.modificador ?? 0, dados, gastarTrampaOculta(dados, 1, 6) ?? undefined);
+    sumarAlDado(marco, definicion, resultado.superado);
     llegarARama(t, resultado.superado ? definicion.exito : definicion.fallo, dados, { chequeo: resultado });
   }
+}
+
+/** Cuántas veces se vuelve a tirar en buscar información si sale un evento que ya está en marcha. */
+const TIRADAS_MAXIMAS_DE_INFORMACION = 20;
+
+/**
+ * "buscarInformacion" (14-dic): una tirada en la tabla de buscar información del puerto, con los bonos del jugador y
+ * el modificador del paso. Su texto y sus efectos se leen en el paso; si lleva a un evento, se juega encima y se
+ * sigue por el paso. Si sale un evento que ya está en marcha (el gobernador, estando con él), se vuelve a tirar.
+ */
+function buscarInformacionEnElPaso(t: Trabajo, marco: MarcoEvento, paso: Paso, texto: string | undefined, cambios: Cambio[], llamarAntes: string[], dados: Dados): void {
+  const idTirada = 'buscar_info_puerto';
+  const modificador = (paso.buscarInformacion?.modificador ?? 0) + calcularModificador(t.estado.jugador, idTirada);
+  const enMarcha = (id: string | undefined) => id !== undefined && t.pila.some(m => m.evento === id);
+  let tirada = resolverTabla(obtenerTabla('buscar_informacion'), modificador, dados);
+  for (let i = 0; enMarcha(tirada.evento) && i < TIRADAS_MAXIMAS_DE_INFORMACION; i++) {
+    tirada = resolverTabla(obtenerTabla('buscar_informacion'), modificador, dados);
+  }
+  const gastadas = efectosDeGastarAlUsar(t.estado.jugador, idTirada);
+  const antes = gastadas.length > 0 ? aplicarEfectos(t.estado, gastadas, dados) : { estado: t.estado, cambios: [] };
+  const fila = aplicarFilaDeBuscarInformacion(antes.estado, tirada, t.estado.mundo.posicion, dados);
+  t.estado = fila.estado;
+  t.cambios.push(...antes.cambios, ...fila.cambios);
+  const textos = [texto, fila.texto].filter((x): x is string => x !== undefined);
+  marco.lectura = {
+    ...(textos.length > 0 ? { texto: textos.join('\n\n') } : {}),
+    cambios: [...cambios, ...antes.cambios, ...fila.cambios],
+    tirada: { dados: tirada.dados, modificador: tirada.modificador, total: tirada.total },
+  };
+  const evento = tirada.evento !== undefined && !enMarcha(tirada.evento) ? [tirada.evento] : [];
+  marco.siguiente = conLlamadas([...llamarAntes, ...evento], siguienteDe(paso));
 }
 
 /**
@@ -971,11 +1045,12 @@ function tirarAOcultas(t: Trabajo, tirada: TiradaDeEvento, dados: Dados): void {
   // La trampa de la pantalla de pruebas (fijar la próxima tirada), si la hay y cabe en el dado.
   const rango = rangoDeTirada(tirada.dado);
   const natural = gastarTrampaOculta(dados, rango.min, rango.max) ?? dados.tirar(tirada.dado).total;
-  const total = natural + modificadorDeTirada(t.estado, tirada);
+  const total = natural + modificadorDeTirada(t.estado, tirada, cima(t));
+  gastarCondicionesDeLaTirada(t, tirada, dados);
   if (tirada.guardarCantidad !== undefined) cima(t).cantidad = total * tirada.guardarCantidad;
   const fila: FilaDeEvento = total < 1 && tirada.siSaleMenosDe1
     ? { min: total, max: total, ...tirada.siSaleMenosDe1 }
-    : saltarFilasQueYaTiene(t.estado, tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, total), natural));
+    : saltarFilasQueYaTiene(conLaPila(t), tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, total), natural));
   llegarARama(t, fila, dados, {}, fila.volverATirar ? { tipo: 'repetir' } : undefined);
 }
 
@@ -999,6 +1074,7 @@ function aplicarConAmuleto(
   const veces = cima(t).veces ?? 1;
   const efectos = veces > 1 && rama.efectos ? Array.from({ length: veces }, () => rama.efectos!).flat() : rama.efectos;
   const cambios = aplicar(t, efectos, dados, muerte);
+  if (rama.bonoAlDado) cima(t).bonoAlDado = (cima(t).bonoAlDado ?? 0) + rama.bonoAlDado;
   // "desviar": moverse en línea recta; lo que salte al llegar se juega antes de seguir.
   const alLlegar: string[] = [];
   if (rama.desviar && !t.estado.mundo.finPartida) {
@@ -1035,6 +1111,16 @@ function dondeEstas(estado: Estado): 'barco' | 'puerto' | 'otro' {
   const lugar = sitioActual(estado).lugar;
   if (lugar === 'barco') return 'barco';
   return esPuerto(lugar) ? 'puerto' : 'otro';
+}
+
+/**
+ * El texto de un paso, con sus huecos rellenos y, detrás, la frase de tu sobrenombre si el paso la tiene
+ * ("textoSegunSobrenombre", 14-dic: el gobernador y su hija reconocen al personaje).
+ */
+function textoDelPaso(estado: Estado, paso: Paso, marco: Huecos): string | undefined {
+  const textos = [conHuecos(paso.texto, marco), conHuecos(paso.textoSegunSobrenombre?.[estado.jugador.sobrenombre], marco)];
+  const hay = textos.filter((x): x is string => x !== undefined);
+  return hay.length > 0 ? hay.join('\n\n') : undefined;
 }
 
 /** Cambia {cantidad} por la cantidad del evento (o por "unas cuantas" si todavía no se ha tirado). */

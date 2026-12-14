@@ -8,9 +8,11 @@ import { rangoDeTirada } from '../dados/tirada';
 import { validarEfecto } from '../tablas/rangos/validar-tabla';
 import { DIRECCIONES } from '../mapa/hexagonos';
 import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
+import { LUGARES } from '../turno/lugar';
+import { TIPOS_DE_MARCA } from '../estado/mundo';
 import { TIENDAS } from '../tiendas/cargar-tiendas';
 import sobrenombresJson from '../../data/personaje/sobrenombres.json';
-import { CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_SOBRENOMBRE, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
+import { ALGUN_SEGUIDOR, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
 
 // REVISOR DE EVENTOS (Sprint 10, paso 1). Revisa lo que se escribe en data/eventos/ y devuelve
 // los errores en castellano, todos a la vez. Lista vacía = está bien. No lanza errores.
@@ -32,17 +34,17 @@ const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 const FORMATO_LIBRO = /^E\d{3}$/;
 
 const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'maxVeces', 'juntarRepetidos', 'pasos', 'libro', 'muerte'];
-const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla'];
+const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla', 'bonoAlDado'];
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
 const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene', 'local', 'tienda', 'elegirDireccion'];
-const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen', 'ofreceSeguidor'];
+const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen', 'ofreceSeguidor', 'buscarInformacion', 'textoSegunSobrenombre'];
 const LUGARES_DE_SEGUN = ['barco', 'puerto', 'otro'];
 const MARCA_DE_CANTIDAD = `{${CANTIDAD_DEL_EVENTO}}`;
 const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa', 'cerrarLocal'];
 const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'oculta', 'alEntrar', 'sinAmuletoDelDestino', 'eligeEntreDosCon', 'filas'];
 const CAMPOS_FILA = ['min', 'max', 'resumen', 'volverATirar', 'saltarSiTiene', 'salvaSi', 'soloNatural', ...CAMPOS_RAMA];
-const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'alEntrar', 'exito', 'fallo'];
+const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'alEntrar', 'sumaAlDado', 'exito', 'fallo'];
 const CAMPOS_COMBATE = ['enemigos', 'encuentro', 'boton', 'botonDelEncuentro', 'puedeHuir', 'noMortal', 'sorpresa', 'victoria', 'huida', 'derrota'];
 const CAMPOS_COMBATE_NAVAL = ['barco', 'boton', 'victoria', 'huida'];
 const SORPRESAS = ['nuestra', 'suya'];
@@ -191,6 +193,17 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
     return [`${donde}: debe ser un objeto con texto, efectos y por dónde se sigue.`];
   }
   const errores: string[] = [...camposQueSobran(paso, CAMPOS_PASO, donde)];
+  const segunSobrenombre = paso['textoSegunSobrenombre'];
+  if (segunSobrenombre !== undefined) {
+    if (!esObjeto(segunSobrenombre) || Object.keys(segunSobrenombre).length === 0) {
+      errores.push(`${donde}: "textoSegunSobrenombre" debe ser { "<sobrenombre>": "frase", ... } con al menos uno.`);
+    } else {
+      for (const [id, frase] of Object.entries(segunSobrenombre)) {
+        if (!esSobrenombre(id)) errores.push(`${donde}: "textoSegunSobrenombre": el sobrenombre "${id}" no existe.`);
+        if (!esTexto(frase)) errores.push(`${donde}: "textoSegunSobrenombre": la frase de "${id}" debe ser un texto.`);
+      }
+    }
+  }
   const ofrece = paso['ofreceSeguidor'];
   if (ofrece !== undefined && (typeof ofrece !== 'string' || (ofrece !== 'al_azar' && !TIPOS_SEGUIDOR.some(t => t.id === ofrece)))) {
     errores.push(`${donde}: "ofreceSeguidor" debe ser "al_azar" o el id de un tipo de seguidor (data/seguidores.json).`);
@@ -213,7 +226,20 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
     }
   }
 
-  if (paso['texto'] === undefined && paso['efectos'] === undefined && conEleccion.length === 0 && paso['paso'] === undefined && paso['evento'] === undefined && paso['llamar'] === undefined) {
+  if (paso['bonoAlDado'] !== undefined && (!Number.isInteger(paso['bonoAlDado']) || paso['bonoAlDado'] === 0)) {
+    errores.push(`${donde}: "bonoAlDado" debe ser un número entero distinto de 0.`);
+  }
+  const busca = paso['buscarInformacion'];
+  if (busca !== undefined) {
+    if (!esObjeto(busca) || (busca['modificador'] !== undefined && !Number.isInteger(busca['modificador']))) {
+      errores.push(`${donde}: "buscarInformacion" debe ser { "modificador": un número entero } (o { } sin bonificador).`);
+    } else {
+      errores.push(...camposQueSobran(busca, ['modificador'], `${donde}, buscar información`));
+    }
+    if (conEleccion.length > 0) errores.push(`${donde}: "buscarInformacion" no se puede mezclar con "${conEleccion[0]}" (sepáralo en otro paso).`);
+  }
+
+  if (paso['texto'] === undefined && paso['efectos'] === undefined && busca === undefined && conEleccion.length === 0 && paso['paso'] === undefined && paso['evento'] === undefined && paso['llamar'] === undefined) {
     errores.push(`${donde}: está vacío (necesita al menos texto, efectos o por dónde se sigue).`);
   }
 
@@ -257,7 +283,7 @@ function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): st
   }
   const errores: string[] = [...camposQueSobran(siTiene, ['id', 'si', 'no'], donde)];
   for (const id of ids) {
-    if (id === SIN_SITIO_PARA_ISLA || id === SITIO_LIBRE_AQUI) continue;
+    if (id === SIN_SITIO_PARA_ISLA || id === SITIO_LIBRE_AQUI || id === ALGUN_SEGUIDOR) continue;
     if (id.startsWith(PREFIJO_BANDERA)) {
       if (!/^[a-z0-9_]+$/.test(id.slice(PREFIJO_BANDERA.length))) errores.push(`${donde}: "${id}" debe ser "bandera:" y el nombre de la bandera en minúsculas con guiones bajos.`);
     } else if (id.startsWith(PREFIJO_AGOTADO)) {
@@ -266,6 +292,10 @@ function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): st
       if (!/^[a-z][a-z0-9_]*$/.test(id.slice(PREFIJO_EN_CURSO.length))) errores.push(`${donde}: "${id}" debe ser "en_curso:" y el id de un evento.`);
     } else if (id.startsWith(PREFIJO_SOBRENOMBRE)) {
       if (!esSobrenombre(id.slice(PREFIJO_SOBRENOMBRE.length))) errores.push(`${donde}: "${id}": ese sobrenombre no existe.`);
+    } else if (id.startsWith(PREFIJO_MARCA)) {
+      if (!(TIPOS_DE_MARCA as readonly string[]).includes(id.slice(PREFIJO_MARCA.length))) errores.push(`${donde}: "${id}": esa marca no existe (core/estado/mundo.ts).`);
+    } else if (id.startsWith(PREFIJO_LUGAR)) {
+      if (!(LUGARES as readonly string[]).includes(id.slice(PREFIJO_LUGAR.length))) errores.push(`${donde}: "${id}": los lugares son ${LUGARES.map(l => PREFIJO_LUGAR + l).join(', ')}.`);
     } else if (id.startsWith(PREFIJO_VENTAJA)) {
       if (!(VENTAJAS_DE_TIRADA as readonly string[]).includes(id.slice(PREFIJO_VENTAJA.length))) errores.push(`${donde}: "${id}": las ventajas son ${VENTAJAS_DE_TIRADA.map(v => PREFIJO_VENTAJA + v).join(', ')}.`);
     } else if (!OBJETOS.some(o => o.id === id) && !CONDICIONES.some(c => c.id === id) && !TIPOS_SEGUIDOR.some(t => t.id === id)) {
@@ -612,6 +642,7 @@ function validarChequeo(chequeo: unknown, donde: string, contexto: Contexto): st
   if (typeof chequeo['caracteristica'] !== 'string' || !CARACTERISTICAS.includes(chequeo['caracteristica'])) {
     errores.push(`${donde}: la característica debe ser "fuerza" o "ingenio".`);
   }
+  if (chequeo['sumaAlDado'] !== undefined && chequeo['sumaAlDado'] !== true) errores.push(`${donde}: "sumaAlDado" solo puede ser true.`);
   if (chequeo['modificador'] !== undefined && !Number.isInteger(chequeo['modificador'])) {
     errores.push(`${donde}: el modificador debe ser un número entero.`);
   }

@@ -1,6 +1,6 @@
 {
   "id": "carta_de_la_hija",
-  "titulo": "La hija del gobernador",
+  "titulo": "Cita con la hija del gobernador",
   "pasos": {
     "inicio": {
       "texto": "En el puerto te espera un criado del gobernador: su hija ha leído tus aventuras y quiere conocerte en persona. Que la hija de un gobernador te mande llamar da que hablar.",
@@ -9,6 +9,10 @@
           "tipo": "fama",
           "cantidad": 1,
           "motivo": "Porque la hija de un gobernador te ha mandado llamar"
+        },
+        {
+          "tipo": "poner_condicion",
+          "condicion": "invitado_por_la_hija"
         }
       ],
       "evento": "hija_del_gobernador"

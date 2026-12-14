@@ -12,6 +12,9 @@ import seguidoresJson from '../../data/seguidores.json';
  */
 export const TIPOS_SEGUIDOR: readonly TipoSeguidor[] = seguidoresJson as TipoSeguidor[];
 
+/** Los que pueden salir al azar: todos menos los que solo llegan por su evento (la hija del gobernador, 14-dic). */
+export const TIPOS_SEGUIDOR_AL_AZAR: readonly TipoSeguidor[] = TIPOS_SEGUIDOR.filter(t => !t.soloPorEvento);
+
 /** Devuelve la ficha del tipo de seguidor con ese id. Si no existe, avisa con un error que lista los disponibles. */
 export function obtenerTipoSeguidor(id: string): TipoSeguidor {
   const tipo = TIPOS_SEGUIDOR.find(t => t.id === id);

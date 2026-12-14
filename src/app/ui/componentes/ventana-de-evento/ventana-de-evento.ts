@@ -121,7 +121,12 @@ export class VentanaDeEvento {
   protected alCargarImagen(evento: Event, imagen: string): void {
     const img = evento.target as HTMLImageElement;
     this.imagenVertical.set(img.naturalHeight > img.naturalWidth);
-    this.imagenLista.set(imagen);
+    // "load" llega cuando la imagen se ha descargado, pero una imagen grande aún tarda en DESCODIFICARSE: la ventana
+    // salía y la imagen se pintaba después, a trozos (14-dic, el jefe de la aldea). Se espera a que esté lista para
+    // pintarse; si el navegador no sabe esperar (o falla), se enseña igual.
+    const lista = () => this.imagenLista.set(imagen);
+    if (typeof img.decode === 'function') img.decode().then(lista, lista);
+    else lista();
   }
 
   /** Si la imagen no carga (falta el archivo), el evento se enseña igual, sin ella. */

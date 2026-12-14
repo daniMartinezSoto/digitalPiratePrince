@@ -4,13 +4,14 @@ import type { Estado } from '../estado/estado';
 import { conMarca, hayMarca } from '../estado/marcas';
 import { tripulacionMaxActual } from '../condiciones/consultas';
 import { crearPartida } from '../partida/crear-partida';
+import { crearSeguidor } from '../seguidores/crear-seguidor';
 import type { ResultadoMotor } from './motor';
 import { cerrarCombateDelEvento, continuarEvento, elegirOpcion, empezarCombateDelEvento, hacerChequeo, lanzarEventos, tirarDadosDelEvento, vistaDelEvento } from './motor';
 
 // AUDIENCIA CON EL CAPITÁN PIRATA (E045, 30-nov). La llaman la guarida neutral (solicitar audiencia) y el
 // barco pirata neutral de E008. 1d6: 1 colgado de los pulgares (Fuerza o arrestado) · 2 su guardaespaldas
 // (2/10, se puede huir) y te echan: en la guarida, a una casilla vecina y no puedes volver a entrar ·
-// 3 impuesto de 25 (pagar, o Ingenio para escaquearte; si fallas, el guardaespaldas) · 4 +50 · 5 +50 y
+// 3 impuesto de 25 (pagar, o Ingenio para escaquearte: superado, te regala una botella de ron; si fallas, el guardaespaldas) · 4 +50 · 5 +50 y
 // tripulación al máximo · 6 +100 y tripulación al máximo. De 4 a 6: +1 fama la primera vez en toda la
 // partida; las siguientes, +30 de oro más.
 // Cambiado el 3-dic (repaso de decisiones): 5 = eliges hombres (tripulación al máximo) u oro (+100) ·
@@ -48,7 +49,28 @@ function pelear(r: ResultadoMotor, resultado: 'victoria' | 'huida'): ResultadoMo
 describe('audiencia con el capitán pirata (E045)', () => {
   it('con su imagen y la tirada de 1d6', () => {
     const r = lanzarEventos(estadoEn('guarida'), ['audiencia_capitan_pirata'], new Dados(1));
-    expect(vista(r)).toMatchObject({ modo: 'tirada', imagen: 'eventos/audienciaCapitan.jpg', tirada: { dado: '1d6' } });
+    expect(vista(r)).toMatchObject({ modo: 'tirada', imagen: 'eventos/capitanPirata.png', tirada: { dado: '1d6' } });
+  });
+
+  describe('el capitán te reconoce (14-dic)', () => {
+    const textos = (r: ResultadoMotor) => [...vista(r).anteriores, ...(vista(r).lectura ? [vista(r).lectura!] : [])].map(l => l.texto ?? '').join(' | ');
+    const lanzar = (e: Estado) => lanzarEventos(e, ['audiencia_capitan_pirata'], new Dados(1));
+
+    it('con patente de corso: «perro de la corona», −1 al dado, avisado antes de tirar', () => {
+      const r = lanzar(estadoEn('guarida', { condiciones: [{ id: 'patente_de_corso' }] }));
+      expect(vista(r).modo).toBe('tirada');
+      expect(textos(r)).toContain('perro de la corona');
+      expect(vista(r).tirada!.modificador).toBe(-1);
+      expect(vista(lanzar(estadoEn('guarida'))).tirada!.modificador).toBe(0);
+    });
+
+    it('frase según el sobrenombre; un viejo compañero pirata y una dama de palacio, por su nombre', () => {
+      expect(textos(lanzar(estadoEn('guarida', { sobrenombre: 'el_influyente' })))).toContain('celebridad');
+      const viejo = crearSeguidor('pirata_anciano', [], new Dados(1));
+      expect(textos(lanzar(estadoEn('guarida', { seguidores: [viejo] })))).toContain(`reconoce a ${viejo.nombre}`);
+      const dama = crearSeguidor('hija_del_gobernador', [], new Dados(2));
+      expect(textos(lanzar(estadoEn('guarida', { seguidores: [dama] })))).toContain(`mirando a ${dama.nombre}`);
+    });
   });
 
   describe('1: colgado de los pulgares', () => {
@@ -108,6 +130,8 @@ describe('audiencia con el capitán pirata (E045)', () => {
       const bien = elegirOpcion(impuesto, 1, conDado(1));
       expect(vista(bien).lectura?.chequeo).toMatchObject({ caracteristica: 'ingenio', dado: 1, superado: true });
       expect(continuar(bien).estado.jugador.oro).toBe(100);
+      // Y te regala una botella de ron «para el camino» (14-dic).
+      expect(continuar(bien).estado.jugador.inventario.map(o => o.id)).toEqual(['ron']);
       expect(continuar(bien).terminado).toBe(true);
       const mal = elegirOpcion(impuesto, 1, conDado(6));
       // El chequeo fallado se queda arriba y debajo sale ya el combate.

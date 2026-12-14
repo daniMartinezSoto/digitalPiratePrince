@@ -129,5 +129,19 @@
       "cartografia"
     ],
     "precio": 40
+  },
+  {
+    "id": "hija_del_gobernador",
+    "nombre": "Hija del gobernador",
+    "descripcion": "Cambió el palacio por la cubierta de un barco pirata. Sabe moverse entre gobernadores y capitanes como pez en el agua.",
+    "ataque": 2,
+    "resistencia": 10,
+    "habilidades": [
+      "como_pez_en_palacio"
+    ],
+    "nombres": [
+      "mujeres"
+    ],
+    "soloPorEvento": true
   }
 ]

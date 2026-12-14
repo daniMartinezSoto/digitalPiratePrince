@@ -1,0 +1,181 @@
+{
+  "id": "audiencia_jefe_aldea",
+  "titulo": "Audiencia con el jefe de la aldea",
+  "imagen": "eventos/jefeAldea.png",
+  "libro": "E043",
+  "pasos": {
+    "inicio": {
+      "texto": "Se te concede una audiencia con el jefe de la aldea. Entras en su choza, adornada con símbolos tribales y ofrendas. El jefe te espera sentado en el suelo, rodeado de sus guerreros, dispuesto a escuchar tus peticiones.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "El chamán de la aldea te señala y murmura algo: huele tu maldición desde lejos.",
+        "el_conformista": "Te sientas en el suelo sin ceremonias. Al jefe parece gustarle tu sencillez.",
+        "el_nativo": "El jefe te habla en su lengua, como a uno de los suyos.",
+        "el_fuerte": "Los guerreros del jefe te miran los brazos y aprietan con fuerza sus lanzas.",
+        "el_navegante": "El jefe quiere saber de qué islas vienes y hacia dónde soplan allí los vientos.",
+        "el_superviviente": "Se nota en cómo te mueves que conoces la jungla, y eso aquí se respeta.",
+        "el_influyente": "Hasta la aldea han llegado rumores sobre ti, aunque algo deformados: hay quien cree que eres un espíritu.",
+        "el_afortunado": "Un pájaro de colores se posa justo a tu lado. Los nativos murmuran: es buena señal.",
+        "el_contable": "Te fijas en las ofrendas amontonadas y calculas, sin querer, lo que valdrían en el mercado.",
+        "el_hermano": "El jefe os observa a ti y a tu hermano: en su pueblo, los hermanos son sagrados.",
+        "el_heredero": "Tus ropas caras, aunque gastadas, tienen fascinados a los niños de la aldea."
+      },
+      "siTiene": {
+        "id": "nativo",
+        "si": {
+          "texto": "{seguidor} se inclina hacia ti y te susurra: «Muéstrale respeto. Al último extranjero que se creyó un dios lo metieron en la olla».",
+          "paso": "decidir"
+        },
+        "no": { "paso": "decidir" }
+      }
+    },
+    "decidir": {
+      "opciones": [
+        { "texto": "Presentarte con respeto", "paso": "respeto" },
+        { "texto": "Presentarte como un ser superior (arriesgado: o te adoran o acabas en la olla)", "paso": "superior" }
+      ]
+    },
+    "respeto": {
+      "siTiene": {
+        "id": "vinculo_nativo",
+        "si": {
+          "texto": "El jefe ve que conoces sus costumbres y te escucha con buenos ojos (+1 al dado).",
+          "bonoAlDado": 1,
+          "paso": "respeto_tirada"
+        },
+        "no": { "paso": "respeto_tirada" }
+      }
+    },
+    "respeto_tirada": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Presentarte con respeto",
+        "filas": [
+          {
+            "min": 1, "max": 1,
+            "texto": "Sin querer, ofendes al jefe. Sus guerreros te sacan de la aldea a empujones y uno de ellos te persigue, lanza en mano. Aquí ya no podrás volver.",
+            "echarDeLaCasilla": true,
+            "evento": "nativos_hostiles",
+            "empezarEn": "quien"
+          },
+          { "min": 2, "max": 2, "texto": "El jefe se muestra indiferente y desconfiado. Te despide sin decir palabra." },
+          {
+            "min": 3, "max": 3,
+            "texto": "El jefe te escucha. No logras entenderte con él, pero te permite descansar y comer en la aldea.",
+            "efectos": [{ "tipo": "hospitalidad" }]
+          },
+          { "min": 4, "max": 4, "texto": "Fumas y bebes con el jefe hasta que todo empieza a dar vueltas...", "evento": "viaje_astral" },
+          {
+            "min": 5, "max": 5,
+            "texto": "Acabas participando en un ritual milenario. Los ancianos de la aldea hablarán de ti durante años.",
+            "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Por participar en un ritual milenario de una aldea nativa" }],
+            "evento": "viaje_astral"
+          },
+          {
+            "min": 6, "max": 6,
+            "texto": "El jefe de la aldea se une a tu causa. Para ayudarte, te entrega uno de los tesoros sagrados de su pueblo.",
+            "efectos": [{ "tipo": "fama", "cantidad": 1, "motivo": "Porque el jefe de una aldea nativa se ha unido a tu causa" }],
+            "evento": "tesoro_magico"
+          }
+        ]
+      }
+    },
+    "superior": {
+      "texto": "Te pones en pie, alzas los brazos y proclamas que eres un ser llegado de más allá del mar.",
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "Proclamarte un ser superior",
+        "filas": [
+          { "min": 1, "max": 1, "texto": "Ofendes terriblemente a los nativos. Te atan de pies y manos y te arrastran hasta una olla enorme que ya empieza a hervir...", "paso": "la_olla" },
+          {
+            "min": 2, "max": 2,
+            "texto": "Ofendes a los nativos, que te torturan durante horas y te sueltan en la jungla a tu suerte. Aquí ya no podrás volver.",
+            "efectos": [{ "tipo": "vida", "operacion": "fijar", "cantidad": 1 }],
+            "echarDeLaCasilla": true
+          },
+          {
+            "min": 3, "max": 3,
+            "texto": "Nadie te cree. Toda la aldea se ríe de ti, y la historia corre de boca en boca.",
+            "efectos": [{ "tipo": "fama", "cantidad": -1 }]
+          },
+          { "min": 4, "max": 4, "texto": "Te piden que demuestres que eres el elegido en un concurso de fuerza.", "paso": "concurso" },
+          { "min": 5, "max": 5, "paso": "elegido", "resumen": "Te creen el elegido" },
+          { "min": 6, "max": 6, "paso": "elegido_con_ritual", "resumen": "Te creen el elegido y celebran un ritual" }
+        ]
+      }
+    },
+    "la_olla": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "sinAmuletoDelDestino": true,
+        "boton": "¿Cómo escapas?",
+        "filas": [
+          { "min": 1, "max": 3, "paso": "olla_fuerza" },
+          { "min": 4, "max": 6, "paso": "olla_ingenio" }
+        ]
+      }
+    },
+    "olla_fuerza": {
+      "texto": "Las cuerdas están mal atadas. Es ahora o nunca.",
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "De un tirón rompes las cuerdas, vuelcas la olla y huyes entre el vapor y los gritos. Aquí ya no podrás volver.",
+          "echarDeLaCasilla": true
+        },
+        "fallo": {
+          "texto": "Las cuerdas no ceden.",
+          "efectos": [{ "tipo": "vida", "operacion": "fijar", "cantidad": 0 }],
+          "muerte": "Te hierven en una olla. Esa noche, la aldea entera celebra un gran banquete."
+        }
+      }
+    },
+    "olla_ingenio": {
+      "texto": "Solo te queda la palabra.",
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Les convences de que la carne de un ser superior trae desgracias a quien la come. Te desatan a toda prisa y te echan de la aldea. Aquí ya no podrás volver.",
+          "echarDeLaCasilla": true
+        },
+        "fallo": {
+          "texto": "Nadie te escucha.",
+          "efectos": [{ "tipo": "vida", "operacion": "fijar", "cantidad": 0 }],
+          "muerte": "Te hierven en una olla. Esa noche, la aldea entera celebra un gran banquete."
+        }
+      }
+    },
+    "concurso": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": { "texto": "Levantas sin esfuerzo la piedra que ningún guerrero ha podido mover.", "paso": "elegido" },
+        "fallo": {
+          "texto": "La piedra no se mueve ni un dedo. Toda la aldea se ríe de ti, y la historia corre de boca en boca.",
+          "efectos": [{ "tipo": "fama", "cantidad": -1 }]
+        }
+      }
+    },
+    "elegido": {
+      "texto": "Convences a los aldeanos de que eres el elegido. A partir de hoy, en esta aldea siempre tendrás comida y un techo.",
+      "efectos": [
+        { "tipo": "fama", "cantidad": 1, "motivo": "Porque una aldea nativa te tiene por el elegido" },
+        { "tipo": "marcar_casilla", "marca": "elegido" },
+        { "tipo": "amigo_de_la_aldea" }
+      ]
+    },
+    "elegido_con_ritual": {
+      "texto": "Convences a los aldeanos de que eres el elegido, y celebran un ritual en tu honor. A partir de hoy, en esta aldea siempre tendrás comida y un techo.",
+      "efectos": [
+        { "tipo": "fama", "cantidad": 1, "motivo": "Porque una aldea nativa te tiene por el elegido" },
+        { "tipo": "marcar_casilla", "marca": "elegido" },
+        { "tipo": "amigo_de_la_aldea" }
+      ],
+      "evento": "deseo"
+    }
+  }
+}

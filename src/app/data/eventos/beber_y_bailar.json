@@ -134,6 +134,15 @@
     },
     "la_hija": {
       "siTiene": {
+        "id": "en_curso:hija_del_gobernador",
+        "si": {
+          "texto": "La hija del gobernador, que es quien te ha traído hasta aquí, te saca a bailar hasta que cierran."
+        },
+        "no": { "paso": "la_hija_carta" }
+      }
+    },
+    "la_hija_carta": {
+      "siTiene": {
         "id": "carta_de_la_hija_del_gobernador",
         "si": {
           "texto": "Entre la gente reconoces a la hija del gobernador, escapada de palacio por un día. Te sonríe: la cita sigue en pie."

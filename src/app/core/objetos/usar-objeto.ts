@@ -6,7 +6,7 @@ import type { Efecto } from '../tablas/efecto';
 import { resolverEfecto } from '../tablas/rangos/resolver-tabla';
 import { hayCombate } from '../combate/hay-combate';
 import { hayEventoEnCurso } from '../eventos/una-vez';
-import { tieneLoQuePide, estaDondeLoPide } from './consultas';
+import { audienciaGastadaAqui, tieneLoQuePide, estaDondeLoPide } from './consultas';
 
 /**
  * El jugador usa un objeto en la fase de acción, ANTES de elegir qué hace ese día
@@ -49,6 +49,9 @@ export function usarObjeto(estado: Estado, posicion: number, dados: Dados, catal
 
   if (!estaDondeLoPide(estado, ficha)) {
     throw new Error(`usarObjeto: "${ficha.id}" solo se puede usar en un puerto`);
+  }
+  if (audienciaGastadaAqui(estado, ficha)) {
+    throw new Error(`usarObjeto: "${ficha.id}" cuenta como pedir audiencia, y aquí ya no se puede (${audienciaGastadaAqui(estado, ficha)})`);
   }
   if (!tieneLoQuePide(estado.jugador, ficha)) {
     throw new Error(`usarObjeto: "${ficha.id}" ahora no se puede usar (${ficha.soloConCategoria ? `pide una condición de tipo "${ficha.soloConCategoria}"` : 'tienes la vida llena'})`);

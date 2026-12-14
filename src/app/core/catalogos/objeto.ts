@@ -87,6 +87,11 @@ export interface Objeto {
   // ante el gobernador; 30-nov).
   soloEnPuerto?: true;
 
+  // Solo en los activos: usarlo CUENTA COMO PEDIR AUDIENCIA (14-dic, decidido por el autor): las cartas de
+  // recomendación ahorran la espera, pero no dan una segunda oportunidad. No se pueden usar donde ya te
+  // recibieron ni donde no quieren volver a verte.
+  comoAudiencia?: true;
+
   // Oro que se obtiene al venderlo (en el mercado de un puerto). Todos los objetos lo tienen,
   // mágicos incluidos. Venderlo no quita la fama que dio al conseguirlo.
   precioVenta: number;

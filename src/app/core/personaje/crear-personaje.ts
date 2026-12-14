@@ -2,7 +2,7 @@ import { Dados } from '../dados/dados';
 import { Jugador } from '../estado/jugador';
 import type { Retrato } from './retrato';
 import type { Seguidor } from '../estado/seguidor';
-import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
+import { TIPOS_SEGUIDOR_AL_AZAR } from '../catalogos/cargar-seguidores';
 import { crearSeguidor } from '../seguidores/crear-seguidor';
 import { OBJETOS } from '../catalogos/cargar-objetos';
 import type { ObjetoLlevado } from '../estado/objeto-llevado';
@@ -19,7 +19,7 @@ const SOBRENOMBRE_HERMANO = 'el_hermano';
  * Cuenta para el máximo de seguidores. Gasta dos números del generador: el tipo y el nombre.
  */
 function seguidorDelHermano(dados: Dados): Seguidor {
-  const tipo = TIPOS_SEGUIDOR[dados.entero(0, TIPOS_SEGUIDOR.length - 1)];
+  const tipo = TIPOS_SEGUIDOR_AL_AZAR[dados.entero(0, TIPOS_SEGUIDOR_AL_AZAR.length - 1)];
   return crearSeguidor(tipo.id, [], dados, { inseparable: true, vital: true });
 }
 

@@ -8,6 +8,8 @@ import { aceptarLaPartida, apostarALosDados, repetirTuDado, sentarseALosDados } 
 import { crearPartida } from '../partida/crear-partida';
 import { objetosUsablesAhora } from './consultas';
 import { usarObjeto } from './usar-objeto';
+import { motivoParaNoUsar } from './vista-inventario';
+import { conMarca } from '../estado/marcas';
 
 // LOS OBJETOS NUEVOS DEL SURTIDO DE BOB (30-nov): trampas de caza, barril de ron añejo, limones en
 // salmuera, cartas de recomendación, kit de tahúr y ayahuasca.
@@ -51,6 +53,16 @@ describe('objetos nuevos de Bob', () => {
     // También a bordo, con el barco atracado en el puerto.
     const aBordo: Estado = { ...enPuerto, mundo: { ...enPuerto.mundo, posicionBarco: { col: 6, fila: 2 } } };
     expect(objetosUsablesAhora(aBordo)).toEqual([0]);
+  });
+
+  it('cartas de recomendación: ahorran la espera, pero no dan una segunda audiencia (14-dic)', () => {
+    const enPuerto = estadoCon([{ id: 'cartas_de_recomendacion', usosRestantes: 1 }], {}, { col: 6, fila: 2 });
+    for (const [marca, motivo] of [['audiencia_concedida', 'audiencia_ya_concedida'], ['audiencia_vetada', 'audiencia_vetada']] as const) {
+      const gastado = conMarca(enPuerto, marca, { col: 6, fila: 2 });
+      expect(objetosUsablesAhora(gastado)).toEqual([]);
+      expect(motivoParaNoUsar(gastado, 0)).toBe(motivo);
+      expect(() => usarObjeto(gastado, 0, new Dados(1))).toThrow(/audiencia/);
+    }
   });
 
   it('ayahuasca: al tomarla, viaje astral (E060)', () => {

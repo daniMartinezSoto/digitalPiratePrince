@@ -691,6 +691,19 @@
     },
     "pirata_saludo": {
       "texto": "Izas la bandera de saludo. En el barco pirata, alguien te observa con el catalejo.",
+      "siTiene": {
+        "id": "patente_de_corso",
+        "si": {
+          "texto": "Desde el barco pirata ven ondear tu bandera de corsario. Entre piratas, eso no gusta nada (−1 al dado).",
+          "bonoAlDado": -1,
+          "paso": "pirata_saludo_respuesta"
+        },
+        "no": {
+          "paso": "pirata_saludo_respuesta"
+        }
+      }
+    },
+    "pirata_saludo_respuesta": {
       "tirada": {
         "dado": "1d6",
         "alEntrar": true,

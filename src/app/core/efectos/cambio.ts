@@ -62,6 +62,7 @@ export type Cambio =
   | { tipo: 'isla_creada'; rasgo: RasgoDelMapa; col: number; fila: number; nombre?: string }
   | { tipo: 'isla_sin_sitio' }
   | { tipo: 'aldea_amiga' }
+  | { tipo: 'hospitalidad' } // esta noche comes y duermes gratis (E043)
   | { tipo: 'lugar_revelado'; rasgo: RasgoDelMapa; col: number; fila: number; distancia: number; rumbo: Rumbo }
   | { tipo: 'lugar_sin_sitio' }
   // Un movimiento forzado (el viento, E009/E011) que no ha podido dar ni un paso: la costa o el borde en esa dirección.

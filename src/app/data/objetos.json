@@ -340,11 +340,12 @@
   {
     "id": "cartas_de_recomendacion",
     "nombre": "Cartas de recomendación",
-    "descripcion": "Cartas lacradas de gente importante. Al usarlas en un puerto, el gobernador te recibe sin esperas (E042).",
+    "descripcion": "Cartas lacradas de gente importante. Al usarlas en un puerto, el gobernador te recibe sin esperas (E042). No sirven donde ya te recibió ni donde no quieren verte.",
     "tipo": "activo",
     "usosMaximos": 1,
     "cuandoSeUsa": "accion",
     "soloEnPuerto": true,
+    "comoAudiencia": true,
     "alUsarEvento": "audiencia_gobernador",
     "precioVenta": 22
   },
@@ -423,5 +424,12 @@
     "descripcion": "Collares y brazaletes de oro y conchas, trabajados por los kalinago. En los puertos pagan bien por ellas.",
     "tipo": "pasivo",
     "precioVenta": 90
+  },
+  {
+    "id": "colgante_de_la_hija",
+    "nombre": "Colgante de la hija del gobernador",
+    "descripcion": "Un colgante de oro con un retrato diminuto. Te lo regaló «para que te acuerdes de mí». Se puede vender.",
+    "tipo": "pasivo",
+    "precioVenta": 40
   }
 ]

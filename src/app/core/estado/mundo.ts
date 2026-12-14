@@ -102,6 +102,11 @@ export type AccionEnCurso = VisitaMercado | MarinerosDisponibles | SeguidorEnEsp
 //   nativos_convencidos: ya convenciste una vez a los nativos de esta aldea para dormir allí.
 //   aldea_amiga:         los convenciste dos veces: eres amigo de la aldea y duermes allí siempre que quieras
 //                        (gratis y sin chequeo, como con el vínculo nativo). Regla especial del autor (23-nov).
+//   hija_enamorada:      la hija del gobernador de este puerto se ha enamorado de la vida pirata (E044, 14-dic): ya te
+//                        dio su punto de fama; la próxima vez quiere escaparse contigo.
+//   hija_fugada:         se escapó contigo como seguidora (E044): ya no está en palacio.
+//   elegido:             en esta aldea te tienen por el elegido (E043, 14-dic): comes gratis aquí para siempre (dormir
+//                        gratis ya lo da ser amigo de la aldea, que el evento también te hace).
 export const TIPOS_DE_MARCA = [
   'evento',
   'tesoro_enterrado',
@@ -119,6 +124,9 @@ export const TIPOS_DE_MARCA = [
   'casilla_bloqueada',
   'nativos_convencidos',
   'aldea_amiga',
+  'hija_enamorada',
+  'hija_fugada',
+  'elegido',
 ] as const;
 export type TipoDeMarca = (typeof TIPOS_DE_MARCA)[number];
 

@@ -76,8 +76,10 @@ export function hacerEnLaTaberna(
     case 'informacion': {
       const modificador = calcularModificador(t.estado.jugador, 'buscar_info_puerto');
       let tirada = resolverTabla(obtenerTabla('buscar_informacion'), modificador, dados);
-      // Si sale la taberna clandestina, se vuelve a tirar: ya estás en ella.
-      for (let i = 0; tirada.evento === EVENTO_TABERNA && i < TIRADAS_MAXIMAS_DE_INFORMACION; i++) {
+      // Si sale la taberna clandestina, se vuelve a tirar: ya estás en ella. Igual con cualquier evento que ya esté
+      // en marcha (14-dic: el alguacil que te lleva ante el gobernador, si has llegado aquí desde su palacio).
+      const enMarcha = (id: string | undefined) => id === EVENTO_TABERNA || (id !== undefined && t.pila.some(m => m.evento === id));
+      for (let i = 0; enMarcha(tirada.evento) && i < TIRADAS_MAXIMAS_DE_INFORMACION; i++) {
         tirada = resolverTabla(obtenerTabla('buscar_informacion'), modificador, dados);
       }
       const fila = aplicarFilaDeBuscarInformacion(t.estado, tirada, t.estado.mundo.posicion, dados);

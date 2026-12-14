@@ -344,6 +344,18 @@ describe('barco (E008)', () => {
       expect(vista(invitado).opciones!.map(o => o.texto)).toEqual(['Reunirte con el capitán', 'Despedirte y seguir tu rumbo']);
     });
 
+    it('saludar al neutral con patente de corso (14-dic): ven tu bandera de corsario, −1 al dado: con 1-2, combate', () => {
+      const conPatente = { ...estadoInicial(), jugador: { ...estadoInicial().jugador, condiciones: [{ id: 'patente_de_corso' }] } };
+      const saludar = (dado: number) => {
+        const dados = new Dados(1);
+        ponerTrampaOculta(dados, dado);
+        return elegirOpcion(pirata(1, conPatente).estado, 0, dados);
+      };
+      expect(vista(saludar(2)).modo).toBe('combate_naval');
+      expect(vista(saludar(2)).anteriores.concat(vista(saludar(2)).lectura ?? []).map(l => l.texto ?? '').join(' ')).toContain('bandera de corsario');
+      expect(vista(saludar(3)).modo).toBe('opciones');
+    });
+
     it('al ganarle con patente de corso: "barco pirata derrotado", que se acumula; sin patente, nada', () => {
       const ganar = (estado: Estado) => {
         const r = pirata(5, estado);
