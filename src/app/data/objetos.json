@@ -187,7 +187,7 @@
     "id": "bigote_falso",
     "nombre": "Bigote falso",
     "imagen": "iconosObjetos/bigote.svg",
-    "descripcion": "Nadie te reconoce con él. Te deja entrar una vez donde te han prohibido la entrada (una aldea que te ha echado o vetado, o una segunda audiencia en un puerto) o huir una vez de la cárcel. Se gasta al usarlo.",
+    "descripcion": "Nadie te reconoce con él: te libra una vez de acabar en la cárcel. Se gasta al usarlo.",
     "tipo": "pasivo",
     "precioVenta": 15
   },

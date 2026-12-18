@@ -53,7 +53,8 @@
               {
                 "tipo": "poner_condicion",
                 "condicion": "mapa_misterioso",
-                "evento": "guarida_pirata"
+                "evento": "guarida_pirata",
+                "sinCosta": true
               }
             ]
           },

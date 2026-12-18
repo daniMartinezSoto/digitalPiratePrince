@@ -65,6 +65,11 @@ export type Cambio =
   | { tipo: 'hospitalidad' } // esta noche comes y duermes gratis (E043)
   | { tipo: 'lugar_revelado'; rasgo: RasgoDelMapa; col: number; fila: number; distancia: number; rumbo: Rumbo }
   | { tipo: 'lugar_sin_sitio' }
+  // La cárcel (E023, 18-dic): lo que te quitan al condenarte y lo que recuperas (ids de los objetos).
+  | { tipo: 'confiscado'; oro: number; objetos: string[] }
+  | { tipo: 'devuelto'; oro: number; objetos: string[] }
+  // Un puerto principal que cuenta como visitado sin haber llegado a él viajando (al salir de su cárcel).
+  | { tipo: 'puerto_visitado'; puerto: string }
   // Un movimiento forzado (el viento, E009/E011) que no ha podido dar ni un paso: la costa o el borde en esa dirección.
   | { tipo: 'desvio_bloqueado'; aBordo: boolean } // quedan: de una acumulable, las que siguen (un mapa de varios)
   // No se ha puesto porque ya la tenía y la nueva traía cosas dentro que se pierden: un segundo

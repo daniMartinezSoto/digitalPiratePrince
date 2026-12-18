@@ -86,6 +86,17 @@ const CARTOGRAFO: Seguidor = {
   id: 'cartografo_1', tipo: 'cartografo', nombre: 'Mercator', ataque: 1, resistencia: 8, resistenciaMaxima: 8, habilidades: ['cartografia'],
 };
 
+// El diplomático (18-dic): negocia el soborno del guardia (E057). Va en la mitad de las partidas: con objetos, en lugar del
+// cartógrafo (con patente de corso); sin objetos y con oro, él solo (sin patente).
+const DIPLOMATICO: Seguidor = {
+  id: 'diplomatico_1', tipo: 'diplomatico', nombre: 'Don Cosme', ataque: 1, resistencia: 8, resistenciaMaxima: 8, habilidades: ['diplomacia'],
+};
+
+// Un viejo pirata (18-dic): habla por ti ante los piratas de una guarida hostil (E038). Sin objetos ni oro, en la mitad.
+const PIRATA: Seguidor = {
+  id: 'pirata_anciano_1', tipo: 'pirata_anciano', nombre: 'Barbacana', ataque: 1, resistencia: 8, resistenciaMaxima: 8, habilidades: [],
+};
+
 function estadoEn(s: Situacion, semilla: number): Estado {
   const { estado } = crearPartida(semilla, 'Prueba');
   // La partida de prueba empieza en 6,0 (jungla); 6,2 es La Habana (puerto).
@@ -100,15 +111,17 @@ function estadoEn(s: Situacion, semilla: number): Estado {
       tripulacion: s.objetos ? 20 : estado.jugador.tripulacion,
       // Con objetos, 18 de comida: para poder aceptar el trueque de la aldea (7-dic: piden 15-20).
       comida: s.objetos ? 18 : estado.jugador.comida,
-      inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }] : [],
-      seguidores: s.objetos ? [BARBERO, CARTOGRAFO] : [],
+      inventario: s.objetos ? [{ id: 'mano_de_mono', usosRestantes: 3 }, { id: 'amuleto_del_destino', usosRestantes: 1 }, { id: 'lira_de_las_sirenas' }, ...(semilla % 3 === 0 ? [{ id: 'bigote_falso' }] : [])] : [],
+      seguidores: s.objetos ? [BARBERO, semilla % 2 === 0 ? DIPLOMATICO : CARTOGRAFO] : semilla % 2 === 0 ? [s.oro > 0 ? DIPLOMATICO : PIRATA] : [],
+      // Distintas famas (18-dic): la guarida pirata hostil (E038) te trata según la tuya.
+      fama: [0, 0, 0, 4, 0, 0, 0, 9][semilla % 8],
       condiciones: s.objetos ? [...estado.jugador.condiciones, { id: 'el_mal' }, { id: 'escorbuto' }, { id: 'amuleto_maldito', partes: ['carisma', 'manos_torpes'] }, { id: 'patente_de_corso' }, { id: 'invitado_por_la_hija' }] : estado.jugador.condiciones,
     },
     // Con objetos, también la hazaña del paso rocoso ya hecha (E012, 3-dic: su otra elección).
     // Con objetos, la hija del gobernador de aquí ya enamorada (E044, 14-dic: la próxima vez quiere escaparse contigo).
     mundo: {
       ...estado.mundo, fase: 'accion', posicion,
-      banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true } : estado.mundo.banderas,
+      banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true, ...(semilla % 2 === 0 ? { escapo_sin_ayuda: true, motin_en_la_carcel: true } : {}) } : semilla % 4 === 0 ? { ...estado.mundo.banderas, motin_en_la_carcel: true } : estado.mundo.banderas,
       marcas: s.objetos ? [...estado.mundo.marcas, { ...posicion, tipo: 'hija_enamorada' }] : estado.mundo.marcas,
     },
   };
@@ -338,7 +351,8 @@ describe('todos los eventos, probados solos', () => {
     const deDestinos = (e: (typeof EVENTOS)[number], nombre: string): string[] => {
       const paso = e.pasos[nombre];
       // Las tiradas ocultas tampoco esperan: se tiran solas (si es neutral u hostil, el barco pirata).
-      if (paso.tirada?.oculta) return paso.tirada.filas.flatMap(f => (f.paso ? [`${e.id} › ${f.paso}`] : []));
+      // Tampoco una "alEntrar" sin amuleto del destino (18-dic: el regateo del diplomático, E057; su test a mano lo juega).
+      if (paso.tirada?.oculta || (paso.tirada?.alEntrar && paso.tirada.sinAmuletoDelDestino)) return paso.tirada.filas.flatMap(f => (f.paso ? [`${e.id} › ${f.paso}`] : []));
       // Igual el chequeo "alEntrar" que sigue a otro paso sin pausa (10-dic: ganarse a los nativos amistosos, E055,
       // y a la tienda): se tira solo y no se ve en la pila; su test a mano (nativos-amistosos.spec.ts) lo juega.
       if (paso.chequeo?.alEntrar) return [paso.chequeo.exito, paso.chequeo.fallo].flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));

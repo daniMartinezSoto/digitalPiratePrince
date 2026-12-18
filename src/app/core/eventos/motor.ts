@@ -42,7 +42,9 @@ import type { TipoDeMarca } from '../estado/mundo';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { ALGUN_SEGUIDOR, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
+import { explorarGuarida, hayGuaridaEnElMapa } from '../guarida/explorada';
+import { aplicarPrision, hayCosasConfiscadas, nombreDelPuertoDeLaCarcel } from '../prision/prision';
+import { ALGUN_SEGUIDOR, COSAS_CONFISCADAS, TRIPULACION_COMPLETA, GUARIDA_EN_EL_MAPA, PREFIJO_DIAS_PRESO, PREFIJO_FAMA_MINIMA, PREFIJO_TRIPULACION_HASTA, PRISION_DE_BAJA_SEGURIDAD, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -487,10 +489,16 @@ function tirarALaVista(
   }
 
   // La tirada que decide la cantidad del evento (el soborno del guardia), a la vista.
-  if (tirada.guardarCantidad !== undefined) marcoActual.cantidad = total * tirada.guardarCantidad;
+  guardarLaCantidad(marcoActual, tirada, total);
   const marca = porAmuleto ? { elegida: true } : opciones.resultadoTrucado !== undefined ? { trucada: true } : {};
   const tiradaLeida = { dados: sacados, modificador: porAmuleto ? 0 : modificador, total, ...marca };
   llegarARama(t, fila, dados, { tirada: tiradaLeida }, fila.volverATirar ? { tipo: 'repetir' } : undefined);
+}
+
+/** La cantidad del evento, si esta tirada la fija ("guardarCantidad") o la rebaja ("restarCantidad": nunca menos de 1). */
+function guardarLaCantidad(marco: MarcoEvento, tirada: TiradaDeEvento, total: number): void {
+  if (tirada.guardarCantidad !== undefined) marco.cantidad = total * tirada.guardarCantidad;
+  if (tirada.restarCantidad && marco.cantidad !== undefined) marco.cantidad = Math.max(1, marco.cantidad - total);
 }
 
 /**
@@ -537,6 +545,13 @@ function llevaOTiene(estado: Estado, id: string): boolean {
   if (id.startsWith(PREFIJO_EN_CURSO)) return estado.mundo.pilaEventos.slice(0, -1).some(m => m.evento === id.slice(PREFIJO_EN_CURSO.length));
   if (id.startsWith(PREFIJO_SOBRENOMBRE)) return estado.jugador.sobrenombre === id.slice(PREFIJO_SOBRENOMBRE.length);
   if (id.startsWith(PREFIJO_MARCA)) return hayMarca(estado, id.slice(PREFIJO_MARCA.length) as TipoDeMarca, estado.mundo.posicion);
+  if (id.startsWith(PREFIJO_DIAS_PRESO)) return estado.mundo.prision?.dias === Number(id.slice(PREFIJO_DIAS_PRESO.length));
+  if (id === COSAS_CONFISCADAS) return hayCosasConfiscadas(estado);
+  if (id.startsWith(PREFIJO_TRIPULACION_HASTA)) return estado.jugador.tripulacion <= Number(id.slice(PREFIJO_TRIPULACION_HASTA.length));
+  if (id.startsWith(PREFIJO_FAMA_MINIMA)) return estado.jugador.fama >= Number(id.slice(PREFIJO_FAMA_MINIMA.length));
+  if (id === GUARIDA_EN_EL_MAPA) return hayGuaridaEnElMapa(estado);
+  if (id === TRIPULACION_COMPLETA) return estado.jugador.tripulacion >= tripulacionMaxActual(estado.jugador);
+  if (id === PRISION_DE_BAJA_SEGURIDAD) return estado.mundo.prision?.bajaSeguridad === true;
   if (id === ALGUN_SEGUIDOR) return estado.jugador.seguidores.length > 0;
   if (id.startsWith(PREFIJO_LUGAR)) return sitioEn(estado, estado.mundo.posicion, false).lugar === id.slice(PREFIJO_LUGAR.length);
   if (id === SIN_SITIO_PARA_ISLA) return casillasParaIslaNueva(estado).length === 0;
@@ -1047,7 +1062,7 @@ function tirarAOcultas(t: Trabajo, tirada: TiradaDeEvento, dados: Dados): void {
   const natural = gastarTrampaOculta(dados, rango.min, rango.max) ?? dados.tirar(tirada.dado).total;
   const total = natural + modificadorDeTirada(t.estado, tirada, cima(t));
   gastarCondicionesDeLaTirada(t, tirada, dados);
-  if (tirada.guardarCantidad !== undefined) cima(t).cantidad = total * tirada.guardarCantidad;
+  guardarLaCantidad(cima(t), tirada, total);
   const fila: FilaDeEvento = total < 1 && tirada.siSaleMenosDe1
     ? { min: total, max: total, ...tirada.siSaleMenosDe1 }
     : saltarFilasQueYaTiene(conLaPila(t), tirada.filas, conDadoNatural(tirada.filas, filaDe(tirada.filas, total), natural));
@@ -1095,6 +1110,28 @@ function aplicarConAmuleto(
     cambios.push(...movimiento.cambios);
     alLlegar.push(...movimiento.eventos);
   }
+  // "guarida": la casilla de una guarida pirata recién explorada (E038).
+  if (rama.guarida && !t.estado.mundo.finPartida) {
+    const explorada = explorarGuarida(t.estado, rama.guarida, dados);
+    t.estado = explorada.estado;
+    t.cambios.push(...explorada.cambios);
+    cambios.push(...explorada.cambios);
+    alLlegar.push(...explorada.eventos);
+  }
+  // "prision": la cárcel (E023). Al encarcelarte se acaba lo que esperaba debajo: ya no estás allí.
+  if (rama.prision && !t.estado.mundo.finPartida) {
+    const marco = cima(t);
+    if (rama.prision === 'encarcelar') t.pila.splice(0, t.pila.length - 1);
+    const carcel = aplicarPrision(t.estado, rama.prision, dados);
+    t.estado = carcel.estado;
+    t.cambios.push(...carcel.cambios);
+    cambios.push(...carcel.cambios);
+    alLlegar.push(...carcel.eventos);
+    if (t.estado.mundo.prision) {
+      marco.puerto = nombreDelPuertoDeLaCarcel(t.estado) ?? 'un puerto';
+      marco.diasPreso = t.estado.mundo.prision.dias;
+    }
+  }
   if (!rama.amuletoMaldito || t.estado.mundo.finPartida) {
     return { cambios, llamarAntes: alLlegar };
   }
@@ -1125,14 +1162,17 @@ function textoDelPaso(estado: Estado, paso: Paso, marco: Huecos): string | undef
 
 /** Cambia {cantidad} por la cantidad del evento (o por "unas cuantas" si todavía no se ha tirado). */
 /** Lo que rellena los huecos de los textos: {cantidad} y {seguidor}. Lo guarda el marco del evento. */
-type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor' | 'tipoSeguidor'>;
+type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor' | 'tipoSeguidor' | 'puerto' | 'diasPreso'>;
 
 /** Rellena los huecos de un texto: {cantidad} (el soborno del guardia) y {seguidor} (el barbero de la pandemia). */
 function conHuecos(texto: string | undefined, huecos: Huecos | undefined): string | undefined {
   if (texto === undefined) return undefined;
   const cantidad = huecos?.cantidad;
   return texto
+    .split(`{${CANTIDAD_DEL_EVENTO}} monedas`).join(cantidad === 1 ? '1 moneda' : `{${CANTIDAD_DEL_EVENTO}} monedas`)
     .split(`{${CANTIDAD_DEL_EVENTO}}`).join(cantidad !== undefined ? String(cantidad) : 'unas cuantas')
+    .split('{puerto}').join(huecos?.puerto ?? 'un puerto')
+    .split('{dias}').join(String(huecos?.diasPreso ?? 1))
     .split(SEGUIDOR_DEL_EVENTO).join(huecos?.seguidor ?? 'tu seguidor')
     .split(TIPO_DE_SEGUIDOR_DEL_EVENTO).join(TIPOS_SEGUIDOR.find(x => x.id === huecos?.tipoSeguidor)?.nombre ?? 'seguidor');
 }

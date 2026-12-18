@@ -2,7 +2,12 @@
   "id": "mercado_de_esclavos",
   "titulo": "Mercado de esclavos",
   "libro": "E082",
+  "entradas": ["en_la_guarida"],
   "pasos": {
+    "en_la_guarida": {
+      "texto": "Unos esclavistas han convertido la vieja guarida en su mercado. Decenas de cautivos de África occidental esperan encadenados entre las rocas mientras los comerciantes vociferan su precio.",
+      "paso": "eleccion"
+    },
     "inicio": {
       "segun": {
         "barco": {

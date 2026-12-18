@@ -231,7 +231,10 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
     }
     case 'bandera':
       estado.mundo.banderas[efecto.bandera] = true;
-      cambios.push({ tipo: 'bandera', bandera: efecto.bandera });
+      if (!efecto.oculta) cambios.push({ tipo: 'bandera', bandera: efecto.bandera });
+      return;
+    case 'quitar_bandera':
+      delete estado.mundo.banderas[efecto.bandera];
       return;
     case 'ganar_seguidor':
       ganarSeguidor(jugador, efecto, dados, catalogos, cambios);
@@ -382,7 +385,8 @@ function nuevoValor(actual: number, efecto: EfectoDeRecurso, maximo: number): nu
     case 'fijar':
       return efecto.cantidad;
     case 'mitad':
-      return Math.floor(actual / 2); // 15 de oro → 7
+      // 15 de oro → 7. La mitad de la vida nunca mata: de 1, se queda en 1 (18-dic, el motín).
+      return efecto.tipo === 'vida' ? Math.max(Math.min(actual, 1), Math.floor(actual / 2)) : Math.floor(actual / 2);
     case 'maximo':
       return maximo;
     case 'todo':

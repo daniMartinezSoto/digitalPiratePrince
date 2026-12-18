@@ -50,6 +50,7 @@ function mundoValido(mundo: unknown): boolean {
     OBJETOS_O_NULL_DEL_MUNDO.every(campo => mundo[campo] === null || esObjeto(mundo[campo])) &&
     typeof mundo['nochePagada'] === 'boolean' &&
     typeof mundo['comidaGratis'] === 'boolean' &&
+    (mundo['prision'] === undefined || (esObjeto(mundo['prision']) && esCasilla(mundo['prision']['puerto']) && esEnteroPositivo(mundo['prision']['dias']))) &&
     (mundo['ultimaBusquedaInformacion'] === null || esNumero(mundo['ultimaBusquedaInformacion']))
   );
 }

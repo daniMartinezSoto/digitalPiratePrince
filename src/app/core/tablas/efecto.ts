@@ -94,6 +94,7 @@ export const OTROS_EFECTOS = [
   'quitar_condicion',
   'perder_turnos',
   'bandera',
+  'quitar_bandera',
   'ganar_seguidor',
   'perder_seguidor',
   'crear_isla',
@@ -129,7 +130,10 @@ type EfectoSinDados =
   // varios), se gasta solo uno ("veces" baja en 1) y las demás citas se quedan.
   | { tipo: 'quitar_condicion'; condicion: string; soloUna?: boolean }
   | { tipo: 'quitar_condicion'; categoria: CategoriaCondicion }
-  | { tipo: 'bandera'; bandera: string }
+  // oculta: true = no se le dice al jugador (18-dic: tras tirar al cabecilla por la borda, el próximo motín no ocurre).
+  | { tipo: 'bandera'; bandera: string; oculta?: true }
+  // Borra una bandera (18-dic); nunca se le dice al jugador. La del cabecilla solo evita UN motín.
+  | { tipo: 'quitar_bandera'; bandera: string }
   // La aldea donde estás te hace su amigo (la cacería, 7-dic): duermes allí gratis y sin chequeo, como al
   // convencerlos dos veces; con 3 aldeas amigas, +1 fama una vez (core/efectos/aldeas-amigas.ts).
   | { tipo: 'amigo_de_la_aldea' }

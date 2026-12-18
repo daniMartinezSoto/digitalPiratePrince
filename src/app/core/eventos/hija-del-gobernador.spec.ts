@@ -89,8 +89,8 @@ describe('la hija del gobernador (E044)', () => {
     expect(textos(empezar(enPuerto({ seguidores: [otra] })))).toContain(`${otra.nombre} y ella se conocen`);
   });
 
-  it('1: se cansa; 1d6 oculto: 1-3 arrestado (pendiente) · 4-6 te despide sin más', () => {
-    expect(hastaElFinal(hablar(empezar(enPuerto()), 1, [2])).pendientes).toContain('arrestado');
+  it('1: se cansa; 1d6 oculto: 1-3 arrestado · 4-6 te despide sin más', () => {
+    expect(vistaDelEvento(hastaElFinal(hablar(empezar(enPuerto()), 1, [2])).r.estado)!.titulo).toBe('¡Arrestado!');
     const despedido = hastaElFinal(hablar(empezar(enPuerto()), 1, [5]));
     expect(despedido.r.terminado).toBe(true);
     expect(despedido.r.estado.jugador).toEqual(enPuerto().jugador);

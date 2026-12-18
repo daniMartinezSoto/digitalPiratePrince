@@ -129,7 +129,10 @@ export function viajar(estado: Estado, destino: Coordenada, dados: Dados): Resul
     } else if (zonaDeBarcos) {
       if (dados.probabilidad(AJUSTES.probabilidadEventoAlViajar / 100)) eventos.push('barco');
     } else {
-      const evento = eventoAleatorio(sinEventosYaOcurridos(obtenerListaEventos(sitio.terreno), estado), AJUSTES.probabilidadEventoAlViajar, dados);
+      // En una guarida que ya es neutral no se "descubre" otra (18-dic: si salía hostil o abandonada, se perdía la tuya).
+      const posibles = sinEventosYaOcurridos(obtenerListaEventos(sitio.terreno), estado);
+      const lista = sitio.lugar === 'guarida' ? { ...posibles, eventos: posibles.eventos.filter(e => e.evento !== 'guarida_pirata') } : posibles;
+      const evento = eventoAleatorio(lista, AJUSTES.probabilidadEventoAlViajar, dados);
       if (evento) eventos.push(evento);
     }
   }

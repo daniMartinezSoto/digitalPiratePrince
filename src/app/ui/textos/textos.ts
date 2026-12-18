@@ -407,6 +407,12 @@ function porQueCambia(cambio: Extract<Cambio, { tipo: 'recurso' }>): string {
   }
 }
 
+/** "50 monedas de oro, Loro parlante y Biblia" (lo que confiscan o devuelven en la cárcel). */
+function listaDeCosas(oro: number, objetos: readonly string[]): string {
+  const cosas = [...(oro > 0 ? [oro === 1 ? '1 moneda de oro' : `${oro} monedas de oro`] : []), ...objetos.map(nombreDeObjeto)];
+  return cosas.length < 2 ? cosas.join('') : `${cosas.slice(0, -1).join(', ')} y ${cosas[cosas.length - 1]}`;
+}
+
 export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = { antes: {}, despues: {} }): string {
   const deAntes = (id: string) => nombres.antes[id] ?? nombres.despues[id] ?? id;
   const deDespues = (id: string) => nombres.despues[id] ?? nombres.antes[id] ?? id;
@@ -462,6 +468,12 @@ export function describirCambio(cambio: Cambio, nombres: NombresDeSeguidores = {
       return `Apuntas el lugar en tu carta: ${QUE_HAY_EN_LA_ISLA[cambio.rasgo] ?? 'algo'}, a unas ${cambio.distancia} casillas al ${NOMBRE_DE_RUMBO[cambio.rumbo]}.`;
     case 'lugar_sin_sitio':
       return 'Pero por más que preguntas, nadie sabe decirte dónde están: los ancianos se pierden en sus recuerdos.';
+    case 'confiscado':
+      return cambio.oro === 0 && cambio.objetos.length === 0 ? 'No llevas nada que puedan confiscarte' : `Te confiscan: ${listaDeCosas(cambio.oro, cambio.objetos)}`;
+    case 'devuelto':
+      return cambio.oro === 0 && cambio.objetos.length === 0 ? 'No había nada tuyo que recuperar' : `Recuperas: ${listaDeCosas(cambio.oro, cambio.objetos)}`;
+    case 'puerto_visitado':
+      return `Has pasado por ${cambio.puerto}: cuenta como puerto visitado`;
     case 'aldea_amiga':
       return 'Te has hecho amigo de esta aldea: a partir de ahora podrás descansar aquí siempre que quieras.';
     case 'hospitalidad':

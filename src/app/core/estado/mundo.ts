@@ -1,3 +1,4 @@
+import type { ObjetoLlevado } from './objeto-llevado';
 import type { Coordenada, RasgoDelMapa } from '../mapa/mapa';
 import type { Terreno } from '../turno/lugar';
 import type { CombateEnCurso } from './combate';
@@ -147,6 +148,14 @@ export interface Marca {
   terreno?: Terreno; // solo en las de tipo "rasgo_cambiado": el terreno nuevo (la isla que surge del mar: jungla). Manda la última.
 }
 
+/** La cárcel (E023, 18-dic): mientras estás preso. El jugador cuenta como a bordo de su barco, junto al puerto. */
+export interface Prision {
+  puerto: Coordenada; // el de la cárcel
+  dias: number; // qué día de cárcel es hoy (1 = el del arresto)
+  bajaSeguridad?: true; // se escapa con más facilidad
+  confiscado?: { oro: number; objetos: ObjetoLlevado[] }; // lo que te han quitado, por si lo recuperas
+}
+
 export interface Mundo {
   // Identificador del mapa de la partida (data/mapas/<id>.json). Desde el Sprint 9 siempre tiene uno.
   mapaId: string;
@@ -161,6 +170,9 @@ export interface Mundo {
   // Día en que se desembarcó o embarcó por última vez (Sprint 9, paso 6): solo se puede una vez por
   // turno. Sin poner = nunca. Es opcional a propósito: las partidas guardadas antes no lo tienen.
   diaDeEmbarque?: number;
+
+  // En la cárcel (core/prision/prision.ts). Sin poner = en libertad.
+  prision?: Prision;
 
   // Día actual de la aventura.
   dia: number;

@@ -167,6 +167,10 @@ export interface MarcoEvento {
   // Y su tipo ("bruja_vudu"), para "perder_seguidor" con "seguidor": "{seguidor}".
   tipoSeguidor?: string;
 
+  // La cárcel (E023): el nombre de su puerto y qué día de prisión es, para los textos con {puerto} y {dias}.
+  puerto?: string;
+  diasPreso?: number;
+
   // La imagen que puso un paso (en lugar de la del evento): la de cada barco en E008.
   imagen?: string;
 

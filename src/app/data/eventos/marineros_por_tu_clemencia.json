@@ -1,0 +1,15 @@
+{
+  "id": "marineros_por_tu_clemencia",
+  "titulo": "Se habla de tu clemencia",
+  "pasos": {
+    "inicio": {
+      "texto": "En el puerto se cuenta que perdonaste a quien se alzó contra ti: algunos marineros prefieren un barco así.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": "1d6"
+        }
+      ]
+    }
+  }
+}

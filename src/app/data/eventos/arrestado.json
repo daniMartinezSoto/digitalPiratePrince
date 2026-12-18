@@ -1,0 +1,995 @@
+{
+  "id": "arrestado",
+  "titulo": "¡Arrestado!",
+  "imagen": "eventos/arrestado.png",
+  "libro": "E023",
+  "entradas": [
+    "piratas",
+    "entrega_de_la_tripulacion"
+  ],
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "bigote_falso",
+        "si": {
+          "paso": "bigote"
+        },
+        "no": {
+          "paso": "celda"
+        }
+      }
+    },
+    "bigote": {
+      "texto": "Estás a un paso de acabar entre rejas, pero llevas encima el bigote falso.",
+      "opciones": [
+        {
+          "texto": "Ponerte el bigote falso (se gasta)",
+          "efectos": [
+            {
+              "tipo": "perder_objeto",
+              "objeto": "bigote_falso"
+            },
+            {
+              "tipo": "quitar_condicion",
+              "condicion": "secuestro_frustrado"
+            }
+          ],
+          "paso": "con_bigote"
+        },
+        {
+          "texto": "Dejar que te encierren",
+          "paso": "celda"
+        }
+      ]
+    },
+    "con_bigote": {
+      "texto": "Te pones el bigote falso. «Perdone, buscamos a otra persona». Nadie sospecha nada."
+    },
+    "piratas": {
+      "siTiene": {
+        "id": "bigote_falso",
+        "si": {
+          "paso": "bigote_piratas"
+        },
+        "no": {
+          "paso": "celda_piratas"
+        }
+      }
+    },
+    "bigote_piratas": {
+      "texto": "Los piratas discuten cuánto les darán por ti. Nadie te mira, y llevas encima el bigote falso.",
+      "opciones": [
+        {
+          "texto": "Ponerte el bigote falso (se gasta)",
+          "efectos": [
+            {
+              "tipo": "perder_objeto",
+              "objeto": "bigote_falso"
+            },
+            {
+              "tipo": "quitar_condicion",
+              "condicion": "secuestro_frustrado"
+            }
+          ],
+          "paso": "con_bigote_piratas"
+        },
+        {
+          "texto": "Dejar que te encierren",
+          "paso": "celda_piratas"
+        }
+      ]
+    },
+    "con_bigote_piratas": {
+      "texto": "Te pones el bigote falso. «¿Y este quién es?» Los piratas se encogen de hombros, buscan al preso por todas partes y te dejan marchar."
+    },
+    "entrega_de_la_tripulacion": {
+      "siTiene": {
+        "id": "bigote_falso",
+        "si": {
+          "paso": "bigote_tripulacion"
+        },
+        "no": {
+          "paso": "celda_tripulacion"
+        }
+      }
+    },
+    "bigote_tripulacion": {
+      "texto": "Tu tripulación está a punto de entregarte a las autoridades, pero llevas encima el bigote falso.",
+      "opciones": [
+        {
+          "texto": "Ponerte el bigote falso (se gasta)",
+          "efectos": [
+            {
+              "tipo": "perder_objeto",
+              "objeto": "bigote_falso"
+            },
+            {
+              "tipo": "quitar_condicion",
+              "condicion": "secuestro_frustrado"
+            }
+          ],
+          "paso": "con_bigote_tripulacion"
+        },
+        {
+          "texto": "Dejar que te encierren",
+          "paso": "celda_tripulacion"
+        }
+      ]
+    },
+    "con_bigote_tripulacion": {
+      "texto": "Te pones el bigote falso. «¿Y el capitán?» Te buscan por todas partes y, cuando se cansan, ya nadie recuerda por qué discutían."
+    },
+    "celda_tripulacion": {
+      "prision": "encarcelar",
+      "texto": "Tu propia tripulación te entrega en la cárcel de {puerto}, como un fardo. Alguno ni siquiera se atreve a mirarte a la cara. Los que aún te son leales se quedan cuidando del barco.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Los demás presos se apartan: nadie quiere compartir celda con tu maldición.",
+        "el_conformista": "Al menos hay techo y sopa. Has dormido en sitios peores.",
+        "el_nativo": "Los demás presos miran tus adornos kalinago y cuchichean.",
+        "el_fuerte": "Han hecho falta cuatro guardias para meterte en la celda.",
+        "el_navegante": "Un viejo marinero te reconoce desde otra celda: «¿Tú no eras quien nunca perdía el rumbo?»",
+        "el_superviviente": "Los demás presos se dan codazos al verte: han oído las historias que se cuentan de ti.",
+        "el_influyente": "El carcelero te reconoce y te pide una firma para su cuñada.",
+        "el_afortunado": "El carcelero te sirve el último cuenco de sopa caliente. Hasta aquí te acompaña la suerte.",
+        "el_contable": "El carcelero apunta tu nombre en el libro de registro, y tú le corriges dos sumas.",
+        "el_hermano": "Tu hermano suspira a tu lado: «Mamá tenía razón».",
+        "el_heredero": "«Tu padre también pasó una noche aquí», te dice el carcelero, casi con cariño."
+      },
+      "paso": "rumores"
+    },
+    "celda": {
+      "prision": "encarcelar",
+      "texto": "La puerta de la celda se cierra a tu espalda con un golpe seco. Huele a humedad, a ratas y a malas decisiones. Estás en la cárcel de {puerto}.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Los demás presos se apartan: nadie quiere compartir celda con tu maldición.",
+        "el_conformista": "Al menos hay techo y sopa. Has dormido en sitios peores.",
+        "el_nativo": "Los demás presos miran tus adornos kalinago y cuchichean.",
+        "el_fuerte": "Han hecho falta cuatro guardias para meterte en la celda.",
+        "el_navegante": "Un viejo marinero te reconoce desde otra celda: «¿Tú no eras quien nunca perdía el rumbo?»",
+        "el_superviviente": "Los demás presos se dan codazos al verte: han oído las historias que se cuentan de ti.",
+        "el_influyente": "El carcelero te reconoce y te pide una firma para su cuñada.",
+        "el_afortunado": "El carcelero te sirve el último cuenco de sopa caliente. Hasta aquí te acompaña la suerte.",
+        "el_contable": "El carcelero apunta tu nombre en el libro de registro, y tú le corriges dos sumas.",
+        "el_hermano": "Tu hermano suspira a tu lado: «Mamá tenía razón».",
+        "el_heredero": "«Tu padre también pasó una noche aquí», te dice el carcelero, casi con cariño."
+      },
+      "paso": "rumores"
+    },
+    "celda_piratas": {
+      "prision": "encarcelar",
+      "texto": "Los piratas han echado cuentas: vales más en manos de la justicia que en el fondo del mar. Te entregan en la cárcel de {puerto} y se marchan contando las monedas.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Los demás presos se apartan: nadie quiere compartir celda con tu maldición.",
+        "el_conformista": "Al menos hay techo y sopa. Has dormido en sitios peores.",
+        "el_nativo": "Los demás presos miran tus adornos kalinago y cuchichean.",
+        "el_fuerte": "Han hecho falta cuatro guardias para meterte en la celda.",
+        "el_navegante": "Un viejo marinero te reconoce desde otra celda: «¿Tú no eras quien nunca perdía el rumbo?»",
+        "el_superviviente": "Los demás presos se dan codazos al verte: han oído las historias que se cuentan de ti.",
+        "el_influyente": "El carcelero te reconoce y te pide una firma para su cuñada.",
+        "el_afortunado": "El carcelero te sirve el último cuenco de sopa caliente. Hasta aquí te acompaña la suerte.",
+        "el_contable": "El carcelero apunta tu nombre en el libro de registro, y tú le corriges dos sumas.",
+        "el_hermano": "Tu hermano suspira a tu lado: «Mamá tenía razón».",
+        "el_heredero": "«Tu padre también pasó una noche aquí», te dice el carcelero, casi con cariño."
+      },
+      "paso": "rumores"
+    },
+    "rumores": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Se habla de ti?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "paso": "defensa"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "En las tabernas no se habla de otra cosa que de tu captura. Tu leyenda crece.",
+            "efectos": [
+              {
+                "tipo": "fama",
+                "cantidad": 1,
+                "motivo": "Por la sonada noticia de tu captura"
+              }
+            ],
+            "paso": "defensa"
+          }
+        ]
+      }
+    },
+    "defensa": {
+      "siTiene": {
+        "id": "diplomatico",
+        "si": {
+          "texto": "{seguidor} pide la palabra ante el juez y habla en tu defensa durante una hora entera (+2 en el juicio).",
+          "paso": "juicio"
+        },
+        "no": {
+          "paso": "juicio"
+        }
+      }
+    },
+    "juicio": {
+      "texto": "Te llevan ante el juez.",
+      "tirada": {
+        "dado": "2d6",
+        "idTirada": "juicio",
+        "boton": "Escuchar la sentencia",
+        "filas": [
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "El juicio dura menos que un trago de ron: a la horca, y hoy mismo. Antes te muelen a palos. Camino del patíbulo, sin apenas tenerte en pie, ves una última oportunidad.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "operacion": "fijar",
+                "cantidad": 1
+              }
+            ],
+            "paso": "patibulo"
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "texto": "Condena a muerte. Te quitan todo lo que llevas y te encierran hasta que llegue el verdugo.",
+            "prision": "condenar",
+            "paso": "noche",
+            "pausa": true
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Condena a muerte, en una prisión de baja seguridad",
+            "paso": "baja_seguridad"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Condena a muerte. Esa misma noche, antes de que te registren, un guardia se apoya en los barrotes y baja la voz: «Por 30 monedas, dejo la puerta abierta».",
+            "paso": "soborno"
+          },
+          {
+            "min": 7,
+            "max": 8,
+            "texto": "Condena a muerte. Pero mientras el juez hablaba, tú mirabas a los guardias: ya sabes cuándo cambian de turno, y todavía no te han registrado.",
+            "paso": "rutinas"
+          },
+          {
+            "min": 9,
+            "max": 10,
+            "texto": "Condena a muerte. Pero nadie encuentra tu formulario A38, y sin él no se puede ahorcar a nadie. A la mañana siguiente te sueltan, con todas tus cosas.",
+            "paso": "libre"
+          },
+          {
+            "min": 11,
+            "max": 12,
+            "resumen": "Otro preso y tú escapáis trabajando en equipo",
+            "paso": "companero"
+          }
+        ]
+      }
+    },
+    "patibulo": {
+      "opciones": [
+        {
+          "texto": "Romper las cuerdas y abrirte paso (chequeo de Fuerza; si fallas, mueres)",
+          "paso": "patibulo_fuerza"
+        },
+        {
+          "texto": "Engañar al verdugo (chequeo de Ingenio; si fallas, mueres)",
+          "paso": "patibulo_ingenio"
+        }
+      ]
+    },
+    "patibulo_fuerza": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Las cuerdas ceden. Tumbas al verdugo de un cabezazo y saltas entre la multitud.",
+          "paso": "tras_el_patibulo"
+        },
+        "fallo": {
+          "texto": "Las cuerdas aguantan.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "operacion": "todo"
+            }
+          ],
+          "muerte": "La soga hace su trabajo. Tu aventura termina en el patíbulo, delante de medio puerto."
+        }
+      }
+    },
+    "patibulo_ingenio": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Convences al verdugo de que el condenado es el guardia. Mientras lo discuten, ya no estás allí.",
+          "paso": "tras_el_patibulo"
+        },
+        "fallo": {
+          "texto": "El verdugo ya ha oído esa historia.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "operacion": "todo"
+            }
+          ],
+          "muerte": "La soga hace su trabajo. Tu aventura termina en el patíbulo, delante de medio puerto."
+        }
+      }
+    },
+    "tras_el_patibulo": {
+      "siTiene": {
+        "id": "cosas_confiscadas",
+        "si": {
+          "texto": "Tus cosas se quedan para siempre en el almacén de la prisión.",
+          "paso": "libre"
+        },
+        "no": {
+          "paso": "libre"
+        }
+      }
+    },
+    "baja_seguridad": {
+      "prision": "condenar_baja_seguridad",
+      "texto": "Condena a muerte. Te quitan todo lo que llevas, pero los barrotes están oxidados y el carcelero ronca.",
+      "paso": "noche",
+      "pausa": true
+    },
+    "otra_celda": {
+      "prision": "condenar_baja_seguridad",
+      "texto": "Te quitan todo lo que llevas y te echan a otra celda. Pero los barrotes están oxidados y el carcelero ronca.",
+      "paso": "noche",
+      "pausa": true
+    },
+    "soborno": {
+      "opciones": [
+        {
+          "texto": "Pagarle (30 monedas de oro)",
+          "requiere": {
+            "oro": 30
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            }
+          ],
+          "paso": "pagado"
+        },
+        {
+          "texto": "Pelear con él",
+          "paso": "pelea_guardia"
+        }
+      ]
+    },
+    "pagado": {
+      "texto": "El guardia cuenta las monedas una a una y, qué despiste, se olvida de cerrar.",
+      "paso": "libre"
+    },
+    "pelea_guardia": {
+      "texto": "El guardia abre la celda con la porra en la mano. Esta vez no va a ser una charla.",
+      "combate": {
+        "boton": "Luchar contra el guardia",
+        "enemigos": [
+          {
+            "enemigo": "guardia_de_la_carcel"
+          }
+        ],
+        "puedeHuir": false,
+        "noMortal": true,
+        "victoria": {
+          "texto": "El guardia cae y sus llaves ruedan por el suelo.",
+          "paso": "huida"
+        },
+        "derrota": {
+          "texto": "Te quedas en el suelo, sin fuerzas ni para levantar la cabeza. Los guardias te registran y te quitan todo lo que llevas.",
+          "prision": "condenar",
+          "paso": "noche",
+          "pausa": true
+        }
+      }
+    },
+    "rutinas": {
+      "opciones": [
+        {
+          "texto": "Reducir al guardia en el cambio de turno (chequeo de Fuerza)",
+          "paso": "rutinas_fuerza"
+        },
+        {
+          "texto": "Salir con el relevo como si nada (chequeo de Ingenio)",
+          "paso": "rutinas_ingenio"
+        }
+      ]
+    },
+    "rutinas_fuerza": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "El guardia ni se entera de qué le ha golpeado.",
+          "paso": "huida"
+        },
+        "fallo": {
+          "texto": "El guardia era más duro de lo que parecía. Da la alarma y te arrastran de vuelta.",
+          "paso": "otra_celda"
+        }
+      }
+    },
+    "rutinas_ingenio": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Sales de la celda con el relevo, dando las buenas noches. Alguno hasta te contesta.",
+          "paso": "huida"
+        },
+        "fallo": {
+          "texto": "«Tú no eres del relevo», dice uno, y te arrastran de vuelta.",
+          "paso": "otra_celda"
+        }
+      }
+    },
+    "companero": {
+      "ofreceSeguidor": "al_azar",
+      "texto": "Condena a muerte. Esa misma noche, un incendio en las cocinas distrae a los guardias. {seguidor} ({tipoSeguidor}), que comparte celda contigo, te mira: «¿Ahora?». Entre los dos echáis la puerta abajo y llegáis al puerto sin aliento. Después de esto, te seguiría a cualquier parte.",
+      "siTiene": {
+        "id": "bandera:escapo_sin_ayuda",
+        "si": {
+          "paso": "amigo_sin_fama"
+        },
+        "no": {
+          "paso": "amigo"
+        }
+      }
+    },
+    "amigo": {
+      "opciones": [
+        {
+          "texto": "Que {seguidor} te acompañe como seguidor",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}",
+              "inseparable": true
+            }
+          ],
+          "paso": "libre"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}",
+              "inseparable": true
+            }
+          ],
+          "paso": "libre"
+        },
+        {
+          "texto": "Librarte de {seguidor} y contar que escapaste sin ayuda (combate, +1 de fama)",
+          "paso": "traicion"
+        },
+        {
+          "texto": "Despedirte y volver a tu barco",
+          "paso": "libre"
+        }
+      ]
+    },
+    "amigo_sin_fama": {
+      "opciones": [
+        {
+          "texto": "Que {seguidor} te acompañe como seguidor",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}",
+              "inseparable": true
+            }
+          ],
+          "paso": "libre"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}",
+              "inseparable": true
+            }
+          ],
+          "paso": "libre"
+        },
+        {
+          "texto": "Despedirte y volver a tu barco",
+          "paso": "libre"
+        }
+      ]
+    },
+    "traicion": {
+      "texto": "{seguidor} ve tu cara y lo entiende todo. «Así que era eso».",
+      "combate": {
+        "boton": "Luchar",
+        "enemigos": [
+          {
+            "enemigo": "companero_de_celda"
+          }
+        ],
+        "puedeHuir": false,
+        "victoria": {
+          "texto": "Ya no queda nadie que pueda desmentir tu versión.",
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por escapar de la cárcel sin ayuda de nadie (eso cuentas)"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "escapo_sin_ayuda"
+            }
+          ],
+          "paso": "libre"
+        }
+      }
+    },
+    "noche": {
+      "prision": "pasar_la_noche",
+      "siTiene": {
+        "id": "dias_preso:4",
+        "si": {
+          "texto": "Es tu cuarto día entre rejas. Fuera, la gente empieza a olvidarse de ti.",
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": -1
+            }
+          ],
+          "paso": "amanece"
+        },
+        "no": {
+          "paso": "amanece"
+        }
+      }
+    },
+    "amanece": {
+      "siTiene": {
+        "id": "prision_de_baja_seguridad",
+        "si": {
+          "paso": "dia_baja_seguridad"
+        },
+        "no": {
+          "paso": "dia"
+        }
+      }
+    },
+    "dia": {
+      "texto": "Día {dias} en prisión. Se oyen martillazos en el patio: están levantando el patíbulo.",
+      "opciones": [
+        {
+          "texto": "Esperar tu oportunidad (1d6: con 1, al patíbulo; con 5-6, escapas)",
+          "paso": "esperar"
+        },
+        {
+          "texto": "Intentar huir (chequeo de Fuerza o Ingenio, al azar; si fallas, −5 de vida)",
+          "paso": "intentar"
+        }
+      ]
+    },
+    "dia_baja_seguridad": {
+      "texto": "Día {dias} en prisión. Se oyen martillazos en el patio: están levantando el patíbulo.",
+      "opciones": [
+        {
+          "texto": "Esperar tu oportunidad (1d6: con 1, al patíbulo; con 4-6, escapas)",
+          "paso": "esperar_baja_seguridad"
+        },
+        {
+          "texto": "Intentar huir (chequeo de Fuerza o Ingenio, al azar; si fallas, −5 de vida)",
+          "paso": "intentar"
+        }
+      ]
+    },
+    "esperar": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué traerá el día?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Se abre la puerta. No es la comida: es el verdugo. Te muelen a palos y te sacan a rastras. Camino del patíbulo, ves una última oportunidad.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "operacion": "fijar",
+                "cantidad": 1
+              }
+            ],
+            "paso": "patibulo"
+          },
+          {
+            "min": 2,
+            "max": 4,
+            "texto": "El día pasa y sigues entre rejas.",
+            "paso": "noche",
+            "pausa": true
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "texto": "El carcelero se distrae un momento. Es tu oportunidad.",
+            "paso": "huida"
+          }
+        ]
+      }
+    },
+    "esperar_baja_seguridad": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué traerá el día?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Se abre la puerta. No es la comida: es el verdugo. Te muelen a palos y te sacan a rastras. Camino del patíbulo, ves una última oportunidad.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "operacion": "fijar",
+                "cantidad": 1
+              }
+            ],
+            "paso": "patibulo"
+          },
+          {
+            "min": 2,
+            "max": 3,
+            "texto": "El día pasa y sigues entre rejas.",
+            "paso": "noche",
+            "pausa": true
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "El carcelero se distrae un momento. Es tu oportunidad.",
+            "paso": "huida"
+          }
+        ]
+      }
+    },
+    "intentar": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Cómo lo intentas?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "paso": "intentar_fuerza"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "paso": "intentar_ingenio"
+          }
+        ]
+      }
+    },
+    "intentar_fuerza": {
+      "texto": "De noche, intentas doblar los barrotes a pulso.",
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "El hierro cede lo justo para que pases.",
+          "paso": "huida"
+        },
+        "fallo": {
+          "texto": "El hierro no cede, pero hace un ruido terrible. Los guardias te pillan y te dan una paliza.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": -5
+            }
+          ],
+          "muerte": "Los carceleros no saben cuándo parar. No llegas vivo a tu ejecución.",
+          "paso": "noche",
+          "pausa": true
+        }
+      }
+    },
+    "intentar_ingenio": {
+      "texto": "De noche, hurgas en la cerradura con un alambre.",
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "La cerradura hace clic. Nunca un ruido tan pequeño te había alegrado tanto.",
+          "paso": "huida"
+        },
+        "fallo": {
+          "texto": "Te pillan con las manos en la cerradura y te dan una paliza.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": -5
+            }
+          ],
+          "muerte": "Los carceleros no saben cuándo parar. No llegas vivo a tu ejecución.",
+          "paso": "noche",
+          "pausa": true
+        }
+      }
+    },
+    "huida": {
+      "siTiene": {
+        "id": "dias_preso:1",
+        "si": {
+          "texto": "La luna está alta y los guardias están desprevenidos. Con el corazón latiendo rápidamente, te preparas para la fuga.",
+          "paso": "fuga_preparada"
+        },
+        "no": {
+          "texto": "Tras algún tiempo de planificación y observación, finalmente ves una oportunidad para escapar de la prisión. La luna está alta y los guardias están desprevenidos. Con el corazón latiendo rápidamente, te preparas para la fuga.",
+          "paso": "fuga_preparada"
+        }
+      }
+    },
+    "fuga_preparada": {
+      "siTiene": {
+        "id": "cosas_confiscadas",
+        "si": {
+          "texto": "Lo que te quitaron está en el almacén, al otro lado del patio. Ir a por ello tiene sus riesgos.",
+          "paso": "mira_el_motin"
+        },
+        "no": {
+          "texto": "Salir de aquí es otra historia.",
+          "paso": "mira_el_motin_sin_cosas"
+        }
+      }
+    },
+    "mira_el_motin": {
+      "siTiene": {
+        "id": "bandera:motin_en_la_carcel",
+        "si": {
+          "paso": "fuga_sin_fama"
+        },
+        "no": {
+          "paso": "fuga"
+        }
+      }
+    },
+    "mira_el_motin_sin_cosas": {
+      "siTiene": {
+        "id": "bandera:motin_en_la_carcel",
+        "si": {
+          "paso": "mira_la_tripulacion"
+        },
+        "no": {
+          "paso": "fuga_sin_cosas"
+        }
+      }
+    },
+    "mira_la_tripulacion": {
+      "siTiene": {
+        "id": "tripulacion_completa",
+        "si": {
+          "paso": "fuga_sin_motin"
+        },
+        "no": {
+          "paso": "fuga_sin_cosas_ni_fama"
+        }
+      }
+    },
+    "fuga": {
+      "opciones": [
+        {
+          "texto": "Huir sigilosamente (chequeo de Ingenio: recuperas tus cosas y +1d6x5 de oro)",
+          "paso": "sigilo"
+        },
+        {
+          "texto": "Organizar un motín (chequeo de Fuerza: recuperas tus cosas, +1d6 de tripulación y +1 de fama)",
+          "paso": "motin"
+        },
+        {
+          "texto": "Salir corriendo (sin riesgo, pero pierdes tus cosas para siempre)",
+          "paso": "corriendo_sin_nada"
+        }
+      ]
+    },
+    "fuga_sin_fama": {
+      "opciones": [
+        {
+          "texto": "Huir sigilosamente (chequeo de Ingenio: recuperas tus cosas y +1d6x5 de oro)",
+          "paso": "sigilo"
+        },
+        {
+          "texto": "Organizar un motín (chequeo de Fuerza: recuperas tus cosas y +1d6 de tripulación)",
+          "paso": "motin"
+        },
+        {
+          "texto": "Salir corriendo (sin riesgo, pero pierdes tus cosas para siempre)",
+          "paso": "corriendo_sin_nada"
+        }
+      ]
+    },
+    "fuga_sin_cosas": {
+      "opciones": [
+        {
+          "texto": "Huir sigilosamente (chequeo de Ingenio: +1d6x5 de oro)",
+          "paso": "sigilo"
+        },
+        {
+          "texto": "Organizar un motín (chequeo de Fuerza: +1d6 de tripulación y +1 de fama)",
+          "paso": "motin"
+        },
+        {
+          "texto": "Salir corriendo (sin riesgo)",
+          "paso": "corriendo"
+        }
+      ]
+    },
+    "fuga_sin_cosas_ni_fama": {
+      "opciones": [
+        {
+          "texto": "Huir sigilosamente (chequeo de Ingenio: +1d6x5 de oro)",
+          "paso": "sigilo"
+        },
+        {
+          "texto": "Organizar un motín (chequeo de Fuerza: +1d6 de tripulación)",
+          "paso": "motin"
+        },
+        {
+          "texto": "Salir corriendo (sin riesgo)",
+          "paso": "corriendo"
+        }
+      ]
+    },
+    "fuga_sin_motin": {
+      "opciones": [
+        {
+          "texto": "Huir sigilosamente (chequeo de Ingenio: +1d6x5 de oro)",
+          "paso": "sigilo"
+        },
+        {
+          "texto": "Salir corriendo (sin riesgo)",
+          "paso": "corriendo"
+        }
+      ]
+    },
+    "corriendo_sin_nada": {
+      "texto": "Corres hacia el puerto sin mirar atrás. Tus cosas se quedan para siempre en el almacén de la prisión.",
+      "paso": "libre"
+    },
+    "corriendo": {
+      "texto": "Corres hacia el puerto sin mirar atrás.",
+      "paso": "libre"
+    },
+    "sigilo": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Logras huir sin que nadie se dé cuenta. De camino, te llevas también la bolsa del carcelero.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": "1d6x5"
+            }
+          ],
+          "prision": "devolver",
+          "paso": "libre"
+        },
+        "fallo": {
+          "texto": "Un guardia te descubre cuando ya casi estabas fuera.",
+          "paso": "guardia_de_la_fuga"
+        }
+      }
+    },
+    "motin": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "El motín es un éxito y te sirve para escapar. Algunos presos te siguen hasta el barco.",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": "1d6"
+            }
+          ],
+          "prision": "devolver",
+          "paso": "fama_del_motin"
+        },
+        "fallo": {
+          "texto": "El motín crea suficiente caos para que puedas escapar. Sin embargo, un guardia se interpone en tu camino.",
+          "paso": "guardia_de_la_fuga"
+        }
+      }
+    },
+    "fama_del_motin": {
+      "siTiene": {
+        "id": "bandera:motin_en_la_carcel",
+        "si": {
+          "paso": "libre"
+        },
+        "no": {
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por organizar un motín en la cárcel"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "motin_en_la_carcel"
+            }
+          ],
+          "paso": "libre"
+        }
+      }
+    },
+    "guardia_de_la_fuga": {
+      "combate": {
+        "boton": "Luchar contra el guardia",
+        "enemigos": [
+          {
+            "enemigo": "guardia_del_motin"
+          }
+        ],
+        "puedeHuir": false,
+        "noMortal": true,
+        "victoria": {
+          "texto": "El guardia cae y el camino queda libre.",
+          "prision": "devolver",
+          "paso": "libre"
+        },
+        "derrota": {
+          "texto": "El guardia te deja en el suelo y corre a dar la alarma. Con tus últimas fuerzas, te arrastras hasta la calle antes de que vuelva.",
+          "paso": "malherido"
+        }
+      }
+    },
+    "malherido": {
+      "siTiene": {
+        "id": "cosas_confiscadas",
+        "si": {
+          "texto": "Tus cosas se quedan para siempre en el almacén de la prisión.",
+          "paso": "libre"
+        },
+        "no": {
+          "texto": "Eso sí: antes de irse te ha vaciado los bolsillos.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "operacion": "todo"
+            }
+          ],
+          "paso": "libre"
+        }
+      }
+    },
+    "libre": {
+      "prision": "salir",
+      "texto": "Subes a tu barco, que te espera junto a {puerto}."
+    }
+  }
+}

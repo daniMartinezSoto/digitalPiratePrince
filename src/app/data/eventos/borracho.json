@@ -14,7 +14,7 @@
           "paso": "la_bolsa"
         },
         "fallo": {
-          "texto": "Das tumbos de un lado a otro y te llevas un par de buenos golpes: pierdes 2 puntos de vida.",
+          "texto": "Das tumbos de un lado a otro y te llevas un par de buenos golpes.",
           "efectos": [
             {
               "tipo": "vida",
@@ -94,6 +94,7 @@
       "segun": {
         "barco": {
           "texto": "La pelea ha sido en tu barco: uno de tus tripulantes no lo cuenta.",
+          "muerte": "Era tu último marinero. Un barco sin tripulación no va a ninguna parte.",
           "efectos": [
             {
               "tipo": "tripulacion",

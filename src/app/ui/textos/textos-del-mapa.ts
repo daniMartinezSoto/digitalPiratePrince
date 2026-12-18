@@ -2,7 +2,7 @@ import type { Estado } from '../../core/estado/estado';
 import { mapaDeLaPartida } from '../../core/mapa/donde-estas';
 import { DIRECCIONES, distancia, mismaCasilla, vecinaEn, type Direccion } from '../../core/mapa/hexagonos';
 import { casillaEn, type Coordenada, type RasgoDelMapa } from '../../core/mapa/mapa';
-import { sitioEn } from '../../core/mapa/sitio-actual';
+import { casillaBloqueada, sitioEn } from '../../core/mapa/sitio-actual';
 import type { MotivoSinEmbarque } from '../../core/viaje/embarcar';
 import { NOMBRE_DE_TERRENO } from './textos';
 
@@ -29,7 +29,7 @@ export function describirCasilla(estado: Estado, c: Coordenada, aBordo: boolean)
     return sitio.puertoPrincipal ? `${nombre} (puerto principal)` : `${nombre} (puerto)`;
   }
   if (sitio.rasgoDelMapa === 'guarida_pirata') {
-    const estadoGuarida = sitio.lugar === 'guarida' ? 'neutral' : sitio.guaridaSinExplorar ? 'sin explorar' : 'bloqueada';
+    const estadoGuarida = casillaBloqueada(estado, c) ? 'no quieren verte' : sitio.lugar === 'guarida' ? 'neutral' : 'sin explorar';
     return `Guarida pirata (${estadoGuarida}) · ${terreno}`;
   }
   return sitio.rasgoDelMapa ? `${NOMBRE_DEL_RASGO_DEL_MAPA[sitio.rasgoDelMapa]} · ${terreno}` : terreno;

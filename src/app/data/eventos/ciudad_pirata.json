@@ -1,0 +1,12 @@
+{
+  "id": "ciudad_pirata",
+  "titulo": "Ciudad pirata",
+  "imagen": "eventos/guaridaPirata.png",
+  "libro": "E038",
+  "pasos": {
+    "inicio": {
+      "guarida": "neutral",
+      "texto": "Entre columnas caídas y estatuas sin cabeza cuelgan hamacas, faroles y banderas negras. Alguien ha levantado aquí una ciudad entera, y a nadie parece importarle que te quedes."
+    }
+  }
+}

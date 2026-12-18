@@ -282,7 +282,7 @@
         "dado": "1d6",
         "boton": "¡A por él!",
         "filas": [
-          { "min": 1, "max": 2, "texto": "Te atrapan antes de que puedas hacer nada.", "evento": "arrestado" },
+          { "min": 1, "max": 2, "texto": "Te atrapan antes de que puedas hacer nada.", "efectos": [{ "tipo": "poner_condicion", "condicion": "secuestro_frustrado" }], "evento": "arrestado" },
           { "min": 3, "max": 3, "texto": "No lo consigues, pero logras escapar por los pelos.", "paso": "seguidor_capturado" },
           { "min": 4, "max": 4, "texto": "No lo consigues, pero escapas sin que nadie llegue a verte la cara." },
           {
@@ -308,6 +308,7 @@
         },
         "no": {
           "texto": "Pero no llegas lejos: al doblar una esquina te topas de frente con su escolta.",
+          "efectos": [{ "tipo": "poner_condicion", "condicion": "secuestro_frustrado" }],
           "evento": "arrestado"
         }
       }

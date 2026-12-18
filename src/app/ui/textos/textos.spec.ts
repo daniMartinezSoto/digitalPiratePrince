@@ -1,6 +1,13 @@
 import { describirCambio, describirTirada, imagenDeCarta, nombreDeCarta, nombreDeEvento, textoDeMarca, textoDeMotivo, textoDeMuerte } from './textos';
 
 describe('textos de la pantalla', () => {
+  it('la cárcel dice siempre qué te quitan y qué recuperas (E023, 18-dic)', () => {
+    expect(describirCambio({ tipo: 'confiscado', oro: 50, objetos: ['loro_parlante', 'bigote_falso'] })).toBe('Te confiscan: 50 monedas de oro, Loro parlante y Bigote falso');
+    expect(describirCambio({ tipo: 'confiscado', oro: 0, objetos: [] })).toBe('No llevas nada que puedan confiscarte');
+    expect(describirCambio({ tipo: 'devuelto', oro: 1, objetos: [] })).toBe('Recuperas: 1 moneda de oro');
+    expect(describirCambio({ tipo: 'puerto_visitado', puerto: 'La Habana' })).toBe('Has pasado por La Habana: cuenta como puerto visitado');
+  });
+
   it('un recurso que sube o baja, con su "de... a..."', () => {
     expect(describirCambio({ tipo: 'recurso', recurso: 'comida', antes: 2, despues: 7 })).toBe('+5 comida (de 2 a 7)');
     expect(describirCambio({ tipo: 'recurso', recurso: 'vida', antes: 18, despues: 17 })).toBe('-1 vida (de 18 a 17)');

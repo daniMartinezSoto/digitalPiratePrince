@@ -4,7 +4,7 @@
   "libro": "E006",
   "pasos": {
     "inicio": {
-      "texto": "Una tormenta feroz, un combate naval o un accidente imprevisto ha causado daños en la bodega de tu barco.",
+      "texto": "La bodega de tu barco ha sufrido daños.",
       "tirada": {
         "dado": "1d6",
         "boton": "Revisar los daños",

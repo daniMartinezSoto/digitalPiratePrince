@@ -1,0 +1,394 @@
+{
+  "id": "guarida_pirata",
+  "titulo": "Guarida pirata",
+  "imagen": "eventos/guaridaPirata.png",
+  "libro": "E038",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "texto": "Unas rocas asoman en mitad del mar. Entre ellas, la marea deja al descubierto la boca de una cueva, con argollas de hierro para amarrar.",
+          "paso": "entrada"
+        },
+        "puerto": {
+          "texto": "Entre la maleza espesa y las rocas escarpadas, descubres una entrada oculta a una antigua cueva pirata.",
+          "paso": "entrada"
+        },
+        "otro": {
+          "texto": "Entre la maleza espesa y las rocas escarpadas, descubres una entrada oculta a una antigua cueva pirata.",
+          "paso": "entrada"
+        }
+      }
+    },
+    "entrada": {
+      "opciones": [
+        {
+          "texto": "Entrar en la cueva",
+          "paso": "dentro"
+        },
+        {
+          "texto": "Seguir tu camino",
+          "paso": "no_entrar"
+        }
+      ]
+    },
+    "no_entrar": {
+      "siTiene": {
+        "id": "guarida_en_el_mapa",
+        "si": {
+          "texto": "Hoy no. La cueva no se va a mover de aquí."
+        },
+        "no": {
+          "texto": "Sigues tu camino. Cuando vuelves la vista atrás, ya no sabrías decir dónde estaba la entrada."
+        }
+      }
+    },
+    "dentro": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Quién vive aquí?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "paso": "hostil"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "paso": "abandonada"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "Descubres un asentamiento pirata donde puedes comerciar y descansar. Nadie pregunta quién eres ni de dónde vienes.",
+            "paso": "neutral"
+          }
+        ]
+      }
+    },
+    "neutral": {
+      "segun": {
+        "barco": {
+          "guarida": "neutral",
+          "texto": "Tu tripulación amarra el barco junto a las rocas."
+        },
+        "puerto": {
+          "guarida": "neutral"
+        },
+        "otro": {
+          "guarida": "neutral"
+        }
+      }
+    },
+    "hostil": {
+      "texto": "Parece que la cueva está ocupada por piratas no muy amistosos. Una docena de miradas se clava en ti.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Alguno se santigua: la historia de tu maldición también ha llegado hasta aquí.",
+        "el_conformista": "Con salir de aquí, ya te conformarías.",
+        "el_nativo": "Uno señala tus adornos kalinago y suelta una risotada.",
+        "el_fuerte": "Los que están más cerca miran tus brazos y dan un paso atrás.",
+        "el_navegante": "Alguien se fija en tus manos: son de timonel, no de guardia.",
+        "el_superviviente": "Buscas la salida con la mirada. Costumbre.",
+        "el_influyente": "Alguno cree haber bebido contigo en una taberna.",
+        "el_afortunado": "A uno se le cae el sable justo al ir a desenvainarlo.",
+        "el_contable": "Cuentas doce sables. Tú solo llevas uno.",
+        "el_hermano": "Tu hermano susurra a tu espalda: «Esto también ha sido idea tuya».",
+        "el_heredero": "Uno de los viejos entorna los ojos: tu cara le recuerda a alguien."
+      },
+      "paso": "leyenda"
+    },
+    "leyenda": {
+      "siTiene": {
+        "id": "fama_minima:8",
+        "si": {
+          "texto": "Alguien susurra tu nombre y todos apartan la mano del sable. Te hacen sitio junto al fuego, y el más viejo te ofrece un regalo. Desde hoy, esta cueva también es tu casa.",
+          "paso": "regalo"
+        },
+        "no": {
+          "paso": "respeto"
+        }
+      }
+    },
+    "regalo": {
+      "segun": {
+        "barco": {
+          "guarida": "neutral",
+          "texto": "Tu tripulación amarra el barco junto a las rocas.",
+          "evento": "tesoro"
+        },
+        "puerto": {
+          "guarida": "neutral",
+          "evento": "tesoro"
+        },
+        "otro": {
+          "guarida": "neutral",
+          "evento": "tesoro"
+        }
+      }
+    },
+    "respeto": {
+      "siTiene": {
+        "id": "fama_minima:6",
+        "si": {
+          "texto": "Uno de ellos te reconoce y levanta la jarra: con tu fama, es un honor tenerte aquí. Desde hoy, esta cueva también es tu casa.",
+          "paso": "neutral"
+        },
+        "no": {
+          "paso": "te_suena"
+        }
+      }
+    },
+    "te_suena": {
+      "siTiene": {
+        "id": "fama_minima:4",
+        "si": {
+          "paso": "convencer"
+        },
+        "no": {
+          "paso": "un_viejo_amigo"
+        }
+      }
+    },
+    "un_viejo_amigo": {
+      "siTiene": {
+        "id": [
+          "pirata_experto",
+          "pirata_anciano"
+        ],
+        "si": {
+          "paso": "convencer_con_amigo"
+        },
+        "no": {
+          "texto": "Tu nombre aquí no vale nada, y eso es un problema.",
+          "paso": "que_haran"
+        }
+      }
+    },
+    "convencer": {
+      "texto": "Tu nombre les suena de algo. Quizá baste para que te escuchen.",
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "boton": "Convencerlos de que eres de fiar (chequeo de Ingenio)",
+        "exito": {
+          "texto": "Se oye una carcajada, y luego otra. Al final, alguien te pasa una botella. Desde hoy, esta cueva también es tu casa.",
+          "paso": "neutral"
+        },
+        "fallo": {
+          "texto": "Se hace el silencio. No ha colado.",
+          "paso": "que_haran"
+        }
+      }
+    },
+    "convencer_con_amigo": {
+      "texto": "Tu nombre aquí no vale nada, pero {seguidor} da un paso al frente: «Viene conmigo, y yo he navegado con la mitad de los presentes». Te dejan hablar.",
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "boton": "Convencerlos de que eres de fiar (chequeo de Ingenio)",
+        "exito": {
+          "texto": "Se oye una carcajada, y luego otra. Al final, alguien te pasa una botella. Desde hoy, esta cueva también es tu casa.",
+          "paso": "neutral"
+        },
+        "fallo": {
+          "texto": "Se hace el silencio. No ha colado.",
+          "paso": "que_haran"
+        }
+      }
+    },
+    "que_haran": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué harán contigo?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "texto": "Te rodean antes de que puedas llegar a la salida.",
+            "paso": "atrapado"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Discuten entre ellos qué hacer contigo y, por un momento, nadie vigila la salida.",
+            "paso": "una_salida"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Logras escabullirte entre las sombras.",
+            "paso": "persecucion"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "«¡Ya era hora!», grita uno, y te planta una jarra en la mano. Te han confundido con uno de los suyos, y no seas tú quien los saque del error. Desde hoy, esta cueva también es tu casa.",
+            "paso": "neutral"
+          }
+        ]
+      }
+    },
+    "atrapado": {
+      "guarida": "bloqueada",
+      "evento": "arrestado",
+      "empezarEn": "piratas"
+    },
+    "una_salida": {
+      "opciones": [
+        {
+          "texto": "Abrirte paso a empujones (chequeo de Fuerza)",
+          "paso": "salir_fuerza"
+        },
+        {
+          "texto": "Gritar que viene la marina (chequeo de Ingenio)",
+          "paso": "salir_ingenio"
+        }
+      ]
+    },
+    "salir_fuerza": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Apartas a dos de un empujón y echas a correr.",
+          "paso": "persecucion"
+        },
+        "fallo": {
+          "texto": "Apartas a dos de un empujón. Quedaban diez.",
+          "paso": "atrapado"
+        }
+      }
+    },
+    "salir_ingenio": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Todos miran hacia la entrada. Cuando dejan de mirar, ya no estás.",
+          "paso": "persecucion"
+        },
+        "fallo": {
+          "texto": "Nadie se mueve. «Aquí no viene la marina», dice uno, y se ríe.",
+          "paso": "atrapado"
+        }
+      }
+    },
+    "persecucion": {
+      "texto": "Pero, antes de que te alejes, alguien se interpone en tu camino.",
+      "llamar": "piratas_hostiles",
+      "paso": "lejos"
+    },
+    "lejos": {
+      "segun": {
+        "barco": {
+          "texto": "Vuelves a tu barco y dejas las rocas atrás. Mejor no acercarse más por aquí."
+        },
+        "puerto": {
+          "guarida": "hostil",
+          "texto": "Dejas la cueva atrás. Aquí no quieren volver a verte."
+        },
+        "otro": {
+          "guarida": "hostil",
+          "texto": "Dejas la cueva atrás. Aquí no quieren volver a verte."
+        }
+      }
+    },
+    "abandonada": {
+      "guarida": "abandonada",
+      "texto": "Parece que la cueva está abandonada. Huele a cerrado y a ron rancio.",
+      "paso": "registrar"
+    },
+    "registrar": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Registrar la cueva",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "La cueva da a un claro escondido. En el centro hay algo enorme, hecho de ramas.",
+            "evento": "nido"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Se oyen voces al fondo",
+            "texto": "O quizá no tan abandonada: al fondo se oyen voces.",
+            "paso": "negocios"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Alguien solloza en la oscuridad.",
+            "evento": "muchacha_perdida"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Entre cajas vacías asoma un gigantesco ídolo de oro.",
+            "paso": "idolo"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Se marcharon con prisas: se dejaron algo.",
+            "evento": "cofre"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "O quizá no tan abandonada: unos tambores retumban al fondo.",
+            "evento": "ritual",
+            "empezarEn": "en_la_guarida"
+          }
+        ]
+      }
+    },
+    "negocios": {
+      "tirada": {
+        "dado": "1d6",
+        "oculta": true,
+        "boton": "¿Quién hay al fondo?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "evento": "mercado_de_esclavos",
+            "empezarEn": "en_la_guarida"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "texto": "Figuras encapuchadas pujan en voz baja alrededor de una mesa.",
+            "evento": "subasta_secreta"
+          }
+        ]
+      }
+    },
+    "idolo": {
+      "texto": "Pesa muchísimo, y al tocarlo sientes un escalofrío extraño...",
+      "opciones": [
+        {
+          "texto": "Llevarte el ídolo (ocupa 4 huecos)",
+          "requiere": {
+            "cabeObjeto": "idolo_dorado"
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "idolo_dorado"
+            }
+          ],
+          "evento": "maldicion"
+        },
+        {
+          "texto": "Dejarlo donde está",
+          "paso": "dejar_idolo"
+        }
+      ]
+    },
+    "dejar_idolo": {
+      "texto": "Lo dejas donde está. Si nadie se lo llevó, por algo sería."
+    }
+  }
+}

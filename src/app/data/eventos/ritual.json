@@ -3,7 +3,32 @@
   "titulo": "Ritual indígena",
   "libro": "E054",
   "imagen": "eventos/ritual.png",
+  "entradas": ["en_la_guarida"],
   "pasos": {
+    "en_la_guarida": {
+      "texto": "En lo más hondo de la cueva, unos nativos celebran un antiguo ritual alrededor de un gran ídolo dorado. Un guerrero vigila mientras un chamán con máscara dirige los cánticos.",
+      "opciones": [
+        {
+          "texto": "Ocultarte y observar",
+          "paso": "observar"
+        },
+        {
+          "texto": "Atacar e interrumpir el ritual",
+          "paso": "atacar"
+        },
+        {
+          "texto": "Unirte al ritual (con vínculo nativo)",
+          "requiere": {
+            "conCondicion": "vinculo_nativo"
+          },
+          "paso": "unirse"
+        },
+        {
+          "texto": "Marcharte sin hacer ruido",
+          "paso": "marcharse"
+        }
+      ]
+    },
     "inicio": {
       "texto": "Entre los árboles, unos nativos celebran un antiguo ritual alrededor de un gran ídolo dorado. Un guerrero vigila mientras un chamán con máscara dirige los cánticos. Los tambores resuenan en la jungla.",
       "opciones": [

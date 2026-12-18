@@ -1,0 +1,374 @@
+{
+  "id": "motin",
+  "titulo": "Motín a bordo",
+  "imagen": "eventos/motin.png",
+  "libro": "E019",
+  "pasos": {
+    "inicio": {
+      "siTiene": {
+        "id": "bandera:escarmiento_del_cabecilla",
+        "si": {
+          "texto": "Corren murmullos entre tu tripulación. Alguien recuerda cómo acabó el último cabecilla, y se hace el silencio.",
+          "efectos": [
+            {
+              "tipo": "quitar_bandera",
+              "bandera": "escarmiento_del_cabecilla"
+            }
+          ]
+        },
+        "no": {
+          "paso": "donde"
+        }
+      }
+    },
+    "donde": {
+      "segun": {
+        "barco": {
+          "paso": "a_bordo"
+        },
+        "puerto": {
+          "paso": "en_tierra"
+        },
+        "otro": {
+          "paso": "en_tierra"
+        }
+      }
+    },
+    "a_bordo": {
+      "texto": "A medida que avanzas por la cubierta del barco, notas un ambiente inusual. Voces susurrantes y miradas tensas revelan la presencia de un motín inminente. Los ánimos se caldean y la tripulación se divide en dos facciones opuestas.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Alguien murmura que todo es culpa de tu maldición.",
+        "el_conformista": "«Con lo bien que estábamos», piensas.",
+        "el_nativo": "Uno de ellos se burla de tus adornos kalinago, y otros le ríen la gracia.",
+        "el_fuerte": "Ninguno se atreve a ponerse a menos de un brazo de ti.",
+        "el_navegante": "Alguno pregunta en voz baja quién llevará el timón si tú faltas.",
+        "el_superviviente": "Has visto suficientes peleas para saber que esta va en serio.",
+        "el_influyente": "Los dos bandos te miran de reojo: aún les importa lo que digas.",
+        "el_afortunado": "Una botella vuela por los aires y pasa rozándote la oreja.",
+        "el_contable": "Cuentas cuántos hay en cada bando. Sale a empate.",
+        "el_hermano": "Tu hermano se arremanga a tu lado: «Esto en casa no pasaba».",
+        "el_heredero": "«Con tu padre esto no pasaba», te grita uno de los veteranos."
+      },
+      "paso": "que_haces"
+    },
+    "en_tierra": {
+      "texto": "Tu tripulación ha salido a buscarte. Cuando por fin te encuentra, nadie sonríe: tienen hambre, están cansados y te echan la culpa. Los ánimos se caldean y se dividen en dos facciones opuestas.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Alguien murmura que todo es culpa de tu maldición.",
+        "el_conformista": "«Con lo bien que estábamos», piensas.",
+        "el_nativo": "Uno de ellos se burla de tus adornos kalinago, y otros le ríen la gracia.",
+        "el_fuerte": "Ninguno se atreve a ponerse a menos de un brazo de ti.",
+        "el_navegante": "Alguno pregunta en voz baja quién llevará el timón si tú faltas.",
+        "el_superviviente": "Has visto suficientes peleas para saber que esta va en serio.",
+        "el_influyente": "Los dos bandos te miran de reojo: aún les importa lo que digas.",
+        "el_afortunado": "Una botella vuela por los aires y pasa rozándote la oreja.",
+        "el_contable": "Cuentas cuántos hay en cada bando. Sale a empate.",
+        "el_hermano": "Tu hermano se arremanga a tu lado: «Esto en casa no pasaba».",
+        "el_heredero": "«Con tu padre esto no pasaba», te grita uno de los veteranos."
+      },
+      "paso": "que_haces"
+    },
+    "que_haces": {
+      "opciones": [
+        {
+          "texto": "Ir a por el cabecilla (chequeo de Fuerza; si fallas, −4 de vida)",
+          "paso": "fuerza"
+        },
+        {
+          "texto": "Hablar con los amotinados (chequeo de Ingenio)",
+          "paso": "ingenio"
+        },
+        {
+          "texto": "Repartir 50 monedas de oro entre todos",
+          "requiere": {
+            "oro": 50
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -50
+            }
+          ],
+          "paso": "reparto"
+        },
+        {
+          "texto": "Observar sin hacer nada",
+          "paso": "desenlace"
+        }
+      ]
+    },
+    "reparto": {
+      "texto": "Las monedas pasan de mano en mano y las caras largas se ablandan. De pronto, nadie recuerda por qué discutía."
+    },
+    "fuerza": {
+      "chequeo": {
+        "caracteristica": "fuerza",
+        "alEntrar": true,
+        "exito": {
+          "texto": "De un empujón mandas al cabecilla rodando entre los suyos. Más de uno se lo piensa dos veces.",
+          "bonoAlDado": 1,
+          "paso": "desenlace"
+        },
+        "fallo": {
+          "texto": "El cabecilla pega más fuerte de lo que parecía. Te levantas como puedes.",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": -4
+            }
+          ],
+          "muerte": "El cabecilla no se detiene cuando caes. Tu barco ya tiene otro capitán.",
+          "paso": "desenlace"
+        }
+      }
+    },
+    "ingenio": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "sumaAlDado": true,
+        "exito": {
+          "texto": "Eliges bien las palabras. Algunos bajan las armas.",
+          "paso": "desenlace"
+        },
+        "fallo": {
+          "texto": "Cada frase lo empeora. Alguien te tira una bota a la cabeza.",
+          "paso": "desenlace"
+        }
+      }
+    },
+    "desenlace": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Cómo acabará todo esto?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Te pasan por la quilla. Cuando por fin te sacan del agua, apenas respiras.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "operacion": "fijar",
+                "cantidad": 1
+              }
+            ],
+            "evento": "arrestado",
+            "empezarEn": "entrega_de_la_tripulacion"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "El motín se vuelve violento y caótico. La facción contraria se te echa encima y no puedes con todos.",
+            "efectos": [
+              {
+                "tipo": "vida",
+                "operacion": "mitad"
+              }
+            ],
+            "evento": "arrestado",
+            "empezarEn": "entrega_de_la_tripulacion"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "La situación se va de control y, aunque tu bando gana el combate, lo hace a un alto precio.",
+            "paso": "bajas"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Tras horas de gritos, las dos facciones llegan a un acuerdo. De momento..."
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Los indecisos se ponen de tu parte y el motín se deshace solo. Las cosas están mejor de lo que estaban.",
+            "paso": "celebrarlo"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "texto": "Contra todo pronóstico, las dos facciones hacen las paces. Tu nombre se convierte en sinónimo de unidad y respeto entre la tripulación.",
+            "paso": "respeto"
+          }
+        ]
+      }
+    },
+    "bajas": {
+      "siTiene": {
+        "id": "tripulacion_hasta:10",
+        "si": {
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": "-1d6"
+            }
+          ],
+          "evento": "dano_en_la_bodega"
+        },
+        "no": {
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": "-2d6"
+            }
+          ],
+          "evento": "dano_en_la_bodega"
+        }
+      }
+    },
+    "respeto": {
+      "siTiene": {
+        "id": "bandera:motin_apaciguado",
+        "si": {
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "se_habla_de_tu_mando"
+            }
+          ],
+          "paso": "cabecilla_solo"
+        },
+        "no": {
+          "efectos": [
+            {
+              "tipo": "fama",
+              "cantidad": 1,
+              "motivo": "Por unir a una tripulación amotinada"
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "motin_apaciguado",
+              "oculta": true
+            }
+          ],
+          "paso": "cabecilla_solo"
+        }
+      }
+    },
+    "celebrarlo": {
+      "segun": {
+        "barco": {
+          "paso": "fiesta"
+        },
+        "puerto": {
+          "paso": "cabecilla"
+        },
+        "otro": {
+          "paso": "cabecilla"
+        }
+      }
+    },
+    "fiesta": {
+      "texto": "Alguien saca un barril de ron y todos te miran.",
+      "opciones": [
+        {
+          "texto": "Celebrarlo con una fiesta",
+          "llamar": "fiesta",
+          "paso": "cabecilla"
+        },
+        {
+          "texto": "Dejar el ron para otro día",
+          "paso": "cabecilla"
+        }
+      ]
+    },
+    "cabecilla": {
+      "texto": "Queda el cabecilla. Te lo traen con las manos atadas, y todos esperan a ver qué haces.",
+      "segun": {
+        "barco": {
+          "paso": "cabecilla_a_bordo"
+        },
+        "puerto": {
+          "paso": "cabecilla_en_tierra"
+        },
+        "otro": {
+          "paso": "cabecilla_en_tierra"
+        }
+      }
+    },
+    "cabecilla_solo": {
+      "texto": "Solo el cabecilla sigue en sus trece. Te lo traen con las manos atadas, y todos esperan a ver qué haces.",
+      "segun": {
+        "barco": {
+          "paso": "cabecilla_a_bordo"
+        },
+        "puerto": {
+          "paso": "cabecilla_en_tierra"
+        },
+        "otro": {
+          "paso": "cabecilla_en_tierra"
+        }
+      }
+    },
+    "cabecilla_a_bordo": {
+      "opciones": [
+        {
+          "texto": "Perdonarle",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "se_habla_de_tu_clemencia"
+            }
+          ],
+          "paso": "perdon"
+        },
+        {
+          "texto": "Arrojarlo por la borda (−1 de tripulación)",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": -1
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "escarmiento_del_cabecilla",
+              "oculta": true
+            }
+          ],
+          "paso": "borda"
+        }
+      ]
+    },
+    "cabecilla_en_tierra": {
+      "opciones": [
+        {
+          "texto": "Perdonarle",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "se_habla_de_tu_clemencia"
+            }
+          ],
+          "paso": "perdon"
+        },
+        {
+          "texto": "Abandonarlo aquí a su suerte (−1 de tripulación)",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": -1
+            },
+            {
+              "tipo": "bandera",
+              "bandera": "escarmiento_del_cabecilla",
+              "oculta": true
+            }
+          ],
+          "paso": "abandono"
+        }
+      ]
+    },
+    "perdon": {
+      "texto": "Le cortas las cuerdas. Nadie dice nada, pero un gesto así se cuenta en los puertos."
+    },
+    "borda": {
+      "texto": "Se oye un chapuzón y, después, silencio. Nadie tiene ganas de ser el siguiente."
+    },
+    "abandono": {
+      "texto": "Os marcháis sin él. Nadie mira atrás, y nadie tiene ganas de ser el siguiente."
+    }
+  }
+}

@@ -80,11 +80,10 @@ describe('audiencia con el capitán pirata (E045)', () => {
       expect(r.estado.jugador).toEqual(estadoEn('guarida').jugador);
     });
 
-    it('fallas: te entregan (arrestado, E023, aún pendiente)', () => {
-      let r = hacerChequeo(audiencia(estadoEn('guarida'), 1).estado, new Dados(1), { dadoTrucado: 6 });
-      const pendientes = [...r.pendientes];
-      for (let i = 0; i < 5 && !r.terminado; i++) { r = continuarEvento(r.estado, new Dados(1)); pendientes.push(...r.pendientes); }
-      expect(pendientes).toContain('arrestado');
+    it('fallas: te entregan (arrestado, E023, con la entrada de los piratas)', () => {
+      const r = continuarEvento(hacerChequeo(audiencia(estadoEn('guarida'), 1).estado, new Dados(1), { dadoTrucado: 6 }).estado, new Dados(1));
+      expect(vistaDelEvento(r.estado)!.titulo).toBe('¡Arrestado!');
+      expect(JSON.stringify(vistaDelEvento(r.estado))).toContain('Los piratas han echado cuentas');
     });
   });
 

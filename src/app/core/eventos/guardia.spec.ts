@@ -116,13 +116,13 @@ describe('el guardia (E057)', () => {
     expect(continuarEvento(r.estado, new Dados(1))).toMatchObject({ terminado: true, pendientes: [] });
   });
 
-  it('si pierdes, te quedas con 1 PV y te llevan preso (Arrestado, todavía pendiente)', () => {
+  it('si pierdes, te quedas con 1 PV y te llevan preso (Arrestado, E023)', () => {
     const r = cerrarCombateDelEvento(acabarElCombate(enCombate(), 'derrota'), new Dados(5));
 
     expect(r.estado.jugador.vida).toBe(1);
     expect(r.estado.mundo.finPartida).toBeFalsy();
     expect(vistaDelEvento(r.estado)!.lectura!.texto).toContain('te llevan preso');
-    expect(continuarEvento(r.estado, new Dados(1))).toMatchObject({ terminado: true, pendientes: ['arrestado'] });
+    expect(vistaDelEvento(continuarEvento(r.estado, new Dados(1)).estado)!.titulo).toBe('¡Arrestado!');
   });
 
   it('con patente de corso: puedes enseñársela; hace la vista gorda, pero se la queda (29-nov)', () => {
@@ -140,6 +140,41 @@ describe('el guardia (E057)', () => {
   it('sin patente, no sale esa opción', () => {
     const soborno = tirarDadosDelEvento(lanzarEventos(estadoCon(50), ['guardia'], new Dados(1)).estado, new Dados(1), { resultadoTrucado: 3 });
     expect(vistaDelEvento(soborno.estado)!.opciones!.map(o => o.texto)).toEqual(['Pagar el soborno (15 monedas de oro)', 'Darle palique (chequeo de Ingenio)', 'No pagar y enfrentarte a él']);
+  });
+
+  /** Sale el guardia con un diplomático en el grupo y pide dado × 5. */
+  function conDiplomatico(dado: number, condiciones: { id: string }[] = []): Estado {
+    const base = estadoCon(50);
+    const diplomatico = { id: 'diplomatico_1', tipo: 'diplomatico', nombre: 'Don Cosme', ataque: 1, resistencia: 8, resistenciaMaxima: 8, habilidades: ['diplomacia'] };
+    const e = { ...base, jugador: { ...base.jugador, condiciones, seguidores: [diplomatico] } };
+    const salido = lanzarEventos(e, ['guardia'], new Dados(1)).estado;
+    return tirarDadosDelEvento(salido, new Dados(1), { resultadoTrucado: dado }).estado;
+  }
+  function regatear(estado: Estado, dado: number) {
+    const dados = new Dados(1);
+    ponerTrampaOculta(dados, dado);
+    return elegirOpcion(estado, 0, dados).estado;
+  }
+  const textos = (estado: Estado) => vistaDelEvento(estado)!.opciones!.map(o => o.texto);
+
+  it('con un diplomático: sale su nombre y negocia, −1d6 al soborno, una vez por guardia (18-dic)', () => {
+    const e = conDiplomatico(4);
+    expect(vistaDelEvento(e)!.texto).toContain('Don Cosme');
+    expect(textos(e)[0]).toBe('Que Don Cosme negocie el precio (−1d6 monedas de oro)');
+
+    const rebajado = regatear(e, 6);
+    expect(textos(rebajado)).toEqual(['Pagar el soborno (14 monedas de oro)', 'Darle palique (chequeo de Ingenio)', 'No pagar y enfrentarte a él']);
+    expect(elegirOpcion(rebajado, 0, new Dados(1)).estado.jugador.oro).toBe(36);
+  });
+
+  it('por mucho que rebaje, el guardia se lleva al menos 1 moneda', () => {
+    expect(textos(regatear(conDiplomatico(1), 6))[0]).toBe('Pagar el soborno (1 moneda de oro)');
+  });
+
+  it('diplomático y patente a la vez: salen los dos, y tras negociar la patente sigue ahí', () => {
+    const e = conDiplomatico(3, [{ id: 'patente_de_corso' }]);
+    expect(textos(e)).toHaveLength(5);
+    expect(textos(regatear(e, 2))).toEqual(['Enseñarle tu patente de corso (te la quitará)', 'Pagar el soborno (13 monedas de oro)', 'Darle palique (chequeo de Ingenio)', 'No pagar y enfrentarte a él']);
   });
 
   /** "Darle palique": el chequeo de Ingenio se hace al elegirlo, con este dado. */

@@ -72,7 +72,7 @@ describe('borracho (E077)', () => {
     // El traspié (Fuerza), fallado: −2 de vida, y en la misma pantalla el de Ingenio.
     r = chequeo(r, 6);
     expect(vista(r)).toMatchObject({ modo: 'chequeo', chequeo: { caracteristica: 'ingenio' } });
-    expect(vista(r).anteriores[0].texto).toContain('pierdes 2 puntos de vida');
+    expect(vista(r).anteriores[0].texto).toContain('un par de buenos golpes');
     expect(vista(r).anteriores[0].chequeo!.superado).toBe(false);
     expect(r.estado.jugador.vida).toBe(8);
 
@@ -91,7 +91,7 @@ describe('borracho (E077)', () => {
       motivo: 'vida',
       causa: { tipo: 'evento', evento: 'borracho', texto: expect.stringContaining('te abres la cabeza contra un barril') },
     });
-    expect(vista(r)).toMatchObject({ modo: 'muerte', texto: expect.stringContaining('pierdes 2 puntos de vida') });
+    expect(vista(r)).toMatchObject({ modo: 'muerte', texto: expect.stringContaining('un par de buenos golpes') });
     expect(vista(r).lectura!.chequeo!.superado).toBe(false);
   });
 
@@ -154,7 +154,7 @@ describe('borracho (E077)', () => {
 
         const arrestado = tirarDadosDelEvento(r.estado, dadosTrucados([1]));
         expect(vista(arrestado).lectura!.texto).toContain('Te arrestan');
-        expect(continuar(arrestado)).toMatchObject({ terminado: true, pendientes: ['arrestado'] });
+        expect(vista(continuar(arrestado)).titulo).toBe('¡Arrestado!');
       }
     });
 

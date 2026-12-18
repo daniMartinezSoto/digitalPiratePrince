@@ -128,8 +128,8 @@ describe('audiencia con el gobernador (E042)', () => {
   });
 
   describe('seguir con la audiencia', () => {
-    it('1: le pareces un insolente; 1d6 oculto: 1-3 arrestado (E023, aún pendiente) · 4-6 te despacha con 2d6x2 de oro', () => {
-      expect(hastaElFinal(elegir(empezar(estadoEn('puerto')), 0, [1, 3])).pendientes).toContain('arrestado');
+    it('1: le pareces un insolente; 1d6 oculto: 1-3 arrestado (E023) · 4-6 te despacha con 2d6x2 de oro', () => {
+      expect(vista(hastaElFinal(elegir(empezar(estadoEn('puerto')), 0, [1, 3])).r).titulo).toBe('¡Arrestado!');
       const despachado = elegir(empezar(estadoEn('puerto')), 0, [1, 4]);
       expect(despachado.estado.jugador.oro).toBeGreaterThanOrEqual(104);
       expect(despachado.estado.jugador.oro).toBeLessThanOrEqual(124);
@@ -259,7 +259,9 @@ describe('audiencia con el gobernador (E042)', () => {
     });
 
     it('3 sin seguidores: te arrestan', () => {
-      expect(hastaElFinal(secuestrar(empezar(estadoEn('puerto')), 1, 6, 3)).pendientes).toContain('arrestado');
+      const { r } = hastaElFinal(secuestrar(empezar(estadoEn('puerto')), 1, 6, 3));
+      expect(vista(r).titulo).toBe('¡Arrestado!');
+      expect(tieneCondicion(r.estado.jugador, 'secuestro_frustrado')).toBe(true); // −1 en el juicio
     });
   });
 });

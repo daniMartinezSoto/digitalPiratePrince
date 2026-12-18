@@ -3,6 +3,8 @@ import type { Caracteristica } from '../chequeos/chequeo';
 import type { EnemigoPedido, OpcionesDeCombate } from '../combate/combate';
 import type { EfectoDefinicion } from '../tablas/efecto';
 import type { Direccion } from '../mapa/hexagonos';
+import type { PasoDePrision } from '../prision/prision';
+import type { ResultadoDeGuarida } from '../guarida/explorada';
 
 // FORMATO DE UN EVENTO (Sprint 10, paso 1). Cada evento vive en su propio archivo,
 // data/eventos/<id>.json, y se carga en core/eventos/cargar-eventos.ts.
@@ -95,6 +97,15 @@ export interface Rama {
   // true = si este evento se juega DENTRO de un local (la taberna), la visita se acaba al volver a él:
   // te echan a patadas, se te lleva la guardia (beber y bailar, 30-nov).
   cerrarLocal?: true;
+
+  // La cárcel (E023, 18-dic; qué hace cada uno, en core/prision/prision.ts): "encarcelar", "condenar"... Se aplica después
+  // de los efectos. "encarcelar" cierra además los eventos que esperaban debajo (te sacan de la taberna, del palacio...).
+  // En los textos, {puerto} es el puerto de la cárcel y {dias}, el día de prisión.
+  prision?: PasoDePrision;
+
+  // Qué pasa con la casilla de una guarida pirata al explorarla (E038, 18-dic): "neutral", "abandonada", "hostil" o
+  // "bloqueada" (core/guarida/explorada.ts). Se aplica después de los efectos.
+  guarida?: ResultadoDeGuarida;
 
   // Suma al dado de TODAS las tiradas que queden en este evento (14-dic). La carta de la hija del gobernador
   // (E044): +1 mientras dure la conversación. Se acumula con el de los chequeos con "sumaAlDado".
@@ -293,6 +304,10 @@ export interface TiradaDeEvento {
   // {cantidad} (el soborno del guardia: "1d6" con 5 = 5 a 30 monedas). Así se ve rodar el dado.
   guardarCantidad?: number;
 
+  // La tirada se RESTA de la cantidad del evento, que nunca baja de 1 (18-dic). El diplomático regatea con el
+  // guardia (E057): el soborno ya se ha tirado y él lo rebaja 1d6.
+  restarCantidad?: true;
+
   // true = se tira sola al llegar a este paso, sin botón ni dados a la vista: se ve directamente lo que
   // toca (la fiesta, E007: después, 1d6 y con 5-6 aparece el borracho; decidido por el autor el 26-nov).
   // El "boton" se escribe igual (lo pide el revisor y lo usa la pantalla de pruebas si hiciera falta).
@@ -430,6 +445,10 @@ export interface Evento {
   // cada uno con su tirada. Para las llegadas de las condiciones acumulables.
   juntarRepetidos?: boolean;
 
+  // Otros pasos por los que se puede entrar desde otro evento ("empezarEn"), si no se llega a ellos desde "inicio"
+  // (18-dic: "arrestado" empieza distinto si te entregan unos piratas).
+  entradas?: string[];
+
   // Los pasos, por su nombre. Tiene que haber uno llamado "inicio".
   pasos: Record<string, Paso>;
 
@@ -469,3 +488,17 @@ export const PREFIJO_MARCA = 'marca:';
 // "algun_seguidor" en siTiene (14-dic): llevas algún seguidor, el que sea (también un inseparable o el hermano: pueden
 // morir aunque no puedan marcharse). El secuestro del gobernador (E042): muere uno al azar; sin ninguno, te atrapan a ti.
 export const ALGUN_SEGUIDOR = 'algun_seguidor';
+// La cárcel (E023, 18-dic), en siTiene: "dias_preso:4" = hoy es tu cuarto día; y si es una prisión de baja seguridad.
+export const PREFIJO_DIAS_PRESO = 'dias_preso:';
+export const PRISION_DE_BAJA_SEGURIDAD = 'prision_de_baja_seguridad';
+// Y si hay algo tuyo en el almacén de la prisión (la huida).
+export const COSAS_CONFISCADAS = 'cosas_confiscadas';
+// En siTiene (18-dic): la tripulación ya está al máximo. La huida de la cárcel: el motín se esconde si no da nada.
+export const TRIPULACION_COMPLETA = 'tripulacion_completa';
+// "tripulacion_hasta:10" en siTiene (18-dic): te quedan 10 marineros o menos. El motín (E019, 3) quita menos: un ajuste de
+// dificultad que no se le dice al jugador.
+export const PREFIJO_TRIPULACION_HASTA = 'tripulacion_hasta:';
+// "fama_minima:6" en siTiene (18-dic): tienes 6 de fama o más. Y "guarida_en_el_mapa": aquí hay una guarida apuntada en el
+// mapa (E038: si no entras, sigue ahí; una de un evento al azar se olvida).
+export const PREFIJO_FAMA_MINIMA = 'fama_minima:';
+export const GUARIDA_EN_EL_MAPA = 'guarida_en_el_mapa';

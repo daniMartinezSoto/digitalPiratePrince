@@ -117,7 +117,8 @@
         },
         "fallo": {
           "texto": "Por más que tiras, la cuerda no cede. Al amanecer te descuelgan... para entregarte a las autoridades a cambio de unas monedas.",
-          "evento": "arrestado"
+          "evento": "arrestado",
+          "empezarEn": "piratas"
         }
       }
     },

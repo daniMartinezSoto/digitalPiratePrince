@@ -282,9 +282,8 @@
           {
             "min": 4,
             "max": 4,
-            "resumen": "Te lleva hasta una guarida pirata",
-            "texto": "Te lleva hasta una guarida pirata escondida.",
-            "evento": "guarida_pirata"
+            "resumen": "Te lleva hasta una entrada escondida",
+            "paso": "a_la_guarida"
           },
           {
             "min": 5,
@@ -301,6 +300,22 @@
             "evento": "fruta_misteriosa"
           }
         ]
+      }
+    },
+    "a_la_guarida": {
+      "siTiene": {
+        "id": [
+          "en_curso:ruinas",
+          "en_curso:islote"
+        ],
+        "si": {
+          "texto": "Te lleva hasta la entrada de una cueva.",
+          "evento": "cueva"
+        },
+        "no": {
+          "texto": "Te lleva hasta una guarida pirata escondida.",
+          "evento": "guarida_pirata"
+        }
       }
     },
     "idolo": {

@@ -1,0 +1,15 @@
+{
+  "id": "marineros_por_tu_mando",
+  "titulo": "Se habla de tu mando",
+  "pasos": {
+    "inicio": {
+      "texto": "En el puerto se cuenta cómo uniste a una tripulación amotinada: algunos marineros quieren navegar contigo.",
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": "2d6"
+        }
+      ]
+    }
+  }
+}

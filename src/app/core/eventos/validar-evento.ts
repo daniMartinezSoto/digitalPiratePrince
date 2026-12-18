@@ -12,7 +12,9 @@ import { LUGARES } from '../turno/lugar';
 import { TIPOS_DE_MARCA } from '../estado/mundo';
 import { TIENDAS } from '../tiendas/cargar-tiendas';
 import sobrenombresJson from '../../data/personaje/sobrenombres.json';
-import { ALGUN_SEGUIDOR, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
+import { PASOS_DE_PRISION } from '../prision/prision';
+import { RESULTADOS_DE_GUARIDA } from '../guarida/explorada';
+import { ALGUN_SEGUIDOR, COSAS_CONFISCADAS, TRIPULACION_COMPLETA, GUARIDA_EN_EL_MAPA, PREFIJO_DIAS_PRESO, PREFIJO_FAMA_MINIMA, PREFIJO_TRIPULACION_HASTA, PRISION_DE_BAJA_SEGURIDAD, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, REQUISITOS, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPOS_DE_LOCAL, VENTAJAS_DE_TIRADA, type Evento } from './evento';
 
 // REVISOR DE EVENTOS (Sprint 10, paso 1). Revisa lo que se escribe en data/eventos/ y devuelve
 // los errores en castellano, todos a la vez. Lista vacía = está bien. No lanza errores.
@@ -33,8 +35,8 @@ import { ALGUN_SEGUIDOR, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PRE
 const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 const FORMATO_LIBRO = /^E\d{3}$/;
 
-const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'maxVeces', 'juntarRepetidos', 'pasos', 'libro', 'muerte'];
-const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla', 'bonoAlDado'];
+const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'maxVeces', 'juntarRepetidos', 'entradas', 'pasos', 'libro', 'muerte'];
+const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla', 'bonoAlDado', 'prision', 'guarida'];
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
 const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene', 'local', 'tienda', 'elegirDireccion'];
@@ -42,7 +44,7 @@ const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'image
 const LUGARES_DE_SEGUN = ['barco', 'puerto', 'otro'];
 const MARCA_DE_CANTIDAD = `{${CANTIDAD_DEL_EVENTO}}`;
 const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa', 'cerrarLocal'];
-const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'oculta', 'alEntrar', 'sinAmuletoDelDestino', 'eligeEntreDosCon', 'filas'];
+const CAMPOS_TIRADA = ['dado', 'boton', 'modificador', 'idTirada', 'siSaleMenosDe1', 'guardarCantidad', 'restarCantidad', 'oculta', 'alEntrar', 'sinAmuletoDelDestino', 'eligeEntreDosCon', 'filas'];
 const CAMPOS_FILA = ['min', 'max', 'resumen', 'volverATirar', 'saltarSiTiene', 'salvaSi', 'soloNatural', ...CAMPOS_RAMA];
 const CAMPOS_CHEQUEO = ['caracteristica', 'boton', 'modificador', 'alEntrar', 'sumaAlDado', 'exito', 'fallo'];
 const CAMPOS_COMBATE = ['enemigos', 'encuentro', 'boton', 'botonDelEncuentro', 'puedeHuir', 'noMortal', 'sorpresa', 'victoria', 'huida', 'derrota'];
@@ -136,9 +138,15 @@ export function validarEvento(evento: Evento): string[] {
     errores.push(...validarPaso(paso, donde, contexto));
   }
 
+  // "entradas": pasos que existen, por los que entran otros eventos con "empezarEn".
+  const entradas = Array.isArray(e['entradas']) ? e['entradas'] : [];
+  if (e['entradas'] !== undefined && (entradas.length === 0 || !entradas.every(p => typeof p === 'string' && p !== PASO_INICIAL && p in pasos))) {
+    errores.push(`${nombre}: "entradas" debe ser una lista de pasos de este evento (sin "${PASO_INICIAL}").`);
+  }
+
   // Pasos a los que nunca se llega: casi siempre, un salto mal escrito.
   if (PASO_INICIAL in pasos) {
-    const alcanzables = pasosAlcanzables(pasos as Record<string, unknown>);
+    const alcanzables = pasosAlcanzables(pasos as Record<string, unknown>, entradas as string[]);
     for (const nombreDelPaso of Object.keys(pasos)) {
       if (!alcanzables.has(nombreDelPaso)) {
         errores.push(`${nombre}, paso "${nombreDelPaso}": no se llega a él desde "${PASO_INICIAL}" (¿falta un "paso" que lleve aquí?).`);
@@ -283,9 +291,15 @@ function validarSiTiene(siTiene: unknown, donde: string, contexto: Contexto): st
   }
   const errores: string[] = [...camposQueSobran(siTiene, ['id', 'si', 'no'], donde)];
   for (const id of ids) {
-    if (id === SIN_SITIO_PARA_ISLA || id === SITIO_LIBRE_AQUI || id === ALGUN_SEGUIDOR) continue;
+    if (id === SIN_SITIO_PARA_ISLA || id === SITIO_LIBRE_AQUI || id === ALGUN_SEGUIDOR || id === PRISION_DE_BAJA_SEGURIDAD || id === COSAS_CONFISCADAS || id === GUARIDA_EN_EL_MAPA || id === TRIPULACION_COMPLETA) continue;
     if (id.startsWith(PREFIJO_BANDERA)) {
       if (!/^[a-z0-9_]+$/.test(id.slice(PREFIJO_BANDERA.length))) errores.push(`${donde}: "${id}" debe ser "bandera:" y el nombre de la bandera en minúsculas con guiones bajos.`);
+    } else if (id.startsWith(PREFIJO_DIAS_PRESO)) {
+      if (!/^[1-9][0-9]*$/.test(id.slice(PREFIJO_DIAS_PRESO.length))) errores.push(`${donde}: "${id}" debe ser "dias_preso:" y un número de días.`);
+    } else if (id.startsWith(PREFIJO_FAMA_MINIMA)) {
+      if (!/^[1-9][0-9]*$/.test(id.slice(PREFIJO_FAMA_MINIMA.length))) errores.push(`${donde}: "${id}" debe ser "fama_minima:" y un número.`);
+    } else if (id.startsWith(PREFIJO_TRIPULACION_HASTA)) {
+      if (!/^[1-9][0-9]*$/.test(id.slice(PREFIJO_TRIPULACION_HASTA.length))) errores.push(`${donde}: "${id}" debe ser "tripulacion_hasta:" y un número.`);
     } else if (id.startsWith(PREFIJO_AGOTADO)) {
       if (!/^[a-z][a-z0-9_]*$/.test(id.slice(PREFIJO_AGOTADO.length))) errores.push(`${donde}: "${id}" debe ser "agotado:" y el id de un evento.`);
     } else if (id.startsWith(PREFIJO_EN_CURSO)) {
@@ -355,6 +369,12 @@ function validarRama(rama: Objeto, donde: string, contexto: Contexto, conCampos:
   }
   if (rama['echarDeLaCasilla'] !== undefined && rama['echarDeLaCasilla'] !== true) {
     errores.push(`${donde}: "echarDeLaCasilla" solo puede ser true (si no hace falta, no lo pongas).`);
+  }
+  if (rama['prision'] !== undefined && !(PASOS_DE_PRISION as readonly unknown[]).includes(rama['prision'])) {
+    errores.push(`${donde}: "prision" debe ser una de: ${PASOS_DE_PRISION.join(', ')}.`);
+  }
+  if (rama['guarida'] !== undefined && !(RESULTADOS_DE_GUARIDA as readonly unknown[]).includes(rama['guarida'])) {
+    errores.push(`${donde}: "guarida" debe ser una de: ${RESULTADOS_DE_GUARIDA.join(', ')}.`);
   }
   if (rama['cerrarLocal'] !== undefined && rama['cerrarLocal'] !== true) {
     errores.push(`${donde}: "cerrarLocal" solo puede ser true (si no hace falta, no lo pongas).`);
@@ -496,6 +516,11 @@ function validarTirada(tirada: unknown, donde: string, contexto: Contexto): stri
   }
   if (tirada['guardarCantidad'] !== undefined && !(Number.isInteger(tirada['guardarCantidad']) && (tirada['guardarCantidad'] as number) >= 1)) {
     errores.push(`${donde}: "guardarCantidad" es el número por el que se multiplica el total (1 o más).`);
+  }
+  if (tirada['restarCantidad'] !== undefined) {
+    if (tirada['restarCantidad'] !== true) errores.push(`${donde}: "restarCantidad" solo puede ser true.`);
+    if (tirada['guardarCantidad'] !== undefined) errores.push(`${donde}: una tirada no puede fijar la cantidad ("guardarCantidad") y restarla ("restarCantidad") a la vez.`);
+    if (!contexto.tieneCantidad) errores.push(`${donde}: "restarCantidad" rebaja la cantidad del evento, pero ningún paso la tira.`);
   }
   if (tirada['sinAmuletoDelDestino'] !== undefined && tirada['sinAmuletoDelDestino'] !== true) {
     errores.push(`${donde}: "sinAmuletoDelDestino" solo puede ser true.`);
@@ -721,9 +746,9 @@ function validarSalida(salida: unknown, donde: string, contexto: Contexto, oblig
 // ---------------------------------------------------------------------------
 
 /** Los pasos a los que se puede llegar desde "inicio", siguiendo todos los "paso" que hay dentro. */
-function pasosAlcanzables(pasos: Record<string, unknown>): Set<string> {
+function pasosAlcanzables(pasos: Record<string, unknown>, entradas: readonly string[] = []): Set<string> {
   const alcanzables = new Set<string>();
-  const pendientes = [PASO_INICIAL];
+  const pendientes = [PASO_INICIAL, ...entradas];
   while (pendientes.length > 0) {
     const actual = pendientes.pop()!;
     if (alcanzables.has(actual) || !(actual in pasos)) continue;

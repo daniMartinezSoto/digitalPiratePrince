@@ -80,7 +80,7 @@
           {
             "min": 6,
             "max": 6,
-            "texto": "Maleficio de la muerte: pierdes todos tus puntos de vida menos 1.",
+            "texto": "Maleficio de la muerte: un frío helado te deja a un suspiro de la tumba.",
             "efectos": [
               {
                 "tipo": "vida",

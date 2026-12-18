@@ -149,7 +149,10 @@ export function casillasMarcadas(estado: Estado): { bloqueadas: Coordenada[]; of
   const ya = (lista: Coordenada[], c: Coordenada) => lista.some(x => x.col === c.col && x.fila === c.fila);
   for (const m of estado.mundo.marcas) {
     const c = { col: m.col, fila: m.fila };
-    if (m.tipo === 'casilla_bloqueada' && !ya(bloqueadas, c)) bloqueadas.push(c);
+    // Una guarida que no quiere volver a verte lleva la X de las aldeas ofendidas, no la roca (18-dic).
+    const guarida = rasgoEn(estado, c) === 'guarida_pirata';
+    if (m.tipo === 'casilla_bloqueada' && guarida && !ya(ofendidas, c)) ofendidas.push(c);
+    if (m.tipo === 'casilla_bloqueada' && !guarida && !ya(bloqueadas, c)) bloqueadas.push(c);
     if ((m.tipo === 'echado_de_la_aldea' || m.tipo === 'audiencia_vetada') && aldeaOfendida(estado, c) && !ya(ofendidas, c)) ofendidas.push(c);
     if (m.tipo === 'evento' && m.icono !== undefined) {
       conDibujo.push({ ...c, icono: m.icono, ...(m.condicion !== undefined ? { condicion: m.condicion } : {}), ...(m.evento !== undefined ? { evento: m.evento } : {}) });

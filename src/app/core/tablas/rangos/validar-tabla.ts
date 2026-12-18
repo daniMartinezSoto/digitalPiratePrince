@@ -174,6 +174,12 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
         ...(e['evento'] === undefined || (typeof e['evento'] === 'string' && FORMATO_ID.test(e['evento'])) ? [] : [`${donde}: el "evento" de "crear_isla" debe ser un id.`]),
       ];
     case 'bandera':
+      return [
+        ...soloEstosCampos(e, ['bandera', 'oculta'], donde),
+        ...validarIdBandera(e['bandera'], donde),
+        ...(e['oculta'] === undefined || e['oculta'] === true ? [] : [`${donde}: "oculta" solo puede ser true.`]),
+      ];
+    case 'quitar_bandera':
       return [...soloEstosCampos(e, ['bandera'], donde), ...validarIdBandera(e['bandera'], donde)];
     case 'amigo_de_la_aldea':
     case 'hospitalidad':

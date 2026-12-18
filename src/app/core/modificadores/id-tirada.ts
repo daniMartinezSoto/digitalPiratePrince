@@ -26,6 +26,7 @@ export const IDS_TIRADA = [
   'rocas', // el paso rocoso (E012): navegante y cartógrafo, +1 cada uno (decidido por el autor el 26-nov)
   'perdidos', // perdidos en la niebla (E013): el cartógrafo, +1
   'negociar_piratas', // negociar con los piratas que entierran un tesoro (E074, 11-dic): +1 por cada punto de fama
+  'juicio', // el juicio al ser arrestado (E023, 18-dic): el diplomático, +2; tras intentar secuestrar a un gobernador, −1
 ] as const;
 
 export type IdTirada = (typeof IDS_TIRADA)[number];

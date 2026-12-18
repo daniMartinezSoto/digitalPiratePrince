@@ -232,6 +232,20 @@
     "alLlegar": { "lugar": "puerto", "evento": "marineros_en_el_puerto" }
   },
   {
+    "id": "se_habla_de_tu_mando",
+    "nombre": "Se habla de tu mando",
+    "descripcion": "Uniste a una tripulación amotinada. Al llegar a un puerto, 2d6 marineros querrán navegar contigo.",
+    "categoria": "otra",
+    "alLlegar": { "lugar": "puerto", "evento": "marineros_por_tu_mando" }
+  },
+  {
+    "id": "se_habla_de_tu_clemencia",
+    "nombre": "Se habla de tu clemencia",
+    "descripcion": "Perdonaste al cabecilla de un motín. Al llegar a un puerto, 1d6 marineros querrán navegar contigo.",
+    "categoria": "otra",
+    "alLlegar": { "lugar": "puerto", "evento": "marineros_por_tu_clemencia" }
+  },
+  {
     "id": "poder_de_la_amistad",
     "imagen": "iconosCondiciones/carta.svg",
     "nombre": "El poder de la amistad",
@@ -304,6 +318,16 @@
     "seGastaAlUsar": true,
     "modificadores": {
       "audiencia_puerto": 2
+    }
+  },
+  {
+    "id": "secuestro_frustrado",
+    "nombre": "Secuestrador frustrado",
+    "descripcion": "Intentaste secuestrar a un gobernador y quiere un castigo ejemplar: −1 en tu juicio. Se gasta al usarlo.",
+    "categoria": "otra",
+    "seGastaAlUsar": true,
+    "modificadores": {
+      "juicio": -1
     }
   },
   {
