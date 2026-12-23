@@ -37,7 +37,7 @@ describe('los puertos principales', () => {
 
 describe('llegar', () => {
   it('a qué cuenta como llegar: tierra, puerto, aldea, naufragio', () => {
-    expect(lugaresDeLlegada({ lugar: 'barco' })).toEqual([]);
+    expect(lugaresDeLlegada({ lugar: 'barco' })).toEqual(['barco']); // subir al barco (22-dic: la ofrenda a Agwé)
     expect(lugaresDeLlegada({ lugar: 'intemperie' })).toEqual(['tierra']);
     expect(lugaresDeLlegada({ lugar: 'puerto' })).toEqual(['tierra', 'puerto']);
     expect(lugaresDeLlegada({ lugar: 'intemperie', rasgo: 'naufragio' })).toEqual(['tierra', 'naufragio']);
@@ -216,6 +216,33 @@ describe('viajar por el mapa', () => {
     expect(r.eventos[0]).toBe('cofre');
     // y la marca se va: solo salta una vez (E035, 27-nov)
     expect(r.estado.mundo.marcas.some(m => m.tipo === 'evento')).toBe(false);
+  });
+
+  it('si salta algo marcado en la casilla, ese día no hay evento del terreno ni barco (22-dic)', () => {
+    const base = estadoCon();
+    const conTesoro: Estado = { ...base, mundo: { ...base.mundo, marcas: [{ col: 6, fila: 1, tipo: 'evento', evento: 'cofre' }] } };
+    const sinMarca: Estado = { ...base, mundo: { ...base.mundo, marcas: [] } };
+    let delTerreno = 0;
+    for (let semilla = 1; semilla <= 200; semilla++) {
+      expect(viajar(conTesoro, c(6, 1), new Dados(semilla)).eventos).toEqual(['cofre']);
+      if (viajar(sinMarca, c(6, 1), new Dados(semilla)).eventos.length > 0) delTerreno++;
+    }
+    expect(delTerreno).toBeGreaterThan(50);
+    // En la zona de barcos, tampoco sale el barco.
+    const zona = mapa.casillas.find(x => x.eventosDeBarco && vecinas(mapa, x).some(v => esAgua(casillaEn(mapa, v.col, v.fila)!.terreno)))!;
+    const desde = vecinas(mapa, zona).find(v => esAgua(casillaEn(mapa, v.col, v.fila)!.terreno))!;
+    const enBarco = en(desde, true);
+    const marcada: Estado = { ...enBarco, mundo: { ...enBarco.mundo, marcas: [{ col: zona.col, fila: zona.fila, tipo: 'evento', evento: 'cofre' }] } };
+    for (let semilla = 1; semilla <= 100; semilla++) expect(viajar(marcada, c(zona.col, zona.fila), new Dados(semilla)).eventos).toEqual(['cofre']);
+  });
+
+  it('una guarida sin explorar con una marca encima: las dos, pero la guarida solo una vez', () => {
+    const guarida = c(18, 2);
+    const desde = en(tierraJuntoA(guarida));
+    const conCofre: Estado = { ...desde, mundo: { ...desde.mundo, marcas: [{ ...guarida, tipo: 'evento', evento: 'cofre' }] } };
+    expect(viajar(conCofre, guarida, new Dados(1)).eventos).toEqual(['cofre', 'guarida_pirata']);
+    const conGuarida: Estado = { ...desde, mundo: { ...desde.mundo, marcas: [{ ...guarida, tipo: 'evento', evento: 'guarida_pirata' }] } };
+    expect(viajar(conGuarida, guarida, new Dados(1)).eventos).toEqual(['guarida_pirata']);
   });
 
   it('una cita (mensaje de la botella): al entrar salta su evento y se quitan la marca y la condición', () => {

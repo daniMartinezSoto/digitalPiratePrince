@@ -1,0 +1,243 @@
+{
+  "id": "cartografo",
+  "titulo": "Cartógrafo",
+  "imagen": "eventos/cartografo.png",
+  "libro": "E079",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "puerto": {
+          "paso": "en_puerto"
+        },
+        "barco": {
+          "paso": "en_tierra"
+        },
+        "otro": {
+          "paso": "en_tierra"
+        }
+      }
+    },
+    "en_puerto": {
+      "texto": "En un rincón de la taberna, alguien de aspecto excéntrico ha extendido sobre la mesa un montón de pergaminos: mapas de costas conocidas… y de otras que no salen en ninguna carta. Los vende a quien sepa apreciarlos.",
+      "paso": "colega"
+    },
+    "en_tierra": {
+      "texto": "Bajo un toldo improvisado, entre pergaminos, alguien de aspecto excéntrico mira la costa con un catalejo y la dibuja sin perder detalle. Lleva consigo mapas de lugares conocidos… y de otros que no salen en ninguna carta.",
+      "paso": "colega"
+    },
+    "colega": {
+      "siTiene": {
+        "id": "cartografo",
+        "si": {
+          "texto": "{seguidor} se pone enseguida a discutir con su colega de oficio sobre la forma de una bahía. Al final se despiden con un apretón de manos, y te deja los mapas a mejor precio.",
+          "paso": "que_haces_con_colega"
+        },
+        "no": {
+          "paso": "que_haces"
+        }
+      }
+    },
+    "que_haces": {
+      "opciones": [
+        {
+          "texto": "Comprarle un mapa (30 monedas de oro)",
+          "requiere": {
+            "oro": 30
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -30
+            }
+          ],
+          "paso": "mapa_comprado"
+        },
+        {
+          "texto": "Intentar que se una a ti (chequeo de Ingenio)",
+          "paso": "convencerlo"
+        },
+        {
+          "texto": "Seguir tu camino",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "que_haces_con_colega": {
+      "opciones": [
+        {
+          "texto": "Comprarle un mapa (20 monedas de oro)",
+          "requiere": {
+            "oro": 20
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -20
+            }
+          ],
+          "paso": "mapa_comprado"
+        },
+        {
+          "texto": "Intentar que se una a ti (chequeo de Ingenio)",
+          "paso": "convencerlo"
+        },
+        {
+          "texto": "Seguir tu camino",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "mapa_comprado": {
+      "texto": "Rebusca entre sus pergaminos y te tiende uno con una sonrisa de complicidad.",
+      "evento": "mapa_misterioso"
+    },
+    "marcharte": {
+      "texto": "Le deseas buena suerte y sigues tu camino. Ni siquiera levanta la vista del pergamino."
+    },
+    "convencerlo": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Te escucha con interés: parece que hace tiempo que tiene ganas de ver mundo.",
+          "paso": "que_dice"
+        },
+        "fallo": {
+          "texto": "«Ahora no, tengo mucho trabajo», responde sin apartar la vista del pergamino. Y no hay manera de sacarle de ahí."
+        }
+      }
+    },
+    "que_dice": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué te contestará?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Te vende un mapa defectuoso",
+            "texto": "No consigues convencerle… pero sí te convence a ti: acabas comprándole un mapa. Más tarde te das cuenta de que no hay por dónde cogerlo: la costa que dibuja no existe.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": -20
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Te ignora",
+            "texto": "Asiente a todo, pero en cuanto acabas vuelve a sus pergaminos como si no hubieras dicho nada."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Se une a ti por 40 de oro",
+            "paso": "por_dinero"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Te regala un mapa",
+            "texto": "No consigues convencerle, pero le caes bien. Antes de despedirse, te regala uno de sus mapas.",
+            "evento": "mapa_misterioso"
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "resumen": "Se une a ti",
+            "paso": "gratis"
+          }
+        ]
+      }
+    },
+    "por_dinero": {
+      "ofreceSeguidor": "cartografo",
+      "texto": "Se llama {seguidor}. Le gusta la idea de ver mundo, pero no trabaja gratis: se unirá a ti si le pagas 40 monedas de oro. Con un cartógrafo en el grupo, podrás pagarle 30 monedas de oro para que te dibuje un mapa misterioso, una vez cada tres días.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti (40 monedas de oro)",
+          "requiere": {
+            "puedeGanarSeguidor": true,
+            "oro": 40
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -40
+            },
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "bienvenido"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien (40 monedas de oro)",
+          "hacerSitio": true,
+          "requiere": {
+            "oro": 40
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -40
+            },
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "bienvenido"
+        },
+        {
+          "texto": "Mejor no",
+          "paso": "sin_el"
+        }
+      ]
+    },
+    "gratis": {
+      "ofreceSeguidor": "cartografo",
+      "texto": "Se llama {seguidor}, y no se lo piensa dos veces: recoge sus pergaminos y se une a ti. Con un cartógrafo en el grupo, podrás pagarle 30 monedas de oro para que te dibuje un mapa misterioso, una vez cada tres días.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "bienvenido"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "bienvenido"
+        },
+        {
+          "texto": "Mejor no",
+          "paso": "sin_el"
+        }
+      ]
+    },
+    "bienvenido": {
+      "texto": "{seguidor} guarda con cuidado sus pergaminos. Desde hoy, ningún mapa tendrá secretos para ti."
+    },
+    "sin_el": {
+      "texto": "Se encoge de hombros y vuelve a sus pergaminos."
+    }
+  }
+}

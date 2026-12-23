@@ -163,7 +163,11 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
         ...(e['turnos'] === undefined ? [] : validarCantidadPositiva(e['turnos'], `los turnos de "${e.tipo}"`, donde)),
       ];
     case 'quitar_condicion':
-      return [...soloEstosCampos(e, ['condicion', 'categoria'], donde), ...validarQuitarCondicion(e, donde)];
+      return [
+        ...soloEstosCampos(e, ['condicion', 'categoria', 'todas'], donde),
+        ...validarQuitarCondicion(e, donde),
+        ...(e['todas'] === undefined || (e['todas'] === true && e['categoria'] !== undefined) ? [] : [`${donde}: "todas" solo puede ser true, y solo con "categoria".`]),
+      ];
     case 'perder_turnos':
       return [...soloEstosCampos(e, ['cantidad'], donde), ...validarCantidadPositiva(e['cantidad'], 'la cantidad de "perder_turnos"', donde)];
     case 'crear_isla':
@@ -218,7 +222,8 @@ export function validarEfecto(efecto: unknown, donde: string): string[] {
       // el que ha encontrado el "siTiene" (lo resuelve el motor de eventos).
       const id = e['seguidor'];
       const errores = soloEstosCampos(e, ['seguidor'], donde);
-      if (typeof id !== 'string' || (id !== '{seguidor}' && !TIPOS_SEGUIDOR.some(t => t.id === id))) {
+      // Y "{sospechoso}": el seguidor del que sospechas en la traición (E030, 21-dic).
+      if (typeof id !== 'string' || (id !== '{seguidor}' && id !== '{sospechoso}' && !TIPOS_SEGUIDOR.some(t => t.id === id))) {
         errores.push(`${donde}: "perder_seguidor" necesita en "seguidor" el id de un tipo del catálogo (p. ej. "barbero_cirujano").`);
       }
       return errores;

@@ -3,6 +3,10 @@
   "titulo": "Motín a bordo",
   "imagen": "eventos/motin.png",
   "libro": "E019",
+  "entradas": [
+    "por_traicion",
+    "por_traicion_con_apoyo"
+  ],
   "pasos": {
     "inicio": {
       "siTiene": {
@@ -369,6 +373,55 @@
     },
     "abandono": {
       "texto": "Os marcháis sin él. Nadie mira atrás, y nadie tiene ganas de ser el siguiente."
+    },
+    "por_traicion": {
+      "siTiene": {
+        "id": "bandera:escarmiento_del_cabecilla",
+        "si": {
+          "paso": "escarmiento_por_traicion"
+        },
+        "no": {
+          "paso": "destapado"
+        }
+      }
+    },
+    "por_traicion_con_apoyo": {
+      "siTiene": {
+        "id": "bandera:escarmiento_del_cabecilla",
+        "si": {
+          "paso": "escarmiento_por_traicion"
+        },
+        "no": {
+          "bonoAlDado": 1,
+          "paso": "destapado"
+        }
+      }
+    },
+    "escarmiento_por_traicion": {
+      "texto": "Pero alguien recuerda cómo acabó el último cabecilla, y nadie se atreve a dar el primer paso. El motín se deshace antes de empezar.",
+      "efectos": [
+        {
+          "tipo": "quitar_bandera",
+          "bandera": "escarmiento_del_cabecilla"
+        }
+      ]
+    },
+    "destapado": {
+      "texto": "Con el motín al descubierto, los ánimos se caldean y la tripulación se divide en dos facciones opuestas.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Alguien murmura que todo es culpa de tu maldición.",
+        "el_conformista": "«Con lo bien que estábamos», piensas.",
+        "el_nativo": "Uno de ellos se burla de tus adornos kalinago, y otros le ríen la gracia.",
+        "el_fuerte": "Ninguno se atreve a ponerse a menos de un brazo de ti.",
+        "el_navegante": "Alguno pregunta en voz baja quién llevará el timón si tú faltas.",
+        "el_superviviente": "Has visto suficientes peleas para saber que esta va en serio.",
+        "el_influyente": "Los dos bandos te miran de reojo: aún les importa lo que digas.",
+        "el_afortunado": "Una botella vuela por los aires y pasa rozándote la oreja.",
+        "el_contable": "Cuentas cuántos hay en cada bando. Sale a empate.",
+        "el_hermano": "Tu hermano se arremanga a tu lado: «Esto en casa no pasaba».",
+        "el_heredero": "«Con tu padre esto no pasaba», te grita uno de los veteranos."
+      },
+      "paso": "que_haces"
     }
   }
 }

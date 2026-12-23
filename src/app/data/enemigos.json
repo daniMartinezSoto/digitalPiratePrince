@@ -35,6 +35,7 @@
   { "id": "anquilosaurio", "nombre": "Anquilosaurio", "categoria": "animal", "ataque": 2, "resistencia": 8, "libro": "E064" },
   { "id": "agente_de_la_marina", "nombre": "Agente de la marina", "categoria": "humano", "ataque": 2, "resistencia": 10, "libro": "E065" },
   { "id": "guardia_de_la_marina", "nombre": "Guardia de la marina", "categoria": "humano", "ataque": 1, "resistencia": 5, "libro": "E065" },
+  { "id": "asesino_a_sueldo", "nombre": "Asesino a sueldo", "categoria": "humano", "ataque": 2, "resistencia": 8, "libro": "E030" },
   { "id": "pescador_solitario", "nombre": "Pescador solitario", "categoria": "humano", "ataque": 1, "resistencia": 9, "libro": "E071" },
   { "id": "pirata_enterrador", "nombre": "Pirata", "categoria": "humano", "ataque": 1, "resistencia": 6, "libro": "E074" },
   { "id": "grumete", "nombre": "Grumete", "categoria": "humano", "ataque": 1, "resistencia": 2, "libro": "E074" },

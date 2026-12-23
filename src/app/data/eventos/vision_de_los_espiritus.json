@@ -1,0 +1,154 @@
+{
+  "id": "vision_de_los_espiritus",
+  "titulo": "Visión de los espíritus",
+  "libro": "E066",
+  "pasos": {
+    "inicio": {
+      "texto": "Cuando la visión se apaga, aún tienes grabado en la memoria un lugar no muy lejos de aquí. Lo apuntas en tu carta para no olvidarlo.",
+      "paso": "descifrar"
+    },
+    "descifrar": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Descifrar el mapa",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "vision_de_los_espiritus",
+                "evento": "escondite"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "vision_de_los_espiritus",
+                "evento": "cofre_del_mapa"
+              }
+            ]
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "vision_de_los_espiritus",
+                "evento": "ruinas"
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "vision_de_los_espiritus",
+                "evento": "guarida_pirata",
+                "sinCosta": true
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "vision_de_los_espiritus",
+                "evento": "cueva"
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "paso": "leyenda"
+          }
+        ]
+      }
+    },
+    "leyenda": {
+      "siTiene": {
+        "id": "bandera:ciudad_perdida_en_el_mapa",
+        "si": {
+          "paso": "leyenda_hay_ciudad"
+        },
+        "no": {
+          "paso": "cual_leyenda"
+        }
+      }
+    },
+    "leyenda_hay_ciudad": {
+      "siTiene": {
+        "id": "bandera:isla_misteriosa_en_el_mapa",
+        "si": {
+          "paso": "descifrar"
+        },
+        "no": {
+          "paso": "cual_leyenda"
+        }
+      }
+    },
+    "cual_leyenda": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "Descifrar la leyenda",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "saltarSiTiene": "bandera:ciudad_perdida_en_el_mapa",
+            "paso": "ciudad"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "saltarSiTiene": "bandera:isla_misteriosa_en_el_mapa",
+            "paso": "isla"
+          }
+        ]
+      }
+    },
+    "ciudad": {
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "vision_de_los_espiritus",
+          "evento": "ciudad_perdida",
+          "rasgoAlDescubrir": "ciudad_perdida",
+          "sinCosta": true
+        },
+        {
+          "tipo": "bandera",
+          "bandera": "ciudad_perdida_en_el_mapa"
+        }
+      ]
+    },
+    "isla": {
+      "efectos": [
+        {
+          "tipo": "poner_condicion",
+          "condicion": "vision_de_los_espiritus",
+          "evento": "isla_misteriosa",
+          "rasgoAlDescubrir": "isla_misteriosa",
+          "enMarAbierto": true
+        },
+        {
+          "tipo": "bandera",
+          "bandera": "isla_misteriosa_en_el_mapa"
+        }
+      ]
+    }
+  }
+}

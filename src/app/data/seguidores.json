@@ -143,5 +143,16 @@
       "mujeres"
     ],
     "soloPorEvento": true
+  },
+  {
+    "id": "zombi_pirata",
+    "nombre": "Zombi pirata",
+    "descripcion": "Un pirata muerto que una bruja vudú ha vuelto a levantar. No piensa, no habla y no come, pero pega fuerte y nunca te abandona por hambre.",
+    "ataque": 2,
+    "resistencia": 7,
+    "habilidades": [],
+    "prefijoDelNombre": "Zombi",
+    "noSeVaPorHambre": true,
+    "soloPorEvento": true
   }
 ]

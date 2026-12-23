@@ -1,0 +1,1156 @@
+{
+  "id": "bruja_vudu",
+  "titulo": "Bruja vudú",
+  "imagen": "eventos/brujaVudu.png",
+  "libro": "E066",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "puerto": {
+          "paso": "en_puerto"
+        },
+        "barco": {
+          "paso": "en_tierra"
+        },
+        "otro": {
+          "paso": "en_tierra"
+        }
+      }
+    },
+    "en_puerto": {
+      "texto": "Al fondo de un callejón, entre talismanes que cuelgan de la puerta y velas que no se apagan con el viento, vive una bruja vudú. Dicen que sabe deshacer maldiciones… y hacer cosas peores.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Antes de que abras la boca, te mira de arriba abajo. «Tú y las maldiciones os conocéis bien», murmura."
+      },
+      "paso": "colega"
+    },
+    "en_tierra": {
+      "texto": "Te encuentras con una cabaña decorada con talismanes y amuletos. Al acercarte, te das cuenta de que es el hogar de una bruja vudú.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Antes de que abras la boca, te mira de arriba abajo. «Tú y las maldiciones os conocéis bien», murmura."
+      },
+      "paso": "colega"
+    },
+    "colega": {
+      "siTiene": {
+        "id": "bruja_vudu",
+        "si": {
+          "texto": "{seguidor} y la bruja se saludan con un gesto que no entiendes. Parece que se conocen… o que se reconocen.",
+          "bonoAlDado": 1,
+          "paso": "recibe"
+        },
+        "no": {
+          "paso": "recibe"
+        }
+      }
+    },
+    "recibe": {
+      "texto": "Te recibe con una sonrisa torcida. «Dos favores te concedo. Ni uno más.»",
+      "paso": "menu_nada"
+    },
+    "menu_nada": {
+      "opciones": [
+        {
+          "texto": "Anular una maldición (pagas con tu sangre: −2d6 de vida)",
+          "requiere": {
+            "conCategoria": "maldicion"
+          },
+          "paso": "anular_nada"
+        },
+        {
+          "texto": "Charlar con ella",
+          "paso": "charlar_nada"
+        },
+        {
+          "texto": "Pedirle un ritual",
+          "paso": "rituales_nada"
+        },
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "anular_nada": {
+      "texto": "La bruja traza símbolos con ceniza sobre tu piel y murmura palabras que hielan la sangre. Duele como nada que recuerdes, pero cuando termina, una de tus maldiciones se ha ido.",
+      "efectos": [
+        {
+          "tipo": "vida",
+          "cantidad": "-2d6"
+        },
+        {
+          "tipo": "quitar_condicion",
+          "categoria": "maldicion"
+        }
+      ],
+      "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+      "paso": "menu_a"
+    },
+    "charlar_nada": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué te dirá?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Te maldice",
+            "texto": "Dices algo que no debías. La bruja entorna los ojos y escupe unas palabras en una lengua que no entiendes. Luego te señala la puerta: se acabaron los favores.",
+            "evento": "maldicion"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Está ocupada",
+            "texto": "«Hoy los espíritus no quieren hablar», dice. Y ella tampoco.",
+            "paso": "menu_c"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Te habla de un lugar",
+            "texto": "Te habla de un lugar que ha visto en sueños, y te lo dibuja con el dedo sobre la arena.",
+            "llamar": "vision_de_los_espiritus",
+            "paso": "menu_c"
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "resumen": "Un ritual más barato",
+            "texto": "Le caes bien. Saca un gallo negro de una jaula: «Él pondrá parte de la sangre.»",
+            "paso": "ritual_gratis__menu_c"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Quiere unirse a ti",
+            "paso": "seis__menu_c"
+          }
+        ]
+      }
+    },
+    "seis__menu_c": {
+      "siTiene": {
+        "id": "bruja_vudu",
+        "si": {
+          "texto": "Le caes bien. Saca un gallo negro de una jaula: «Él pondrá parte de la sangre.»",
+          "paso": "ritual_gratis__menu_c"
+        },
+        "no": {
+          "paso": "se_une__menu_c"
+        }
+      }
+    },
+    "ritual_gratis__menu_c": {
+      "opcionesAlAzar": 1,
+      "opciones": [
+        {
+          "texto": "Amuleto de sangre: un amuleto con poder, y con su precio (−1d6 de vida: el gallo pone el resto)",
+          "requiere": {
+            "sinCondicion": "amuleto_maldito"
+          },
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_amuleto__menu_c"
+        },
+        {
+          "texto": "Piel curtida: +2 de vida máxima (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            },
+            {
+              "tipo": "vidaMax",
+              "cantidad": 2
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_piel__menu_c"
+        },
+        {
+          "texto": "Visión de los espíritus: te muestran un lugar (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_vision__menu_c"
+        },
+        {
+          "texto": "Pacto con los loas: un deseo (−2d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_pacto__menu_c"
+        },
+        {
+          "texto": "Ofrenda a Agwé, el loa del mar: viento a favor (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_agwe__menu_c"
+        },
+        {
+          "texto": "El muerto que camina: un zombi pirata a tu servicio (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_muerto__menu_c"
+        },
+        {
+          "texto": "Viaje astral: un viaje más allá de tu cuerpo (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_astral__menu_c"
+        },
+        {
+          "texto": "Ninguno, gracias",
+          "siempre": true,
+          "paso": "menu_c"
+        }
+      ]
+    },
+    "hecho_amuleto__menu_c": {
+      "texto": "La bruja mezcla la sangre con cera y ceniza, y da forma a un pequeño amuleto. Al cerrarlo en tu mano, notas que te late.",
+      "llamar": "amuleto_maldito",
+      "paso": "menu_c"
+    },
+    "hecho_piel__menu_c": {
+      "texto": "Te marca la piel con un hierro al rojo y unas palabras antiguas. La herida cierra deprisa, y tu cuerpo es ahora más resistente.",
+      "paso": "menu_c"
+    },
+    "hecho_vision__menu_c": {
+      "texto": "Deja caer la sangre sobre un cuenco de agua y te hace mirar. En el reflejo ves un lugar que no conoces… pero que podrías encontrar.",
+      "llamar": "vision_de_los_espiritus",
+      "paso": "menu_c"
+    },
+    "hecho_pacto__menu_c": {
+      "texto": "La bruja invoca a los loas con la sangre. El precio te deja sin aliento, pero alguien te escucha desde el otro lado.",
+      "llamar": "deseo",
+      "paso": "menu_c"
+    },
+    "hecho_agwe__menu_c": {
+      "texto": "La bruja vierte la sangre en el agua y llama a Agwé, el loa del mar.",
+      "siTiene": {
+        "id": "a_bordo",
+        "si": {
+          "texto": "Antes de que termine, las velas de tu barco se hinchan con un viento que nadie esperaba.",
+          "llamar": "vientos_favorables",
+          "paso": "menu_c"
+        },
+        "no": {
+          "texto": "El agua se calma. «Cuando vuelvas a tu barco, el viento te estará esperando.»",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "ofrenda_a_agwe"
+            }
+          ],
+          "paso": "menu_c"
+        }
+      }
+    },
+    "hecho_muerto__menu_c": {
+      "texto": "La bruja derrama la sangre sobre una tumba sin nombre y canta hasta quedarse ronca. La tierra se mueve. Una mano huesuda asoma entre el barro, y luego otra.",
+      "paso": "zombi__menu_c"
+    },
+    "zombi__menu_c": {
+      "ofreceSeguidor": "zombi_pirata",
+      "texto": "El cadáver de un pirata se pone en pie, con la mirada perdida y la mandíbula colgando. Ni piensa, ni habla, ni come, pero te seguirá adonde vayas. Le llaman {seguidor}.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "zombi_unido__menu_c"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "zombi_unido__menu_c"
+        },
+        {
+          "texto": "Devolverlo a su tumba",
+          "paso": "zombi_tumba__menu_c"
+        }
+      ]
+    },
+    "zombi_unido__menu_c": {
+      "texto": "{seguidor} gruñe algo que podría ser un «sí». Desde hoy, va a tu lado.",
+      "paso": "menu_c"
+    },
+    "zombi_tumba__menu_c": {
+      "texto": "La bruja chasquea los dedos y el muerto se desploma en el barro. «Tú sabrás», dice.",
+      "paso": "menu_c"
+    },
+    "hecho_astral__menu_c": {
+      "texto": "La bruja te da a beber la sangre mezclada con hierbas amargas. El mundo empieza a dar vueltas…",
+      "llamar": "viaje_astral",
+      "paso": "menu_c"
+    },
+    "se_une__menu_c": {
+      "ofreceSeguidor": "bruja_vudu",
+      "texto": "«Hace tiempo que quiero ver mundo», dice. Se llama {seguidor}, y quiere acompañarte.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "se_unio"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "se_unio"
+        },
+        {
+          "texto": "Mejor no",
+          "paso": "menu_c"
+        }
+      ]
+    },
+    "rituales_nada": {
+      "texto": "Extiende sobre la mesa huesos, plumas y frascos. «Todo tiene un precio, y el mío se paga en sangre.»",
+      "opcionesAlAzar": 3,
+      "opciones": [
+        {
+          "texto": "Amuleto de sangre: un amuleto con poder, y con su precio (−2d6 de vida)",
+          "requiere": {
+            "sinCondicion": "amuleto_maldito"
+          },
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_amuleto__menu_r"
+        },
+        {
+          "texto": "Piel curtida: +2 de vida máxima (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            },
+            {
+              "tipo": "vidaMax",
+              "cantidad": 2
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_piel__menu_r"
+        },
+        {
+          "texto": "Visión de los espíritus: te muestran un lugar (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_vision__menu_r"
+        },
+        {
+          "texto": "Pacto con los loas: un deseo (−3d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-3d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_pacto__menu_r"
+        },
+        {
+          "texto": "Ofrenda a Agwé, el loa del mar: viento a favor (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_agwe__menu_r"
+        },
+        {
+          "texto": "El muerto que camina: un zombi pirata a tu servicio (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_muerto__menu_r"
+        },
+        {
+          "texto": "Viaje astral: un viaje más allá de tu cuerpo (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_astral__menu_r"
+        },
+        {
+          "texto": "Ninguno, gracias",
+          "siempre": true,
+          "paso": "menu_r"
+        }
+      ]
+    },
+    "hecho_amuleto__menu_r": {
+      "texto": "La bruja mezcla la sangre con cera y ceniza, y da forma a un pequeño amuleto. Al cerrarlo en tu mano, notas que te late.",
+      "llamar": "amuleto_maldito",
+      "paso": "menu_r"
+    },
+    "hecho_piel__menu_r": {
+      "texto": "Te marca la piel con un hierro al rojo y unas palabras antiguas. La herida cierra deprisa, y tu cuerpo es ahora más resistente.",
+      "paso": "menu_r"
+    },
+    "hecho_vision__menu_r": {
+      "texto": "Deja caer la sangre sobre un cuenco de agua y te hace mirar. En el reflejo ves un lugar que no conoces… pero que podrías encontrar.",
+      "llamar": "vision_de_los_espiritus",
+      "paso": "menu_r"
+    },
+    "hecho_pacto__menu_r": {
+      "texto": "La bruja invoca a los loas con la sangre. El precio te deja sin aliento, pero alguien te escucha desde el otro lado.",
+      "llamar": "deseo",
+      "paso": "menu_r"
+    },
+    "hecho_agwe__menu_r": {
+      "texto": "La bruja vierte la sangre en el agua y llama a Agwé, el loa del mar.",
+      "siTiene": {
+        "id": "a_bordo",
+        "si": {
+          "texto": "Antes de que termine, las velas de tu barco se hinchan con un viento que nadie esperaba.",
+          "llamar": "vientos_favorables",
+          "paso": "menu_r"
+        },
+        "no": {
+          "texto": "El agua se calma. «Cuando vuelvas a tu barco, el viento te estará esperando.»",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "ofrenda_a_agwe"
+            }
+          ],
+          "paso": "menu_r"
+        }
+      }
+    },
+    "hecho_muerto__menu_r": {
+      "texto": "La bruja derrama la sangre sobre una tumba sin nombre y canta hasta quedarse ronca. La tierra se mueve. Una mano huesuda asoma entre el barro, y luego otra.",
+      "paso": "zombi__menu_r"
+    },
+    "zombi__menu_r": {
+      "ofreceSeguidor": "zombi_pirata",
+      "texto": "El cadáver de un pirata se pone en pie, con la mirada perdida y la mandíbula colgando. Ni piensa, ni habla, ni come, pero te seguirá adonde vayas. Le llaman {seguidor}.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "zombi_unido__menu_r"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "zombi_unido__menu_r"
+        },
+        {
+          "texto": "Devolverlo a su tumba",
+          "paso": "zombi_tumba__menu_r"
+        }
+      ]
+    },
+    "zombi_unido__menu_r": {
+      "texto": "{seguidor} gruñe algo que podría ser un «sí». Desde hoy, va a tu lado.",
+      "paso": "menu_r"
+    },
+    "zombi_tumba__menu_r": {
+      "texto": "La bruja chasquea los dedos y el muerto se desploma en el barro. «Tú sabrás», dice.",
+      "paso": "menu_r"
+    },
+    "hecho_astral__menu_r": {
+      "texto": "La bruja te da a beber la sangre mezclada con hierbas amargas. El mundo empieza a dar vueltas…",
+      "llamar": "viaje_astral",
+      "paso": "menu_r"
+    },
+    "menu_a": {
+      "texto": "«¿Y el segundo?»",
+      "opciones": [
+        {
+          "texto": "Charlar con ella",
+          "paso": "charlar_a"
+        },
+        {
+          "texto": "Pedirle un ritual",
+          "paso": "rituales_a"
+        },
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "charlar_a": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué te dirá?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Te maldice",
+            "texto": "Dices algo que no debías. La bruja entorna los ojos y escupe unas palabras en una lengua que no entiendes. Luego te señala la puerta: se acabaron los favores.",
+            "evento": "maldicion"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Está ocupada",
+            "texto": "«Hoy los espíritus no quieren hablar», dice. Y ella tampoco.",
+            "paso": "basta"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Te habla de un lugar",
+            "texto": "Te habla de un lugar que ha visto en sueños, y te lo dibuja con el dedo sobre la arena.",
+            "llamar": "vision_de_los_espiritus",
+            "paso": "basta"
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "resumen": "Un ritual más barato",
+            "texto": "Le caes bien. Saca un gallo negro de una jaula: «Él pondrá parte de la sangre.»",
+            "paso": "ritual_gratis__basta"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Quiere unirse a ti",
+            "paso": "seis__basta"
+          }
+        ]
+      }
+    },
+    "seis__basta": {
+      "siTiene": {
+        "id": "bruja_vudu",
+        "si": {
+          "texto": "Le caes bien. Saca un gallo negro de una jaula: «Él pondrá parte de la sangre.»",
+          "paso": "ritual_gratis__basta"
+        },
+        "no": {
+          "paso": "se_une__basta"
+        }
+      }
+    },
+    "ritual_gratis__basta": {
+      "opcionesAlAzar": 1,
+      "opciones": [
+        {
+          "texto": "Amuleto de sangre: un amuleto con poder, y con su precio (−1d6 de vida: el gallo pone el resto)",
+          "requiere": {
+            "sinCondicion": "amuleto_maldito"
+          },
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_amuleto__basta"
+        },
+        {
+          "texto": "Piel curtida: +2 de vida máxima (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            },
+            {
+              "tipo": "vidaMax",
+              "cantidad": 2
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_piel__basta"
+        },
+        {
+          "texto": "Visión de los espíritus: te muestran un lugar (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_vision__basta"
+        },
+        {
+          "texto": "Pacto con los loas: un deseo (−2d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_pacto__basta"
+        },
+        {
+          "texto": "Ofrenda a Agwé, el loa del mar: viento a favor (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_agwe__basta"
+        },
+        {
+          "texto": "El muerto que camina: un zombi pirata a tu servicio (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_muerto__basta"
+        },
+        {
+          "texto": "Viaje astral: un viaje más allá de tu cuerpo (−1d6 de vida: el gallo pone el resto)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-1d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_astral__basta"
+        },
+        {
+          "texto": "Ninguno, gracias",
+          "siempre": true,
+          "paso": "basta"
+        }
+      ]
+    },
+    "hecho_amuleto__basta": {
+      "texto": "La bruja mezcla la sangre con cera y ceniza, y da forma a un pequeño amuleto. Al cerrarlo en tu mano, notas que te late.",
+      "llamar": "amuleto_maldito",
+      "paso": "basta"
+    },
+    "hecho_piel__basta": {
+      "texto": "Te marca la piel con un hierro al rojo y unas palabras antiguas. La herida cierra deprisa, y tu cuerpo es ahora más resistente.",
+      "paso": "basta"
+    },
+    "hecho_vision__basta": {
+      "texto": "Deja caer la sangre sobre un cuenco de agua y te hace mirar. En el reflejo ves un lugar que no conoces… pero que podrías encontrar.",
+      "llamar": "vision_de_los_espiritus",
+      "paso": "basta"
+    },
+    "hecho_pacto__basta": {
+      "texto": "La bruja invoca a los loas con la sangre. El precio te deja sin aliento, pero alguien te escucha desde el otro lado.",
+      "llamar": "deseo",
+      "paso": "basta"
+    },
+    "hecho_agwe__basta": {
+      "texto": "La bruja vierte la sangre en el agua y llama a Agwé, el loa del mar.",
+      "siTiene": {
+        "id": "a_bordo",
+        "si": {
+          "texto": "Antes de que termine, las velas de tu barco se hinchan con un viento que nadie esperaba.",
+          "llamar": "vientos_favorables",
+          "paso": "basta"
+        },
+        "no": {
+          "texto": "El agua se calma. «Cuando vuelvas a tu barco, el viento te estará esperando.»",
+          "efectos": [
+            {
+              "tipo": "poner_condicion",
+              "condicion": "ofrenda_a_agwe"
+            }
+          ],
+          "paso": "basta"
+        }
+      }
+    },
+    "hecho_muerto__basta": {
+      "texto": "La bruja derrama la sangre sobre una tumba sin nombre y canta hasta quedarse ronca. La tierra se mueve. Una mano huesuda asoma entre el barro, y luego otra.",
+      "paso": "zombi__basta"
+    },
+    "zombi__basta": {
+      "ofreceSeguidor": "zombi_pirata",
+      "texto": "El cadáver de un pirata se pone en pie, con la mirada perdida y la mandíbula colgando. Ni piensa, ni habla, ni come, pero te seguirá adonde vayas. Le llaman {seguidor}.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "zombi_unido__basta"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "zombi_unido__basta"
+        },
+        {
+          "texto": "Devolverlo a su tumba",
+          "paso": "zombi_tumba__basta"
+        }
+      ]
+    },
+    "zombi_unido__basta": {
+      "texto": "{seguidor} gruñe algo que podría ser un «sí». Desde hoy, va a tu lado.",
+      "paso": "basta"
+    },
+    "zombi_tumba__basta": {
+      "texto": "La bruja chasquea los dedos y el muerto se desploma en el barro. «Tú sabrás», dice.",
+      "paso": "basta"
+    },
+    "hecho_astral__basta": {
+      "texto": "La bruja te da a beber la sangre mezclada con hierbas amargas. El mundo empieza a dar vueltas…",
+      "llamar": "viaje_astral",
+      "paso": "basta"
+    },
+    "se_une__basta": {
+      "ofreceSeguidor": "bruja_vudu",
+      "texto": "«Hace tiempo que quiero ver mundo», dice. Se llama {seguidor}, y quiere acompañarte.",
+      "opciones": [
+        {
+          "texto": "Que {seguidor} se una a ti",
+          "requiere": {
+            "puedeGanarSeguidor": true
+          },
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "se_unio"
+        },
+        {
+          "texto": "Hacerle sitio a {seguidor} despidiendo a alguien",
+          "hacerSitio": true,
+          "efectos": [
+            {
+              "tipo": "ganar_seguidor",
+              "seguidor": "{seguidor}"
+            }
+          ],
+          "paso": "se_unio"
+        },
+        {
+          "texto": "Mejor no",
+          "paso": "basta"
+        }
+      ]
+    },
+    "rituales_a": {
+      "texto": "Extiende sobre la mesa huesos, plumas y frascos. «Todo tiene un precio, y el mío se paga en sangre.»",
+      "opcionesAlAzar": 3,
+      "opciones": [
+        {
+          "texto": "Amuleto de sangre: un amuleto con poder, y con su precio (−2d6 de vida)",
+          "requiere": {
+            "sinCondicion": "amuleto_maldito"
+          },
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_amuleto__basta"
+        },
+        {
+          "texto": "Piel curtida: +2 de vida máxima (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            },
+            {
+              "tipo": "vidaMax",
+              "cantidad": 2
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_piel__basta"
+        },
+        {
+          "texto": "Visión de los espíritus: te muestran un lugar (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_vision__basta"
+        },
+        {
+          "texto": "Pacto con los loas: un deseo (−3d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-3d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_pacto__basta"
+        },
+        {
+          "texto": "Ofrenda a Agwé, el loa del mar: viento a favor (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_agwe__basta"
+        },
+        {
+          "texto": "El muerto que camina: un zombi pirata a tu servicio (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_muerto__basta"
+        },
+        {
+          "texto": "Viaje astral: un viaje más allá de tu cuerpo (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_astral__basta"
+        },
+        {
+          "texto": "Ninguno, gracias",
+          "siempre": true,
+          "paso": "basta"
+        }
+      ]
+    },
+    "menu_c": {
+      "texto": "«¿Y el segundo?»",
+      "opciones": [
+        {
+          "texto": "Anular una maldición (pagas con tu sangre: −2d6 de vida)",
+          "requiere": {
+            "conCategoria": "maldicion"
+          },
+          "paso": "anular_c"
+        },
+        {
+          "texto": "Pedirle un ritual",
+          "paso": "rituales_c"
+        },
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "anular_c": {
+      "texto": "La bruja traza símbolos con ceniza sobre tu piel y murmura palabras que hielan la sangre. Duele como nada que recuerdes, pero cuando termina, una de tus maldiciones se ha ido.",
+      "efectos": [
+        {
+          "tipo": "vida",
+          "cantidad": "-2d6"
+        },
+        {
+          "tipo": "quitar_condicion",
+          "categoria": "maldicion"
+        }
+      ],
+      "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+      "paso": "basta"
+    },
+    "rituales_c": {
+      "texto": "Extiende sobre la mesa huesos, plumas y frascos. «Todo tiene un precio, y el mío se paga en sangre.»",
+      "opcionesAlAzar": 3,
+      "opciones": [
+        {
+          "texto": "Amuleto de sangre: un amuleto con poder, y con su precio (−2d6 de vida)",
+          "requiere": {
+            "sinCondicion": "amuleto_maldito"
+          },
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_amuleto__basta"
+        },
+        {
+          "texto": "Piel curtida: +2 de vida máxima (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            },
+            {
+              "tipo": "vidaMax",
+              "cantidad": 2
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_piel__basta"
+        },
+        {
+          "texto": "Visión de los espíritus: te muestran un lugar (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_vision__basta"
+        },
+        {
+          "texto": "Pacto con los loas: un deseo (−3d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-3d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_pacto__basta"
+        },
+        {
+          "texto": "Ofrenda a Agwé, el loa del mar: viento a favor (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_agwe__basta"
+        },
+        {
+          "texto": "El muerto que camina: un zombi pirata a tu servicio (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_muerto__basta"
+        },
+        {
+          "texto": "Viaje astral: un viaje más allá de tu cuerpo (−2d6 de vida)",
+          "efectos": [
+            {
+              "tipo": "vida",
+              "cantidad": "-2d6"
+            }
+          ],
+          "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+          "paso": "hecho_astral__basta"
+        },
+        {
+          "texto": "Ninguno, gracias",
+          "siempre": true,
+          "paso": "basta"
+        }
+      ]
+    },
+    "menu_r": {
+      "texto": "«¿Y el segundo?»",
+      "opciones": [
+        {
+          "texto": "Anular una maldición (pagas con tu sangre: −2d6 de vida)",
+          "requiere": {
+            "conCategoria": "maldicion"
+          },
+          "paso": "anular_r"
+        },
+        {
+          "texto": "Charlar con ella",
+          "paso": "charlar_r"
+        },
+        {
+          "texto": "Marcharte",
+          "paso": "marcharte"
+        }
+      ]
+    },
+    "anular_r": {
+      "texto": "La bruja traza símbolos con ceniza sobre tu piel y murmura palabras que hielan la sangre. Duele como nada que recuerdes, pero cuando termina, una de tus maldiciones se ha ido.",
+      "efectos": [
+        {
+          "tipo": "vida",
+          "cantidad": "-2d6"
+        },
+        {
+          "tipo": "quitar_condicion",
+          "categoria": "maldicion"
+        }
+      ],
+      "muerte": "El ritual se lleva más sangre de la que te quedaba. Ya no vuelves a levantarte.",
+      "paso": "basta"
+    },
+    "charlar_r": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué te dirá?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Te maldice",
+            "texto": "Dices algo que no debías. La bruja entorna los ojos y escupe unas palabras en una lengua que no entiendes. Luego te señala la puerta: se acabaron los favores.",
+            "evento": "maldicion"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Está ocupada",
+            "texto": "«Hoy los espíritus no quieren hablar», dice. Y ella tampoco.",
+            "paso": "basta"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Te habla de un lugar",
+            "texto": "Te habla de un lugar que ha visto en sueños, y te lo dibuja con el dedo sobre la arena.",
+            "llamar": "vision_de_los_espiritus",
+            "paso": "basta"
+          },
+          {
+            "min": 4,
+            "max": 5,
+            "resumen": "Un ritual más barato",
+            "texto": "Le caes bien. Saca un gallo negro de una jaula: «Él pondrá parte de la sangre.»",
+            "paso": "ritual_gratis__basta"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Quiere unirse a ti",
+            "paso": "seis__basta"
+          }
+        ]
+      }
+    },
+    "se_unio": {
+      "texto": "{seguidor} recoge sus frascos y sus huesos, apaga las velas y te sigue."
+    },
+    "basta": {
+      "texto": "«Ya tienes tus dos favores.» La bruja vuelve a sus asuntos."
+    },
+    "marcharte": {
+      "texto": "Te despides con una inclinación de cabeza. Ella ya no te mira."
+    }
+  }
+}

@@ -115,8 +115,10 @@ export function embarcar(estado: Estado, dados: Dados): ResultadoEmbarque {
     ...estado,
     mundo: { ...estado.mundo, posicion: { ...barco }, diaDeEmbarque: estado.mundo.dia },
   };
-  const hayMarca = aBordo.mundo.marcas.some(m => m.tipo === 'evento' && m.rasgoAlDescubrir === undefined && mismaCasilla(m, barco));
-  if (!hayMarca) return { estado: aBordo, cambios: [], eventos: [], puertoNuevo: false };
-  const marcadas = saltarMarcasDeEvento(aBordo, barco, dados, m => m.rasgoAlDescubrir === undefined);
-  return { estado: marcadas.estado, cambios: marcadas.cambios, eventos: marcadas.eventos, puertoNuevo: false };
+  // Subir al barco cuenta como llegar a él (22-dic): las condiciones que esperan al barco (la ofrenda a Agwé) saltan.
+  const llegada = llegar(aBordo, { lugar: 'barco' }, dados);
+  const hayMarca = llegada.estado.mundo.marcas.some(m => m.tipo === 'evento' && m.rasgoAlDescubrir === undefined && mismaCasilla(m, barco));
+  if (!hayMarca) return { estado: llegada.estado, cambios: llegada.cambios, eventos: llegada.eventos, puertoNuevo: false };
+  const marcadas = saltarMarcasDeEvento(llegada.estado, barco, dados, m => m.rasgoAlDescubrir === undefined);
+  return { estado: marcadas.estado, cambios: [...llegada.cambios, ...marcadas.cambios], eventos: [...llegada.eventos, ...marcadas.eventos], puertoNuevo: false };
 }

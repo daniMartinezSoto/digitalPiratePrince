@@ -1,0 +1,460 @@
+{
+  "id": "contrabandista",
+  "titulo": "Contrabandista",
+  "imagen": "eventos/contrabandista.jpeg",
+  "libro": "E083",
+  "pasos": {
+    "inicio": {
+      "texto": "Conoces a un contrabandista con el que crees que puedes hacer buen negocio. Solo necesita que alguien ponga el dinero.",
+      "opciones": [
+        {
+          "texto": "Invertir 10 monedas de oro",
+          "requiere": {
+            "oro": 10
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -10
+            }
+          ],
+          "paso": "negocio_10"
+        },
+        {
+          "texto": "Invertir 25 monedas de oro",
+          "requiere": {
+            "oro": 25
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -25
+            }
+          ],
+          "paso": "negocio_25"
+        },
+        {
+          "texto": "Invertir 50 monedas de oro",
+          "requiere": {
+            "oro": 50
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -50
+            }
+          ],
+          "paso": "negocio_50"
+        },
+        {
+          "texto": "Invertir 100 monedas de oro",
+          "requiere": {
+            "oro": 100
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -100
+            }
+          ],
+          "paso": "negocio_100"
+        },
+        {
+          "texto": "Invertir 150 monedas de oro",
+          "requiere": {
+            "oro": 150
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -150
+            }
+          ],
+          "paso": "negocio_150"
+        },
+        {
+          "texto": "No meterte en negocios",
+          "paso": "no"
+        }
+      ]
+    },
+    "no": {
+      "texto": "Le dices que no. Se encoge de hombros y busca a otro con quien hacer negocios."
+    },
+    "negocio_10": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Cómo irá el negocio?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Pierdes lo invertido y debes 50 monedas",
+            "texto": "El negocio se hunde y se lleva tu dinero con él. Peor aún: sus socios dicen que les debes 50 monedas, y te esperarán en el próximo puerto al que llegues.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "deuda_del_contrabandista"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Pierdes lo invertido",
+            "texto": "El cargamento nunca llega. Tu dinero, tampoco."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Recuperas la mitad",
+            "texto": "Las cosas se tuercen, pero algo se salva: recuperas la mitad de lo invertido.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 5
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Recuperas lo invertido",
+            "texto": "Ni ganas ni pierdes: recuperas lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 10
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Recibes el doble",
+            "texto": "¡Buen negocio! Te devuelve el doble de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 20
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Recibes el triple",
+            "texto": "¡Un negocio redondo! Te devuelve el triple de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 30
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "negocio_25": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Cómo irá el negocio?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Pierdes lo invertido y debes 50 monedas",
+            "texto": "El negocio se hunde y se lleva tu dinero con él. Peor aún: sus socios dicen que les debes 50 monedas, y te esperarán en el próximo puerto al que llegues.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "deuda_del_contrabandista"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Pierdes lo invertido",
+            "texto": "El cargamento nunca llega. Tu dinero, tampoco."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Recuperas la mitad",
+            "texto": "Las cosas se tuercen, pero algo se salva: recuperas la mitad de lo invertido.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 12
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Recuperas lo invertido",
+            "texto": "Ni ganas ni pierdes: recuperas lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 25
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Recibes el doble",
+            "texto": "¡Buen negocio! Te devuelve el doble de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 50
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Recibes el triple",
+            "texto": "¡Un negocio redondo! Te devuelve el triple de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 75
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "negocio_50": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Cómo irá el negocio?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Pierdes lo invertido y debes 50 monedas",
+            "texto": "El negocio se hunde y se lleva tu dinero con él. Peor aún: sus socios dicen que les debes 50 monedas, y te esperarán en el próximo puerto al que llegues.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "deuda_del_contrabandista"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Pierdes lo invertido",
+            "texto": "El cargamento nunca llega. Tu dinero, tampoco."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Recuperas la mitad",
+            "texto": "Las cosas se tuercen, pero algo se salva: recuperas la mitad de lo invertido.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 25
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Recuperas lo invertido",
+            "texto": "Ni ganas ni pierdes: recuperas lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 50
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Recibes el doble",
+            "texto": "¡Buen negocio! Te devuelve el doble de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 100
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Recibes el triple",
+            "texto": "¡Un negocio redondo! Te devuelve el triple de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 150
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "negocio_100": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Cómo irá el negocio?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Pierdes lo invertido y debes 50 monedas",
+            "texto": "El negocio se hunde y se lleva tu dinero con él. Peor aún: sus socios dicen que les debes 50 monedas, y te esperarán en el próximo puerto al que llegues.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "deuda_del_contrabandista"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Pierdes lo invertido",
+            "texto": "El cargamento nunca llega. Tu dinero, tampoco."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Recuperas la mitad",
+            "texto": "Las cosas se tuercen, pero algo se salva: recuperas la mitad de lo invertido.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 50
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Recuperas lo invertido",
+            "texto": "Ni ganas ni pierdes: recuperas lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 100
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Recibes el doble",
+            "texto": "¡Buen negocio! Te devuelve el doble de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 200
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Recibes el triple",
+            "texto": "¡Un negocio redondo! Te devuelve el triple de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 300
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "negocio_150": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Cómo irá el negocio?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Pierdes lo invertido y debes 50 monedas",
+            "texto": "El negocio se hunde y se lleva tu dinero con él. Peor aún: sus socios dicen que les debes 50 monedas, y te esperarán en el próximo puerto al que llegues.",
+            "efectos": [
+              {
+                "tipo": "poner_condicion",
+                "condicion": "deuda_del_contrabandista"
+              }
+            ]
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Pierdes lo invertido",
+            "texto": "El cargamento nunca llega. Tu dinero, tampoco."
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Recuperas la mitad",
+            "texto": "Las cosas se tuercen, pero algo se salva: recuperas la mitad de lo invertido.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 75
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Recuperas lo invertido",
+            "texto": "Ni ganas ni pierdes: recuperas lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 150
+              }
+            ]
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Recibes el doble",
+            "texto": "¡Buen negocio! Te devuelve el doble de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 300
+              }
+            ]
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Recibes el triple",
+            "texto": "¡Un negocio redondo! Te devuelve el triple de lo que pusiste.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": 450
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

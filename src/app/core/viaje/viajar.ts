@@ -117,7 +117,9 @@ export function viajar(estado: Estado, destino: Coordenada, dados: Dados): Resul
   const cambios = [...llegada.cambios];
   let trasLlegar = llegada.estado;
 
-  // 3. Eventos. Primero los señalados en la casilla (la marca se va al saltar: la cita de un mensaje...).
+  // 3. Eventos. Primero los señalados en la casilla (la marca se va al saltar: la cita de un mensaje...). Si salta alguno,
+  //    ese día no hay evento del terreno ni barco (22-dic: ir a por ese destino ya es la aventura del día). Una guarida sin
+  //    explorar sí salta (es un sitio del mapa, no una tirada), salvo que la marca ya sea ella.
   if (!llegada.estado.mundo.finPartida) {
     const marcadas = saltarMarcasDeEvento(trasLlegar, casilla, dados);
     trasLlegar = marcadas.estado;
@@ -125,7 +127,9 @@ export function viajar(estado: Estado, destino: Coordenada, dados: Dados): Resul
     cambios.push(...marcadas.cambios);
     const zonaDeBarcos = aBordo && casillaEn(mapaDeLaPartida(movido), casilla.col, casilla.fila)!.eventosDeBarco === true;
     if (sitio.guaridaSinExplorar) {
-      eventos.push('guarida_pirata');
+      if (!marcadas.eventos.includes('guarida_pirata')) eventos.push('guarida_pirata');
+    } else if (marcadas.eventos.length > 0) {
+      // Nada más: el destino marcado ocupa el día.
     } else if (zonaDeBarcos) {
       if (dados.probabilidad(AJUSTES.probabilidadEventoAlViajar / 100)) eventos.push('barco');
     } else {

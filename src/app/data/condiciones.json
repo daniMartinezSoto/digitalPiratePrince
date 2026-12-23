@@ -5,7 +5,9 @@
     "nombre": "Maleficio del pirata",
     "descripcion": "Estás maldito: −1 al daño de tus ataques en combate mientras dure la maldición.",
     "categoria": "maldicion",
-    "modificadores": { "ataque": -1 }
+    "modificadores": {
+      "ataque": -1
+    }
   },
   {
     "id": "el_mal",
@@ -14,7 +16,12 @@
     "descripcion": "Algo maligno se esconde en el barco. Cada turno pierdes tripulación hasta que resuelvas la situación.",
     "categoria": "maldicion",
     "cadaTurno": {
-      "efectos": [{ "tipo": "tripulacion", "cantidad": -1 }],
+      "efectos": [
+        {
+          "tipo": "tripulacion",
+          "cantidad": -1
+        }
+      ],
       "tabla": "el_mal"
     }
   },
@@ -24,14 +31,19 @@
     "descripcion": "Observaste un ritual nativo y aprendiste sus costumbres: +1 la próxima vez que busques información o solicites audiencia en una aldea. Se gasta al usarlo.",
     "categoria": "otra",
     "seGastaAlUsar": true,
-    "modificadores": { "buscar_info_aldea": 1, "audiencia_aldea": 1 }
+    "modificadores": {
+      "buscar_info_aldea": 1,
+      "audiencia_aldea": 1
+    }
   },
   {
     "id": "pistas_criatura",
     "nombre": "Pistas sobre la criatura",
     "descripcion": "Sabes cómo enfrentarte a la criatura del barco: +1 en la tirada diaria de \"El mal está a bordo\".",
     "categoria": "otra",
-    "modificadores": { "el_mal": 1 },
+    "modificadores": {
+      "el_mal": 1
+    },
     "seVaCon": "el_mal"
   },
   {
@@ -40,8 +52,13 @@
     "nombre": "Escorbuto",
     "descripcion": "La falta de alimentos frescos enferma a la tripulación. Cada turno sin tocar tierra pierdes tripulantes.",
     "categoria": "enfermedad",
-    "cadaTurno": { "tabla": "escorbuto" },
-    "alLlegar": { "lugar": "tierra", "evento": "escorbuto_curado" }
+    "cadaTurno": {
+      "tabla": "escorbuto"
+    },
+    "alLlegar": {
+      "lugar": "tierra",
+      "evento": "escorbuto_curado"
+    }
   },
   {
     "id": "hambre",
@@ -56,10 +73,14 @@
     "nombre": "Tormenta",
     "descripcion": "Una tormenta azota el barco. No puedes viajar hasta que amaine.",
     "categoria": "clima",
-    "prohibe": ["viajar"],
+    "prohibe": [
+      "viajar"
+    ],
     "cadaTurno": {
       "tabla": "tormenta_continua",
-      "primerDia": { "texto": "La tormenta ruge con toda su fuerza: hoy no hay forma de zarpar." }
+      "primerDia": {
+        "texto": "La tormenta ruge con toda su fuerza: hoy no hay forma de zarpar."
+      }
     }
   },
   {
@@ -68,7 +89,9 @@
     "nombre": "Lluvias torrenciales",
     "descripcion": "Llueve a cántaros. Si mañana las lluvias persisten, perderás tu fase de acción.",
     "categoria": "clima",
-    "cadaTurno": { "tabla": "lluvias_persisten" }
+    "cadaTurno": {
+      "tabla": "lluvias_persisten"
+    }
   },
   {
     "id": "vinculo_nativo",
@@ -90,7 +113,9 @@
     "nombre": "Fuerza letal",
     "descripcion": "+1 de fuerza.",
     "categoria": "bendicion",
-    "ajustes": { "fuerza": 1 }
+    "ajustes": {
+      "fuerza": 1
+    }
   },
   {
     "id": "super_cerebro",
@@ -98,7 +123,9 @@
     "nombre": "Súper cerebro",
     "descripcion": "+2 de ingenio.",
     "categoria": "bendicion",
-    "ajustes": { "ingenio": 2 }
+    "ajustes": {
+      "ingenio": 2
+    }
   },
   {
     "id": "gran_fortaleza",
@@ -106,7 +133,9 @@
     "nombre": "Gran fortaleza",
     "descripcion": "Tu vida máxima aumenta en 4 puntos.",
     "categoria": "bendicion",
-    "ajustes": { "vidaMax": 4 }
+    "ajustes": {
+      "vidaMax": 4
+    }
   },
   {
     "id": "piel_de_piedra",
@@ -114,7 +143,9 @@
     "nombre": "Piel de piedra",
     "descripcion": "En combate, cada golpe que te aciertan te hace 1 de daño menos (pero siempre al menos 1).",
     "categoria": "bendicion",
-    "ajustes": { "reduccionDano": 1 }
+    "ajustes": {
+      "reduccionDano": 1
+    }
   },
   {
     "id": "carisma",
@@ -122,14 +153,18 @@
     "nombre": "Carisma",
     "descripcion": "Puedes llevar 1 seguidor más.",
     "categoria": "bendicion",
-    "ajustes": { "maximoSeguidores": 1 }
+    "ajustes": {
+      "maximoSeguidores": 1
+    }
   },
   {
     "id": "voz_de_mando",
     "nombre": "Voz de mando",
     "descripcion": "Tu barco admite 10 marineros más (tripulación máxima 50).",
     "categoria": "bendicion",
-    "ajustes": { "tripulacionMax": 10 }
+    "ajustes": {
+      "tripulacionMax": 10
+    }
   },
   {
     "id": "hambre_insaciable",
@@ -137,7 +172,9 @@
     "nombre": "Hambre insaciable",
     "descripcion": "Necesitas 1 reserva de comida más al día.",
     "categoria": "maldicion",
-    "ajustes": { "comidaPorDia": 1 }
+    "ajustes": {
+      "comidaPorDia": 1
+    }
   },
   {
     "id": "muy_mala_suerte",
@@ -145,7 +182,10 @@
     "nombre": "Muy mala suerte",
     "descripcion": "−3 en las tablas de tesoros y de tesoros mágicos (si queda por debajo de 1, salta una trampa).",
     "categoria": "maldicion",
-    "modificadores": { "tesoro": -3, "tesoro_magico": -3 }
+    "modificadores": {
+      "tesoro": -3,
+      "tesoro_magico": -3
+    }
   },
   {
     "id": "ambicion_desmedida",
@@ -153,7 +193,9 @@
     "nombre": "Ambición desmedida",
     "descripcion": "Necesitas 2 puntos de fama más para ganar.",
     "categoria": "maldicion",
-    "ajustes": { "famaObjetivo": 2 }
+    "ajustes": {
+      "famaObjetivo": 2
+    }
   },
   {
     "id": "avaricioso",
@@ -161,7 +203,9 @@
     "nombre": "Avaricioso",
     "descripcion": "No soportas desprenderte de tu oro: no puedes enterrar tesoros.",
     "categoria": "maldicion",
-    "prohibe": ["enterrar_tesoro"]
+    "prohibe": [
+      "enterrar_tesoro"
+    ]
   },
   {
     "id": "hedor_nauseabundo",
@@ -169,7 +213,9 @@
     "nombre": "Hedor nauseabundo",
     "descripcion": "Nadie quiere acercarse a ti: no puedes conseguir más seguidores.",
     "categoria": "maldicion",
-    "prohibe": ["nuevos_seguidores"]
+    "prohibe": [
+      "nuevos_seguidores"
+    ]
   },
   {
     "id": "manos_torpes",
@@ -177,7 +223,10 @@
     "nombre": "Manos torpes",
     "descripcion": "Todo se te escurre de las manos: −1 al pescar y al cazar.",
     "categoria": "maldicion",
-    "modificadores": { "pesca": -1, "caza": -1 }
+    "modificadores": {
+      "pesca": -1,
+      "caza": -1
+    }
   },
   {
     "id": "canones_buenos",
@@ -185,7 +234,9 @@
     "nombre": "Cañones buenos",
     "descripcion": "Mejora del barco: +1 a tu dado en cada duelo de cañones.",
     "categoria": "mejora",
-    "modificadores": { "disparo_naval": 1 }
+    "modificadores": {
+      "disparo_naval": 1
+    }
   },
   {
     "id": "casco_reforzado",
@@ -193,7 +244,9 @@
     "nombre": "Casco reforzado",
     "descripcion": "Mejora del barco: cada duelo de cañones que pierdes te cuesta 1 marinero menos (pero siempre al menos 1).",
     "categoria": "mejora",
-    "ajustes": { "reduccionDanoNaval": 1 }
+    "ajustes": {
+      "reduccionDanoNaval": 1
+    }
   },
   {
     "id": "velas_nuevas",
@@ -201,49 +254,66 @@
     "nombre": "Velas nuevas",
     "descripcion": "Mejora del barco: +1 al dado cuando intentas huir de un combate naval.",
     "categoria": "mejora",
-    "modificadores": { "huida_naval": 1 }
+    "modificadores": {
+      "huida_naval": 1
+    }
   },
   {
     "id": "maleficio_del_tonto",
     "nombre": "Maleficio del tonto",
     "descripcion": "Estás maldito: −1 de ingenio mientras dure la maldición.",
     "categoria": "maldicion",
-    "ajustes": { "ingenio": -1 }
+    "ajustes": {
+      "ingenio": -1
+    }
   },
   {
     "id": "hogaza_magica",
     "nombre": "Hogaza mágica",
     "descripcion": "Mientras lleves la hogaza mágica, tu grupo no necesita comer.",
     "categoria": "otra",
-    "ajustes": { "comidaPorDia": -10 }
+    "ajustes": {
+      "comidaPorDia": -10
+    }
   },
   {
     "id": "ropajes_de_pirata",
     "nombre": "Ropajes de pirata profesional",
     "descripcion": "Con esa pinta, los seguidores te cobran 10 monedas de oro menos al contratarlos.",
     "categoria": "otra",
-    "ajustes": { "precioSeguidores": -10 }
+    "ajustes": {
+      "precioSeguidores": -10
+    }
   },
   {
     "id": "se_corre_la_voz",
     "nombre": "Se corre la voz",
     "descripcion": "Tu fiesta a bordo fue sonada. Al llegar a un puerto, 2d6 marineros querrán unirse a tu tripulación.",
     "categoria": "otra",
-    "alLlegar": { "lugar": "puerto", "evento": "marineros_en_el_puerto" }
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "marineros_en_el_puerto"
+    }
   },
   {
     "id": "se_habla_de_tu_mando",
     "nombre": "Se habla de tu mando",
     "descripcion": "Uniste a una tripulación amotinada. Al llegar a un puerto, 2d6 marineros querrán navegar contigo.",
     "categoria": "otra",
-    "alLlegar": { "lugar": "puerto", "evento": "marineros_por_tu_mando" }
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "marineros_por_tu_mando"
+    }
   },
   {
     "id": "se_habla_de_tu_clemencia",
     "nombre": "Se habla de tu clemencia",
     "descripcion": "Perdonaste al cabecilla de un motín. Al llegar a un puerto, 1d6 marineros querrán navegar contigo.",
     "categoria": "otra",
-    "alLlegar": { "lugar": "puerto", "evento": "marineros_por_tu_clemencia" }
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "marineros_por_tu_clemencia"
+    }
   },
   {
     "id": "poder_de_la_amistad",
@@ -251,7 +321,10 @@
     "nombre": "El poder de la amistad",
     "descripcion": "Un papel que encontraste en un cofre pirata: «El verdadero tesoro es el poder de la amistad». En el próximo puerto, alguien querrá unirse a ti sin cobrar nada.",
     "categoria": "otra",
-    "alLlegar": { "lugar": "puerto", "evento": "poder_de_la_amistad" }
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "poder_de_la_amistad"
+    }
   },
   {
     "id": "mensaje_del_nativo",
@@ -259,7 +332,10 @@
     "nombre": "Mensaje del nativo",
     "descripcion": "Un joven nativo pide ayuda en un mensaje: quiere dejar su tribu y vivir aventuras. Te espera en la aldea marcada en el mapa.",
     "categoria": "otra",
-    "cita": { "lugar": "aldea", "evento": "nativo_de_la_botella" }
+    "cita": {
+      "lugar": "aldea",
+      "evento": "nativo_de_la_botella"
+    }
   },
   {
     "id": "mensaje_del_naufrago",
@@ -267,7 +343,10 @@
     "nombre": "Mensaje del náufrago",
     "descripcion": "Un náufrago pide que lo rescaten. Está en el naufragio marcado en el mapa.",
     "categoria": "otra",
-    "cita": { "lugar": "naufragio", "evento": "naufrago_de_la_botella" }
+    "cita": {
+      "lugar": "naufragio",
+      "evento": "naufrago_de_la_botella"
+    }
   },
   {
     "id": "carta_de_la_hija_del_gobernador",
@@ -275,7 +354,10 @@
     "nombre": "Carta de la hija del gobernador",
     "descripcion": "La hija de un gobernador te ha escrito: quiere conocerte. Te espera en el puerto marcado en el mapa.",
     "categoria": "otra",
-    "cita": { "lugar": "puerto", "evento": "carta_de_la_hija" }
+    "cita": {
+      "lugar": "puerto",
+      "evento": "carta_de_la_hija"
+    }
   },
   {
     "id": "esclavos_en_la_bodega",
@@ -284,7 +366,10 @@
     "categoria": "otra",
     "acumulable": true,
     "imagen": "iconosCondiciones/esclavosBodega.svg",
-    "alLlegar": { "lugar": "puerto", "evento": "esclavos_vendidos" }
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "esclavos_vendidos"
+    }
   },
   {
     "id": "patente_de_corso",
@@ -299,7 +384,10 @@
     "descripcion": "Con tu patente de corso, el gobernador te pagará 1d6x10 de oro por cada barco pirata derrotado cuando llegues a un puerto.",
     "categoria": "otra",
     "acumulable": true,
-    "alLlegar": { "lugar": "puerto", "evento": "recompensa_del_gobernador" }
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "recompensa_del_gobernador"
+    }
   },
   {
     "id": "mapa_misterioso",
@@ -308,7 +396,38 @@
     "descripcion": "Un viejo mapa señala un lugar, marcado en tu carta de navegación: al llegar descubrirás qué hay. Con un cartógrafo sabes de antemano qué es.",
     "categoria": "otra",
     "acumulable": true,
-    "cita": { "lugar": "lejos", "distancia": [3, 6] }
+    "cita": {
+      "lugar": "lejos",
+      "distancia": [
+        3,
+        6
+      ]
+    }
+  },
+  {
+    "id": "vision_de_los_espiritus",
+    "imagen": "iconosCondiciones/mapaMisterioso.svg",
+    "nombre": "Visión de los espíritus",
+    "descripcion": "Los espíritus te han mostrado un lugar, marcado en tu carta de navegación: al llegar descubrirás qué hay.",
+    "categoria": "otra",
+    "acumulable": true,
+    "cita": {
+      "lugar": "lejos",
+      "distancia": [
+        3,
+        6
+      ]
+    }
+  },
+  {
+    "id": "ofrenda_a_agwe",
+    "nombre": "Ofrenda a Agwé",
+    "descripcion": "Agwé, el loa del mar, ha aceptado tu sangre: en cuanto subas a tu barco, el viento soplará a tu favor.",
+    "categoria": "bendicion",
+    "alLlegar": {
+      "lugar": "barco",
+      "evento": "vientos_favorables"
+    }
   },
   {
     "id": "consejos_de_la_hija",
@@ -335,5 +454,16 @@
     "nombre": "Invitado por la hija del gobernador",
     "descripcion": "Has llegado a la cita con la hija del gobernador: +1 al dado mientras habléis.",
     "categoria": "otra"
+  },
+  {
+    "id": "deuda_del_contrabandista",
+    "nombre": "Deuda con los contrabandistas",
+    "descripcion": "Debes 50 monedas de oro a los socios de un contrabandista. Te esperarán en el próximo puerto al que llegues: si no puedes pagar, te entregarán a la guardia.",
+    "categoria": "otra",
+    "acumulable": true,
+    "alLlegar": {
+      "lugar": "puerto",
+      "evento": "cobro_de_la_deuda"
+    }
   }
 ]

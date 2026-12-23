@@ -294,6 +294,7 @@ export function nombreDeCondicion(id: string): string {
  * llevas un cartógrafo AHORA (veDestino): "Mapa misterioso: Ruinas antiguas".
  */
 export function textoDeMarca(condicion: string | undefined, evento?: string, veDestino = false): string {
+  if (condicion === CONDICION_VISION) return `${nombreDeCondicion(condicion)}: un lugar señalado`;
   if (condicion === CONDICION_MAPA_MISTERIOSO) {
     return veDestino && evento !== undefined ? `${nombreDeCondicion(condicion)}: ${nombreDeDestinoDelMapa(evento)}` : `${nombreDeCondicion(condicion)}: un lugar señalado`;
   }
@@ -301,6 +302,8 @@ export function textoDeMarca(condicion: string | undefined, evento?: string, veD
 }
 
 const CONDICION_MAPA_MISTERIOSO = 'mapa_misterioso';
+// La visión de la bruja vudú (E066): como el mapa, pero el cartógrafo no sabe leerla.
+const CONDICION_VISION = 'vision_de_los_espiritus';
 
 // Adónde puede llevar un mapa misterioso (E024), con el nombre que le pone el cartógrafo.
 const DESTINOS_DEL_MAPA: Record<string, string> = {

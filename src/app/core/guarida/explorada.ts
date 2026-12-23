@@ -19,9 +19,12 @@ import { echarAVecinaAlAzar } from '../viaje/mover';
 //   abandonada: si estaba en el mapa, desaparece: queda solo su terreno.
 //   hostil:     no te quieren ver más: bloqueada para siempre, con una X como las aldeas, y te echan a una casilla vecina.
 //   bloqueada:  como hostil, pero sin moverte (te llevan preso y la cárcel ya te mueve).
+//   al_lado:    unos piratas te llevan a la suya (E072, 21-dic): neutral en una casilla libre PEGADA a la tuya, y tú dentro.
+//               A bordo, en la costa de al lado o, sin ella, en un islote nuevo; el barco no se mueve. Sin sitio, nada
+//               (se pregunta antes con "siTiene": "sitio_para_guarida_al_lado").
 // En el mar nunca se bloquea nada (podría cerrar el paso del barco). Donde ya hay otro sitio (un puerto, una aldea, una
 // guarida que ya es neutral...) no se toca: la neutral se pone en la casilla libre más cercana, y las demás no dejan rastro.
-export const RESULTADOS_DE_GUARIDA = ['neutral', 'abandonada', 'hostil', 'bloqueada'] as const;
+export const RESULTADOS_DE_GUARIDA = ['neutral', 'abandonada', 'hostil', 'bloqueada', 'al_lado'] as const;
 export type ResultadoDeGuarida = (typeof RESULTADOS_DE_GUARIDA)[number];
 
 export interface ResultadoExplorada {
@@ -62,7 +65,31 @@ export function explorarGuarida(estado: Estado, resultado: ResultadoDeGuarida, d
       const fuera = echarAVecinaAlAzar(bloqueada, dados);
       return { estado: fuera.estado, cambios: fuera.cambios, eventos: fuera.eventos };
     }
+    case 'al_lado': {
+      const sitios = casillasParaGuaridaAlLado(estado);
+      if (sitios.length === 0) return igual;
+      const donde = sitios[dados.entero(0, sitios.length - 1)];
+      const enElAgua = esAgua(casillaEn(mapaDeLaPartida(estado), donde.col, donde.fila)!.terreno);
+      const con = ponerNeutral(estado, donde, enElAgua ? TERRENO_DEL_ISLOTE : undefined);
+      const dentro: Estado = { ...con, mundo: { ...con.mundo, posicion: donde } };
+      if (!aBordo) return { ...igual, estado: dentro };
+      // Has bajado a tierra: cuenta como llegar (el escorbuto se cura).
+      const llegada = llegar(dentro, { lugar: 'guarida' }, dados);
+      return { estado: llegada.estado, cambios: llegada.cambios, eventos: llegada.eventos };
+    }
   }
+}
+
+/**
+ * Las casillas pegadas a la tuya donde cabe la guarida a la que te llevan (E072): tierra libre; a bordo, sin jungla
+ * profunda (el barco no puede atracar junto a ella) y, si no hay tierra, mar abierto donde surja un islote.
+ */
+export function casillasParaGuaridaAlLado(estado: Estado): Coordenada[] {
+  const tierra = casillasParaLugarNuevo(estado, [1, 1]);
+  if (!vasABordo(estado)) return tierra;
+  const mapa = mapaDeLaPartida(estado);
+  const atracable = tierra.filter(c => casillaEn(mapa, c.col, c.fila)!.terreno !== 'jungla_profunda');
+  return atracable.length > 0 ? atracable : casillasParaIslaNueva(estado).map(({ col, fila }) => ({ col, fila }));
 }
 
 function conRasgo(estado: Estado, { col, fila }: Coordenada, rasgo: RasgoDelMapa | 'ninguno', terreno?: Terreno): Estado {

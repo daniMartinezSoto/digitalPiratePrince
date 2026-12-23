@@ -1,3 +1,4 @@
+import type { CategoriaCondicion } from '../catalogos/condicion';
 import type { IdTirada } from '../modificadores/id-tirada';
 import type { Caracteristica } from '../chequeos/chequeo';
 import type { EnemigoPedido, OpcionesDeCombate } from '../combate/combate';
@@ -103,8 +104,8 @@ export interface Rama {
   // En los textos, {puerto} es el puerto de la cárcel y {dias}, el día de prisión.
   prision?: PasoDePrision;
 
-  // Qué pasa con la casilla de una guarida pirata al explorarla (E038, 18-dic): "neutral", "abandonada", "hostil" o
-  // "bloqueada" (core/guarida/explorada.ts). Se aplica después de los efectos.
+  // Qué pasa con la casilla de una guarida pirata al explorarla (E038, 18-dic): "neutral", "abandonada", "hostil",
+  // "bloqueada" o "al_lado" (core/guarida/explorada.ts). Se aplica después de los efectos.
   guarida?: ResultadoDeGuarida;
 
   // Suma al dado de TODAS las tiradas que queden en este evento (14-dic). La carta de la hija del gobernador
@@ -180,6 +181,19 @@ export interface Paso extends Rama {
   // no se añade nada. El gobernador y su hija (E042, E044) reconocen al personaje.
   //   "textoSegunSobrenombre": { "el_fuerte": "Dos escoltas se colocan a tu lado...", "el_maldito": "..." }
   textoSegunSobrenombre?: Record<string, string>;
+
+  // UN SOSPECHOSO (21-dic, la traición, E030): al entrar en el paso se elige al azar a uno de tus seguidores que pueda
+  // traicionarte (ni inseparables, ni el hermano, ni el mono). Su nombre sale en los textos con {sospechoso}, y
+  // "perder_seguidor" con "{sospechoso}" hace que se marche justo él. Sin ninguno, {sospechoso} es este texto
+  // ("tu contramaestre") y "perder_seguidor" no hace nada. "siTiene" con "sospechoso_es_seguidor" dice cuál de los dos es.
+  // Mientras dure el evento, el sospechoso no cuenta en los "siTiene" de seguidores (no te ayuda: el diplomático).
+  //   "sospechoso": "tu contramaestre"
+  sospechoso?: string;
+
+  // OPCIONES AL AZAR (22-dic, la bruja vudú, E066): al entrar en el paso se sortean este número de opciones de entre las
+  // que se pueden elegir ahora (las que no llevan "siempre"), y solo se enseñan esas y las de "siempre". Cada vez que se
+  // entra en el paso, otro sorteo. Los rituales de la bruja: tres de seis, y "Ninguno, gracias".
+  opcionesAlAzar?: number;
 }
 
 export const TIPOS_DE_LOCAL = ['taberna'] as const;
@@ -199,6 +213,11 @@ export interface SegunDondeEstes {
 export const CANTIDAD_DEL_EVENTO = 'cantidad';
 // El hueco del seguidor que ha encontrado un "siTiene": en los textos ("{seguidor} cumple") y en "perder_seguidor".
 export const SEGUIDOR_DEL_EVENTO = '{seguidor}';
+// El sospechoso de la traición (21-dic): en los textos y en "perder_seguidor". Y, en siTiene, si es uno de tus seguidores.
+export const SOSPECHOSO_DEL_EVENTO = '{sospechoso}';
+export const SOSPECHOSO_ES_SEGUIDOR = 'sospechoso_es_seguidor';
+// Los que nunca son sospechosos (además de inseparables y vitales).
+export const NUNCA_SOSPECHOSOS: readonly string[] = ['mono', 'zombi_pirata'];
 // El tipo de ese seguidor, con su nombre de catálogo ("Navegante"), para los textos (3-dic).
 export const TIPO_DE_SEGUIDOR_DEL_EVENTO = '{tipoSeguidor}';
 
@@ -215,6 +234,9 @@ export interface Opcion {
   // sus seguidores ("Despedir a Bruno") y "Mejor no" (vuelve a las opciones). Al despedir a uno, se
   // aplican los efectos con ese "despedir" en el ganar_seguidor (lleva uno, y solo uno) y se sigue.
   hacerSitio?: boolean;
+
+  // Con "opcionesAlAzar" en el paso (22-dic): esta sale siempre, no entra en el sorteo ("Ninguno, gracias").
+  siempre?: true;
 
   efectos?: EfectoDefinicion[];
   paso?: string;
@@ -267,9 +289,13 @@ export interface Requisitos {
   // Que este objeto te quepa en el inventario (7-dic): el trueque de la aldea cobra la comida al aceptar, así que
   // si no cabe la opción sale desactivada ("tira algo para hacerle sitio"; tirar se puede con el evento abierto).
   cabeObjeto?: string;
+
+  // Tener alguna condición de esta categoría (22-dic): anular maldiciones con la bruja vudú (E066) pide "maldicion".
+  // Sin ninguna, sale desactivada ("No tienes ninguna maldición").
+  conCategoria?: CategoriaCondicion;
 }
 
-export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno', 'comida', 'sinCondicion', 'conCondicion', 'cabeObjeto'] as const;
+export const REQUISITOS = ['sinObjeto', 'puedeGanarSeguidor', 'puedeSubir', 'oro', 'famaMaxima', 'noLleno', 'comida', 'sinCondicion', 'conCondicion', 'cabeObjeto', 'conCategoria'] as const;
 
 /** Una tirada del evento: se tira "dado" (más el bonificador) y manda la fila que sale. */
 /** Un paso de "elegir dirección": cuántas casillas, lo que pasa después (su rama) y si no hay salida. */
@@ -383,6 +409,10 @@ export interface ChequeoDeEvento {
   // Se acumula mientras dure el evento. Secuestrar al gobernador (E042): un chequeo de Fuerza y otro de
   // Ingenio, y después la tirada con lo que hayan sumado.
   sumaAlDado?: true;
+
+  // true = se hace solo al llegar al paso y NO se enseña el dado (21-dic): el jugador solo lee lo que pasa. Los
+  // piratas perdidos (E072): si lo superas, se unen a tu tripulación; si no, se despiden sin más.
+  oculto?: true;
 
   exito: Rama;
   fallo: Rama;
@@ -501,4 +531,10 @@ export const PREFIJO_TRIPULACION_HASTA = 'tripulacion_hasta:';
 // "fama_minima:6" en siTiene (18-dic): tienes 6 de fama o más. Y "guarida_en_el_mapa": aquí hay una guarida apuntada en el
 // mapa (E038: si no entras, sigue ahí; una de un evento al azar se olvida).
 export const PREFIJO_FAMA_MINIMA = 'fama_minima:';
+// "oro_minimo:50" en siTiene (22-dic): llevas al menos ese oro. La deuda del contrabandista (E083): si no la pagas, arrestado.
+export const PREFIJO_ORO_MINIMO = 'oro_minimo:';
 export const GUARIDA_EN_EL_MAPA = 'guarida_en_el_mapa';
+// En siTiene (21-dic): hay una casilla libre pegada a la tuya para la guarida de los piratas perdidos (E072).
+export const SITIO_PARA_GUARIDA_AL_LADO = 'sitio_para_guarida_al_lado';
+// En siTiene (22-dic): vas a bordo de tu barco (también atracado en un puerto). La ofrenda a Agwé (E066).
+export const A_BORDO = 'a_bordo';

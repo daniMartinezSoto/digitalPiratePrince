@@ -5,7 +5,8 @@
   "libro": "E023",
   "entradas": [
     "piratas",
-    "entrega_de_la_tripulacion"
+    "entrega_de_la_tripulacion",
+    "deudas"
   ],
   "pasos": {
     "inicio": {
@@ -990,6 +991,61 @@
     "libre": {
       "prision": "salir",
       "texto": "Subes a tu barco, que te espera junto a {puerto}."
+    },
+    "deudas": {
+      "siTiene": {
+        "id": "bigote_falso",
+        "si": {
+          "paso": "bigote_deudas"
+        },
+        "no": {
+          "paso": "celda_deudas"
+        }
+      }
+    },
+    "bigote_deudas": {
+      "texto": "Los matones discuten con el guardia de la puerta cuánto les darán por ti. Nadie te mira, y llevas encima el bigote falso.",
+      "opciones": [
+        {
+          "texto": "Ponerte el bigote falso (se gasta)",
+          "efectos": [
+            {
+              "tipo": "perder_objeto",
+              "objeto": "bigote_falso"
+            },
+            {
+              "tipo": "quitar_condicion",
+              "condicion": "secuestro_frustrado"
+            }
+          ],
+          "paso": "con_bigote_deudas"
+        },
+        {
+          "texto": "Dejar que te encierren",
+          "paso": "celda_deudas"
+        }
+      ]
+    },
+    "con_bigote_deudas": {
+      "texto": "Te pones el bigote falso. «¿Y este quién es?» Los matones se miran, buscan a su deudor por todo el muelle y se marchan maldiciendo."
+    },
+    "celda_deudas": {
+      "prision": "encarcelar",
+      "texto": "Los socios del contrabandista no perdonan las deudas: te entregan en la cárcel de {puerto} y se marchan sin mirar atrás.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Los demás presos se apartan: nadie quiere compartir celda con tu maldición.",
+        "el_conformista": "Al menos hay techo y sopa. Has dormido en sitios peores.",
+        "el_nativo": "Los demás presos miran tus adornos kalinago y cuchichean.",
+        "el_fuerte": "Han hecho falta cuatro guardias para meterte en la celda.",
+        "el_navegante": "Un viejo marinero te reconoce desde otra celda: «¿Tú no eras quien nunca perdía el rumbo?»",
+        "el_superviviente": "Los demás presos se dan codazos al verte: han oído las historias que se cuentan de ti.",
+        "el_influyente": "El carcelero te reconoce y te pide una firma para su cuñada.",
+        "el_afortunado": "El carcelero te sirve el último cuenco de sopa caliente. Hasta aquí te acompaña la suerte.",
+        "el_contable": "El carcelero apunta tu nombre en el libro de registro, y tú le corriges dos sumas.",
+        "el_hermano": "Tu hermano suspira a tu lado: «Mamá tenía razón».",
+        "el_heredero": "«Tu padre también pasó una noche aquí», te dice el carcelero, casi con cariño."
+      },
+      "paso": "rumores"
     }
   }
 }

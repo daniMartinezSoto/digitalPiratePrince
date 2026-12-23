@@ -121,7 +121,7 @@ function estadoEn(s: Situacion, semilla: number): Estado {
     // Con objetos, la hija del gobernador de aquí ya enamorada (E044, 14-dic: la próxima vez quiere escaparse contigo).
     mundo: {
       ...estado.mundo, fase: 'accion', posicion,
-      banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true, ...(semilla % 2 === 0 ? { escapo_sin_ayuda: true, motin_en_la_carcel: true } : {}) } : semilla % 4 === 0 ? { ...estado.mundo.banderas, motin_en_la_carcel: true } : estado.mundo.banderas,
+      banderas: s.objetos ? { ...estado.mundo.banderas, hazana_en_las_rocas: true, ...(semilla % 3 === 1 ? { escarmiento_del_cabecilla: true } : {}), ...(semilla % 2 === 0 ? { escapo_sin_ayuda: true, motin_en_la_carcel: true } : {}) } : semilla % 4 === 0 ? { ...estado.mundo.banderas, motin_en_la_carcel: true } : estado.mundo.banderas,
       marcas: s.objetos ? [...estado.mundo.marcas, { ...posicion, tipo: 'hija_enamorada' }] : estado.mundo.marcas,
     },
   };

@@ -19,6 +19,7 @@ export function textoDeOpcion(opcion: OpcionVisible): string {
 }
 
 export const TEXTO_DE_MOTIVO_DE_OPCION: Record<NonNullable<OpcionVisible['motivo']>, string> = {
+  sin_maldicion: 'No tienes ninguna maldición',
   ya_lo_tienes: 'Ya lo tienes',
   grupo_lleno: 'Tu grupo está lleno',
   prohibido: 'No puedes tener más seguidores',

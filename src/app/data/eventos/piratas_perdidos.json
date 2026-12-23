@@ -1,0 +1,579 @@
+{
+  "id": "piratas_perdidos",
+  "titulo": "Piratas perdidos",
+  "imagen": "eventos/piratasPerdidos.png",
+  "libro": "E072",
+  "pasos": {
+    "inicio": {
+      "segun": {
+        "barco": {
+          "paso": "en_el_mar"
+        },
+        "puerto": {
+          "paso": "en_tierra"
+        },
+        "otro": {
+          "paso": "en_tierra"
+        }
+      }
+    },
+    "en_el_mar": {
+      "imagen": "eventos/piratasPerdidosMar.png",
+      "texto": "Entre las olas aparece un bote a la deriva con un grupo de piratas a bordo. Os hacen señas: dicen que llevan días perdidos.",
+      "paso": "a_primera_vista"
+    },
+    "en_tierra": {
+      "texto": "Te encuentras con un grupo de piratas desorientados. Dicen que llevan días dando vueltas sin encontrar el camino.",
+      "paso": "a_primera_vista"
+    },
+    "a_primera_vista": {
+      "textoSegunSobrenombre": {
+        "el_maldito": "Al oír tu nombre, uno se santigua por si acaso.",
+        "el_conformista": "Al menos tú sabes dónde estás. Más o menos.",
+        "el_nativo": "Miran tus adornos kalinago y dudan de si hablas su idioma.",
+        "el_fuerte": "A ninguno se le escapa el tamaño de tus brazos.",
+        "el_navegante": "Tú sabrías volver desde aquí con los ojos cerrados.",
+        "el_superviviente": "Conoces bien esas caras: son las de quien lleva días sin una comida caliente.",
+        "el_influyente": "Al reconocerte, alguno intenta peinarse un poco.",
+        "el_afortunado": "Con todo lo grande que es el Caribe, han ido a dar contigo.",
+        "el_contable": "Los cuentas dos veces, por costumbre.",
+        "el_hermano": "Tu hermano te da un codazo: «¿Te acuerdas de cuando nos perdimos nosotros?».",
+        "el_heredero": "Uno de ellos te mira como si le recordaras a alguien."
+      },
+      "paso": "alguien_conocido"
+    },
+    "alguien_conocido": {
+      "siTiene": {
+        "id": [
+          "pirata_experto",
+          "pirata_anciano"
+        ],
+        "si": {
+          "paso": "quiza_se_conocen"
+        },
+        "no": {
+          "paso": "quienes_son"
+        }
+      }
+    },
+    "quiza_se_conocen": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Se conocen?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 3,
+            "paso": "se_conocen"
+          },
+          {
+            "min": 4,
+            "max": 6,
+            "paso": "quienes_son"
+          }
+        ]
+      }
+    },
+    "se_conocen": {
+      "texto": "Uno de ellos se queda mirando a {seguidor}: «¡Que me parta un rayo! ¿Eres tú?». Un momento después se están abrazando entre carcajadas: navegaron en el mismo barco hace años.",
+      "paso": "tienen_hambre"
+    },
+    "quienes_son": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Quiénes son?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 2,
+            "paso": "senal_hostil"
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "paso": "senal_neutral"
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "paso": "senal_amistosa"
+          }
+        ]
+      }
+    },
+    "senal_hostil": {
+      "texto": "Están en los huesos, pero no sueltan la empuñadura del sable.",
+      "segun": {
+        "barco": {
+          "paso": "hostil_mar"
+        },
+        "puerto": {
+          "paso": "hostil_tierra"
+        },
+        "otro": {
+          "paso": "hostil_tierra"
+        }
+      }
+    },
+    "hostil_mar": {
+      "opciones": [
+        {
+          "texto": "Subirlos a bordo",
+          "paso": "hostiles"
+        },
+        {
+          "texto": "Dejar el bote atrás",
+          "paso": "pasar_de_largo"
+        }
+      ]
+    },
+    "hostil_tierra": {
+      "opciones": [
+        {
+          "texto": "Acercarte a ellos",
+          "paso": "hostiles"
+        },
+        {
+          "texto": "Seguir tu camino",
+          "paso": "pasar_de_largo"
+        }
+      ]
+    },
+    "senal_neutral": {
+      "texto": "Cuchichean entre ellos, y ninguno te mira a los ojos.",
+      "segun": {
+        "barco": {
+          "paso": "neutral_mar"
+        },
+        "puerto": {
+          "paso": "neutral_tierra"
+        },
+        "otro": {
+          "paso": "neutral_tierra"
+        }
+      }
+    },
+    "neutral_mar": {
+      "opciones": [
+        {
+          "texto": "Subirlos a bordo",
+          "paso": "neutrales"
+        },
+        {
+          "texto": "Dejar el bote atrás",
+          "paso": "pasar_de_largo"
+        }
+      ]
+    },
+    "neutral_tierra": {
+      "opciones": [
+        {
+          "texto": "Acercarte a ellos",
+          "paso": "neutrales"
+        },
+        {
+          "texto": "Seguir tu camino",
+          "paso": "pasar_de_largo"
+        }
+      ]
+    },
+    "senal_amistosa": {
+      "texto": "El que va delante levanta las manos vacías y te dedica una sonrisa cansada.",
+      "segun": {
+        "barco": {
+          "paso": "amistosa_mar"
+        },
+        "puerto": {
+          "paso": "amistosa_tierra"
+        },
+        "otro": {
+          "paso": "amistosa_tierra"
+        }
+      }
+    },
+    "amistosa_mar": {
+      "opciones": [
+        {
+          "texto": "Subirlos a bordo",
+          "paso": "tienen_hambre"
+        },
+        {
+          "texto": "Dejar el bote atrás",
+          "paso": "pasar_de_largo"
+        }
+      ]
+    },
+    "amistosa_tierra": {
+      "opciones": [
+        {
+          "texto": "Acercarte a ellos",
+          "paso": "tienen_hambre"
+        },
+        {
+          "texto": "Seguir tu camino",
+          "paso": "pasar_de_largo"
+        }
+      ]
+    },
+    "pasar_de_largo": {
+      "segun": {
+        "barco": {
+          "texto": "El bote se va haciendo pequeño, hasta que solo quedan las olas."
+        },
+        "puerto": {
+          "texto": "Sigues tu camino. Detrás de ti, las voces se van apagando."
+        },
+        "otro": {
+          "texto": "Sigues tu camino. Detrás de ti, las voces se van apagando."
+        }
+      }
+    },
+    "hostiles": {
+      "cantidad": "1d6x6+14",
+      "texto": "En cuanto los tienes cerca, os rodean y desenvainan. Perdidos o no, quieren todo lo que llevas encima.",
+      "opciones": [
+        {
+          "texto": "Luchar contra ellos",
+          "paso": "pelea"
+        },
+        {
+          "texto": "Convencerlos de que te dejen en paz (chequeo de Ingenio)",
+          "paso": "convencerlos"
+        },
+        {
+          "texto": "Darles {cantidad} monedas de oro para que te dejen en paz",
+          "requiere": {
+            "oro": "cantidad"
+          },
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": "-cantidad"
+            }
+          ],
+          "paso": "pagados"
+        }
+      ]
+    },
+    "pagados": {
+      "texto": "Cuentan las monedas dos veces y se marchan por donde han venido, sin dar las gracias."
+    },
+    "convencerlos": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "exito": {
+          "texto": "Les haces ver que hay presas mucho más fáciles que tú. Se miran, envainan los sables y se marchan por donde han venido."
+        },
+        "fallo": {
+          "texto": "No se creen ni una palabra. «¡Basta de charla!»",
+          "paso": "pelea"
+        }
+      }
+    },
+    "pelea": {
+      "combate": {
+        "encuentro": "piratas_hostiles",
+        "botonDelEncuentro": "¿Quién viene a por ti?",
+        "boton": "¡A por ellos!",
+        "victoria": {
+          "paso": "derrotados"
+        },
+        "huida": {
+          "paso": "escapas"
+        }
+      }
+    },
+    "derrotados": {
+      "segun": {
+        "barco": {
+          "texto": "Los que quedan en pie saltan al bote y reman como si los persiguiera el diablo."
+        },
+        "puerto": {
+          "texto": "Los que quedan en pie echan a correr. Esta vez se pierden de verdad."
+        },
+        "otro": {
+          "texto": "Los que quedan en pie echan a correr. Esta vez se pierden de verdad."
+        }
+      }
+    },
+    "escapas": {
+      "segun": {
+        "barco": {
+          "texto": "Te abres paso hasta los tuyos, y entre todos los echáis de vuelta a su bote."
+        },
+        "puerto": {
+          "texto": "Echas a correr y no paras hasta dejar de oírlos."
+        },
+        "otro": {
+          "texto": "Echas a correr y no paras hasta dejar de oírlos."
+        }
+      }
+    },
+    "neutrales": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Qué quieren?",
+        "oculta": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Algo en ti no les gusta. Cuando quieres darte cuenta, ya han desenvainado.",
+            "paso": "pelea"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "paso": "huyen"
+          },
+          {
+            "min": 3,
+            "max": 4,
+            "paso": "quieren_unirse"
+          },
+          {
+            "min": 5,
+            "max": 6,
+            "paso": "tienen_guarida"
+          }
+        ]
+      }
+    },
+    "huyen": {
+      "segun": {
+        "barco": {
+          "texto": "Apenas pisan la cubierta, uno grita algo y todos saltan por la borda. Nadie entiende qué les ha asustado tanto."
+        },
+        "puerto": {
+          "texto": "Das un paso hacia ellos y echan a correr. En un momento no queda ni rastro."
+        },
+        "otro": {
+          "texto": "Das un paso hacia ellos y echan a correr. En un momento no queda ni rastro."
+        }
+      }
+    },
+    "quieren_unirse": {
+      "siTiene": {
+        "id": "tripulacion_completa",
+        "si": {
+          "texto": "Preguntan si hay sitio en tu tripulación, pero en tu barco no cabe un alma más. Les indicas el rumbo a puerto y os despedís."
+        },
+        "no": {
+          "texto": "Uno pregunta si hay sitio en tu tripulación. Al momento, lo preguntan todos.",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": "1d6"
+            }
+          ]
+        }
+      }
+    },
+    "tienen_guarida": {
+      "siTiene": {
+        "id": "sitio_para_guarida_al_lado",
+        "si": {
+          "paso": "invitacion"
+        },
+        "no": {
+          "paso": "quieren_unirse"
+        }
+      }
+    },
+    "invitacion": {
+      "texto": "Cuchichean un poco más y al fin se deciden: no están perdidos. Tienen una guarida aquí al lado, y te invitan a acompañarlos.",
+      "opciones": [
+        {
+          "texto": "Ir con ellos a su guarida",
+          "paso": "con_ellos"
+        },
+        {
+          "texto": "Rechazar la invitación",
+          "paso": "rechazada"
+        }
+      ]
+    },
+    "con_ellos": {
+      "segun": {
+        "barco": {
+          "paso": "guarida_mar"
+        },
+        "puerto": {
+          "paso": "guarida_tierra"
+        },
+        "otro": {
+          "paso": "guarida_tierra"
+        }
+      }
+    },
+    "guarida_mar": {
+      "imagen": "eventos/guaridaPirata.png",
+      "guarida": "al_lado",
+      "texto": "Te guían hasta una cueva escondida entre las rocas, con argollas de hierro para amarrar. Dentro hay hamacas, ron y un hueco junto al fuego. Desde hoy, esta guarida también es tu casa."
+    },
+    "guarida_tierra": {
+      "imagen": "eventos/guaridaPirata.png",
+      "guarida": "al_lado",
+      "texto": "Los sigues por un sendero que no sale en ningún mapa, hasta la boca de una cueva. Dentro hay hamacas, ron y un hueco junto al fuego. Desde hoy, esta guarida también es tu casa."
+    },
+    "rechazada": {
+      "texto": "Se encogen de hombros. «Tú te lo pierdes.»"
+    },
+    "tienen_hambre": {
+      "texto": "Llevan días sin probar bocado. Te piden algo de comer y prometen que sabrán agradecértelo.",
+      "opciones": [
+        {
+          "texto": "Darles 5 de comida",
+          "requiere": {
+            "comida": 5
+          },
+          "efectos": [
+            {
+              "tipo": "comida",
+              "cantidad": -5
+            }
+          ],
+          "paso": "agradecidos"
+        },
+        {
+          "texto": "Darles 10 de comida (+1 al dado)",
+          "requiere": {
+            "comida": 10
+          },
+          "efectos": [
+            {
+              "tipo": "comida",
+              "cantidad": -10
+            }
+          ],
+          "paso": "banquete"
+        },
+        {
+          "texto": "No darles nada",
+          "paso": "sin_comida"
+        }
+      ]
+    },
+    "sin_comida": {
+      "texto": "Asienten sin protestar. Están acostumbrados a que les digan que no."
+    },
+    "banquete": {
+      "texto": "No recuerdan un banquete así. Alguno hasta se emociona.",
+      "bonoAlDado": 1,
+      "paso": "agradecidos"
+    },
+    "agradecidos": {
+      "tirada": {
+        "dado": "1d6",
+        "boton": "¿Cómo te lo agradecerán?",
+        "alEntrar": true,
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "texto": "Juntan entre todos el oro que les queda y te lo ponen en la mano.",
+            "efectos": [
+              {
+                "tipo": "oro",
+                "cantidad": "1d6x10"
+              }
+            ],
+            "paso": "despedida"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "texto": "Te dan un arcón que llevan días arrastrando. Nunca han conseguido abrirlo.",
+            "llamar": "cofre",
+            "paso": "despedida"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "texto": "Te dan el mapa que los trajo hasta aquí. «A ver si tú lo entiendes.»",
+            "llamar": "mapa_misterioso",
+            "paso": "despedida"
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "texto": "Te dan lo mejor que llevan encima.",
+            "llamar": "tesoro",
+            "paso": "despedida"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "texto": "Te dan una reliquia que encontraron en la jungla. Ninguno quiere seguir durmiendo cerca de ella.",
+            "llamar": "tesoro_magico",
+            "paso": "despedida"
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Una reliquia muy antigua",
+            "paso": "reliquia"
+          }
+        ]
+      }
+    },
+    "reliquia": {
+      "siTiene": {
+        "id": [
+          "idolo_antediluviano",
+          "bandera:idolo_antediluviano_vendido"
+        ],
+        "si": {
+          "texto": "Te dan una reliquia que encontraron en la jungla. Ninguno quiere seguir durmiendo cerca de ella.",
+          "llamar": "tesoro_magico",
+          "paso": "despedida"
+        },
+        "no": {
+          "texto": "Te dan una reliquia que encontraron en la jungla, envuelta en trapos: un ídolo muy antiguo que parece latir con luz propia. Es el ídolo antediluviano.",
+          "efectos": [
+            {
+              "tipo": "ganar_objeto",
+              "objeto": "idolo_antediluviano"
+            }
+          ],
+          "paso": "despedida"
+        }
+      }
+    },
+    "despedida": {
+      "siTiene": {
+        "id": "tripulacion_completa",
+        "si": {
+          "paso": "adios"
+        },
+        "no": {
+          "paso": "se_unen"
+        }
+      }
+    },
+    "se_unen": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "oculto": true,
+        "exito": {
+          "texto": "A la hora de despediros, nadie se mueve. No tienen adónde volver, y contigo se come bien: se unen a tu tripulación.",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": "1d6+1"
+            }
+          ]
+        },
+        "fallo": {
+          "paso": "adios"
+        }
+      }
+    },
+    "adios": {
+      "texto": "Te dan las gracias una vez más, y cada uno sigue su rumbo."
+    }
+  }
+}

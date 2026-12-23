@@ -1,3 +1,4 @@
+import { TIPOS_SEGUIDOR } from '../catalogos/cargar-seguidores';
 import { AJUSTES } from '../ajustes/ajustes';
 import { conCausaDeMuerte } from '../efectos/causa-de-muerte';
 import { CONDICIONES } from '../catalogos/cargar-condiciones';
@@ -111,7 +112,7 @@ export function sePuedePagarConOro(jugador: Jugador, lugar: Lugar): boolean {
  *   - sube "diasSinComer" y se pone la condición "hambre";
  *   - pierde tantos PV como días lleva sin comer (1, 2, 3...). Si eso le dejaría sin vida:
  *     1d6, con 1 muere; con 2 o más se queda con 1 PV;
- *   - cada seguidor que no sea inseparable se marcha con probabilidad 10 + 10 x días % (tope 100);
+ *   - cada seguidor que no sea inseparable (ni de los que no pasan hambre: el zombi) se marcha con probabilidad 10 + 10 x días % (tope 100);
  *   - con esa misma probabilidad hay motín (se devuelve como evento pendiente).
  * Después, la partida pasa a la fase "descanso".
  *
@@ -207,7 +208,7 @@ export function comer(
 
     // Cada seguidor decide si se marcha (los inseparables ni se lo plantean).
     const seQuedan = actual.jugador.seguidores.filter(seguidor => {
-      if (seguidor.inseparable || !dados.probabilidad(probabilidad)) {
+      if (seguidor.inseparable || TIPOS_SEGUIDOR.find(t => t.id === seguidor.tipo)?.noSeVaPorHambre || !dados.probabilidad(probabilidad)) {
         return true;
       }
       cambios.push({ tipo: 'seguidor_se_marcha', seguidor: seguidor.id, nombre: seguidor.nombre });

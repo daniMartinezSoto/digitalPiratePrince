@@ -1,0 +1,225 @@
+{
+  "id": "traicion",
+  "titulo": "Traición",
+  "imagen": "eventos/traicion.png",
+  "libro": "E030",
+  "pasos": {
+    "inicio": {
+      "texto": "Hace días que algo no va bien a bordo: conversaciones que se cortan cuando pasas, miradas que se apartan.",
+      "paso": "aviso"
+    },
+    "aviso": {
+      "sospechoso": "tu contramaestre",
+      "texto": "Esta noche, uno de tus marineros se te acerca y te susurra que no te fíes de {sospechoso}: cree que quiere traicionarte.",
+      "textoSegunSobrenombre": {
+        "el_maldito": "Con la maldición que llevas encima, ya nada te extraña.",
+        "el_conformista": "Con lo tranquilas que iban las cosas.",
+        "el_nativo": "Entre los kalinago, un traidor no duraba ni una luna.",
+        "el_fuerte": "De frente nadie se atreve contigo. Por la espalda, quizá sí.",
+        "el_navegante": "En alta mar no hay adónde huir: ni para un traidor, ni para ti.",
+        "el_superviviente": "Has salido de cosas peores que una puñalada por la espalda. O eso quieres creer.",
+        "el_influyente": "Tu palabra pesa en cubierta, pero no para todos.",
+        "el_afortunado": "Por una vez, la suerte te ha avisado a tiempo.",
+        "el_contable": "Repasas las cuentas de memoria: alguien a bordo gasta más de lo que le pagas.",
+        "el_hermano": "Tu hermano te habla en voz baja: «Yo de ti, dormiría con un ojo abierto».",
+        "el_heredero": "Tu padre siempre decía que el peligro nunca viene de fuera."
+      },
+      "paso": "ayuda"
+    },
+    "ayuda": {
+      "siTiene": {
+        "id": "diplomatico",
+        "si": {
+          "paso": "que_haces_con_diplomatico"
+        },
+        "no": {
+          "paso": "que_haces"
+        }
+      }
+    },
+    "que_haces": {
+      "opciones": [
+        {
+          "texto": "No correr riesgos: deshacerte de {sospechoso}",
+          "paso": "deshacerte"
+        },
+        {
+          "texto": "Hablar con {sospechoso} (chequeo de Ingenio)",
+          "paso": "hablar"
+        },
+        {
+          "texto": "Esperar a ver qué pasa",
+          "paso": "esperar"
+        }
+      ]
+    },
+    "que_haces_con_diplomatico": {
+      "texto": "{seguidor} se ofrece a acompañarte. Si hay que hablar, sabe qué decir y cómo decirlo.",
+      "opciones": [
+        {
+          "texto": "No correr riesgos: deshacerte de {sospechoso}",
+          "paso": "deshacerte"
+        },
+        {
+          "texto": "Hablar con {sospechoso}, con ayuda de {seguidor} (chequeo de Ingenio, más fácil)",
+          "paso": "hablar_con_diplomatico"
+        },
+        {
+          "texto": "Esperar a ver qué pasa",
+          "paso": "esperar"
+        }
+      ]
+    },
+    "deshacerte": {
+      "siTiene": {
+        "id": "sospechoso_es_seguidor",
+        "si": {
+          "texto": "No te la juegas. Esa misma noche, {sospechoso} desaparece por la borda. Nunca sabrás si de verdad quería traicionarte.",
+          "efectos": [
+            {
+              "tipo": "perder_seguidor",
+              "seguidor": "{sospechoso}"
+            }
+          ]
+        },
+        "no": {
+          "texto": "No te la juegas. Esa misma noche, tu contramaestre desaparece por la borda. Nunca sabrás si de verdad quería traicionarte, pero sus amigos no te lo perdonan: al amanecer, unos cuantos se han marchado en uno de los botes.",
+          "efectos": [
+            {
+              "tipo": "tripulacion",
+              "cantidad": "-2d6"
+            }
+          ]
+        }
+      }
+    },
+    "hablar": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "sumaAlDado": true,
+        "exito": {
+          "texto": "Os sentáis a solas y habláis sin rodeos. Al final os dais la mano: no había nada que no se pudiera arreglar hablando."
+        },
+        "fallo": {
+          "texto": "Por más que insistes, {sospechoso} lo niega todo. Pero ahora sabe que sospechas.",
+          "paso": "desenlace"
+        }
+      }
+    },
+    "hablar_con_diplomatico": {
+      "chequeo": {
+        "caracteristica": "ingenio",
+        "alEntrar": true,
+        "sumaAlDado": true,
+        "modificador": -1,
+        "exito": {
+          "texto": "Con {seguidor} a tu lado, os sentáis a solas y habláis sin rodeos. Al final os dais la mano: no había nada que no se pudiera arreglar hablando."
+        },
+        "fallo": {
+          "texto": "Ni con la ayuda de {seguidor}: por más que insistís, {sospechoso} lo niega todo. Pero ahora sabe que sospechas.",
+          "paso": "desenlace"
+        }
+      }
+    },
+    "esperar": {
+      "texto": "Decides no mover ficha y esperar a ver qué pasa.",
+      "paso": "desenlace"
+    },
+    "desenlace": {
+      "tirada": {
+        "dado": "1d6",
+        "alEntrar": true,
+        "boton": "¿Qué se estaba tramando?",
+        "filas": [
+          {
+            "min": 1,
+            "max": 1,
+            "resumen": "Un motín",
+            "texto": "Los rumores eran ciertos, y {sospechoso} no estaba solo: media tripulación se ha puesto de su parte. Al verse descubierto huye en un bote, pero deja el motín en marcha.",
+            "efectos": [
+              {
+                "tipo": "perder_seguidor",
+                "seguidor": "{sospechoso}"
+              }
+            ],
+            "evento": "motin",
+            "empezarEn": "por_traicion"
+          },
+          {
+            "min": 2,
+            "max": 2,
+            "resumen": "Un motín, con casi todos de tu lado",
+            "texto": "Los rumores eran ciertos: se estaba organizando un motín. Al verse descubierto, {sospechoso} huye en un bote, pero la mayor parte de la tripulación sigue de tu lado.",
+            "efectos": [
+              {
+                "tipo": "perder_seguidor",
+                "seguidor": "{sospechoso}"
+              }
+            ],
+            "evento": "motin",
+            "empezarEn": "por_traicion_con_apoyo"
+          },
+          {
+            "min": 3,
+            "max": 3,
+            "resumen": "Veneno",
+            "texto": "Esa noche, la cena tiene un sabor amargo. Cuando te das cuenta, ya es tarde: veneno. Pillas a {sospechoso} con el frasco en la mano y lo echas del barco en el bote más viejo que tienes, pero el veneno ya está dentro y pasas la noche retorciéndote de dolor.",
+            "efectos": [
+              {
+                "tipo": "perder_seguidor",
+                "seguidor": "{sospechoso}"
+              },
+              {
+                "tipo": "vida",
+                "cantidad": "-1d6"
+              }
+            ],
+            "muerte": "El veneno era más fuerte que tú. Ya no vuelves a despertar."
+          },
+          {
+            "min": 4,
+            "max": 4,
+            "resumen": "Un asesino a sueldo",
+            "texto": "No era {sospechoso}: alguien ha pagado a uno de tus marineros para matarte. Lo descubres en tu camarote, cuchillo en mano.",
+            "paso": "asesino"
+          },
+          {
+            "min": 5,
+            "max": 5,
+            "resumen": "Falsa alarma",
+            "texto": "Falsa alarma. Nadie quería traicionarte: solo eran habladurías de cubierta."
+          },
+          {
+            "min": 6,
+            "max": 6,
+            "resumen": "Una fiesta en tu honor",
+            "texto": "El ambiente era extraño por otro motivo: la tripulación te estaba preparando una fiesta en tu honor. Y quien lo organizaba todo era {sospechoso}.",
+            "evento": "fiesta"
+          }
+        ]
+      }
+    },
+    "asesino": {
+      "combate": {
+        "enemigos": [
+          {
+            "enemigo": "asesino_a_sueldo",
+            "recompensa": [
+              {
+                "tipo": "oro",
+                "cantidad": "2d6"
+              }
+            ]
+          }
+        ],
+        "puedeHuir": false,
+        "boton": "Defenderte",
+        "victoria": {
+          "texto": "El asesino cae a tus pies. En su bolsa llevaba el adelanto del encargo. Quién se lo pagó, eso no lo sabrás nunca."
+        }
+      },
+      "muerte": "El cuchillo del asesino encuentra su sitio. Alguien, en algún puerto, cobrará por esto."
+    }
+  }
+}

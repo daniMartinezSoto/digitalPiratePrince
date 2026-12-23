@@ -21,12 +21,12 @@ describe('cargar eventos', () => {
     expect(existeEvento('deseo')).toBe(true);
     expect(existeEvento('tesoro_magico')).toBe(true);
     expect(existeEvento('mapa_misterioso')).toBe(true);
-    expect(existeEvento('traicion')).toBe(false);
+    expect(existeEvento('nido')).toBe(false);
   });
 
   // No es un error (salen como "pendiente"), pero así se ve qué falta por escribir.
   it('los eventos a los que se salta y aún no existen son los esperados', () => {
-    expect(eventosQueFaltan(EVENTOS)).toEqual(['contrabandista', 'fruta_misteriosa', 'fugitivo', 'muchacha_perdida', 'nido', 'subasta_secreta', 'traicion', 'viaje_astral']);
+    expect(eventosQueFaltan(EVENTOS)).toEqual(['fruta_misteriosa', 'fugitivo', 'muchacha_perdida', 'nido', 'subasta_secreta', 'viaje_astral']);
   });
 
   describe('el deseo (E041)', () => {

@@ -55,16 +55,16 @@ describe('conSusEventos: la puerta de los eventos', () => {
   });
 
   it('los que no existen salen en "pendientes" y no bloquean nada', () => {
-    const r = conSusEventos({ estado: estadoCon(), eventos: ['traicion'] }, new Dados(1));
+    const r = conSusEventos({ estado: estadoCon(), eventos: ['nido'] }, new Dados(1));
 
-    expect(r.pendientes).toEqual(['traicion']);
+    expect(r.pendientes).toEqual(['nido']);
     expect(hayEventoEnCurso(r.estado)).toBe(false);
   });
 
   it('una mezcla: los programados a la pila y los otros a pendientes, en orden', () => {
-    const r = conSusEventos({ estado: estadoCon(), eventos: ['traicion', 'deseo'] }, new Dados(1));
+    const r = conSusEventos({ estado: estadoCon(), eventos: ['nido', 'deseo'] }, new Dados(1));
 
-    expect(r.pendientes).toEqual(['traicion']);
+    expect(r.pendientes).toEqual(['nido']);
     expect(vistaDelEvento(r.estado)!.titulo).toBe('Deseo');
   });
 

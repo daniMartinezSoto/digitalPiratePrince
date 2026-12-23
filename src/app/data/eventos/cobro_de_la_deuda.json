@@ -1,0 +1,28 @@
+{
+  "id": "cobro_de_la_deuda",
+  "titulo": "Cobro de la deuda",
+  "imagen": "eventos/contrabandista.jpeg",
+  "libro": "E083",
+  "pasos": {
+    "inicio": {
+      "texto": "Nada más pisar el muelle, dos matones te cortan el paso. Vienen de parte del contrabandista, a cobrar las 50 monedas que les debes.",
+      "siTiene": {
+        "id": "oro_minimo:50",
+        "si": {
+          "texto": "Cuentas las monedas una a una y se las das. Se marchan sin despedirse.",
+          "efectos": [
+            {
+              "tipo": "oro",
+              "cantidad": -50
+            }
+          ]
+        },
+        "no": {
+          "texto": "No tienes con qué pagar. Te sujetan por los brazos y te llevan ante la guardia.",
+          "evento": "arrestado",
+          "empezarEn": "deudas"
+        }
+      }
+    }
+  }
+}

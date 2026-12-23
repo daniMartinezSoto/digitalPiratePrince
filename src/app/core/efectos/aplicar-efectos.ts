@@ -166,6 +166,10 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
         quitarCondicion(estado, posicion, catalogos.condiciones, cambios);
       } else {
         quitarUnaDeCategoria(estado, efecto.categoria, catalogos.condiciones, cambios);
+        // "todas": se repite mientras quede alguna (una puede llevarse otras con ella: "seVaCon").
+        while (efecto.todas && estado.jugador.condiciones.some(c => buscarFicha(catalogos.condiciones, c.id, 'condición').categoria === efecto.categoria)) {
+          quitarUnaDeCategoria(estado, efecto.categoria, catalogos.condiciones, cambios);
+        }
       }
       ajustarALosTopes(jugador, dados, catalogos.condiciones, cambios);
       return;
@@ -240,7 +244,7 @@ function aplicarUno(estado: Estado, efecto: Efecto, dados: Dados, catalogos: Cat
       ganarSeguidor(jugador, efecto, dados, catalogos, cambios);
       return;
     case 'perder_seguidor':
-      perderSeguidor(jugador, efecto.seguidor, cambios);
+      perderSeguidor(jugador, efecto.seguidor, cambios, efecto.idSeguidor);
       return;
     case 'ganar_partida':
       terminarPartida(estado, { resultado: 'victoria', motivo: 'evento' }, cambios);
@@ -769,8 +773,8 @@ function ganarSeguidor(jugador: Jugador, efecto: EfectoGanarSeguidor, dados: Dad
  * Se marcha un seguidor de ese TIPO (el primero que haya). Los inseparables y el vital no se van nunca.
  * Si no hay ninguno que pueda irse, no pasa nada. La pandemia (E020): obligas al barbero a curar y se va.
  */
-function perderSeguidor(jugador: Jugador, tipo: string, cambios: Cambio[]): void {
-  const posicion = jugador.seguidores.findIndex(s => s.tipo === tipo && !s.inseparable && !s.vital);
+function perderSeguidor(jugador: Jugador, tipo: string, cambios: Cambio[], idSeguidor?: string): void {
+  const posicion = jugador.seguidores.findIndex(s => (idSeguidor === undefined ? s.tipo === tipo : s.id === idSeguidor) && !s.inseparable && !s.vital);
   if (posicion === -1) {
     return;
   }

@@ -63,6 +63,8 @@ function validarTipoSeguidor(tipo: TipoSeguidor, idsDeHabilidades: string[], lis
   if (!esEnteroDesde(t['resistencia'], 1)) {
     errores.push(`${nombre}: la resistencia debe ser un número entero de 1 o más.`);
   }
+  if (t['noSeVaPorHambre'] !== undefined && t['noSeVaPorHambre'] !== true) errores.push(`${nombre}: "noSeVaPorHambre" solo puede ser true.`);
+  if (t['prefijoDelNombre'] !== undefined && !esTextoConContenido(t['prefijoDelNombre'])) errores.push(`${nombre}: "prefijoDelNombre" debe ser un texto ("Zombi").`);
   if (t['precio'] !== undefined && !esEnteroDesde(t['precio'], 0)) {
     errores.push(`${nombre}: el precio debe ser un número entero de 0 o más (si no se contrata en puertos, no lo pongas).`);
   }

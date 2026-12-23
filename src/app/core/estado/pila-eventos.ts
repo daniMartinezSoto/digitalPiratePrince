@@ -167,6 +167,13 @@ export interface MarcoEvento {
   // Y su tipo ("bruja_vudu"), para "perder_seguidor" con "seguidor": "{seguidor}".
   tipoSeguidor?: string;
 
+  // El sospechoso de la traición (E030, 21-dic), para los textos con {sospechoso}: uno de tus seguidores (con su id, para
+  // "perder_seguidor" con "{sospechoso}") o, si no hay ninguno que pueda serlo, alguien sin ficha ("tu contramaestre").
+  sospechoso?: { nombre: string; id?: string; tipo?: string };
+
+  // "opcionesAlAzar" (22-dic): los números de las opciones sorteadas en este paso (las de "siempre" no se apuntan).
+  opcionesSorteadas?: number[];
+
   // La cárcel (E023): el nombre de su puerto y qué día de prisión es, para los textos con {puerto} y {dias}.
   puerto?: string;
   diasPreso?: number;

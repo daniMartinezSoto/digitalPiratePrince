@@ -51,7 +51,7 @@ export function crearSeguidor(
   const seguidor: Seguidor = {
     id: idLibre(tipo.id, seguidoresActuales),
     tipo: tipo.id,
-    nombre: opciones.nombre ?? nombreAlAzar(seguidoresActuales, dados, nombresDe(tipo.nombres, fuentes.nombres)),
+    nombre: opciones.nombre ?? conPrefijo(tipo, nombreAlAzar(seguidoresActuales, dados, nombresDe(tipo.nombres, fuentes.nombres))),
     ataque: tipo.ataque,
     resistencia,
     resistenciaMaxima: resistencia,
@@ -83,7 +83,12 @@ export function sortearNombreDeSeguidor(
   if (!tipo) {
     throw new Error(`sortearNombreDeSeguidor: no existe el tipo de seguidor "${idTipo}"`);
   }
-  return nombreAlAzar(seguidoresActuales, dados, nombresDe(tipo.nombres, fuentes.nombres));
+  return conPrefijo(tipo, nombreAlAzar(seguidoresActuales, dados, nombresDe(tipo.nombres, fuentes.nombres)));
+}
+
+/** El nombre con lo que lleve delante su ficha ("Zombi"). */
+function conPrefijo(tipo: { prefijoDelNombre?: string }, nombre: string): string {
+  return tipo.prefijoDelNombre ? `${tipo.prefijoDelNombre} ${nombre}` : nombre;
 }
 
 /**

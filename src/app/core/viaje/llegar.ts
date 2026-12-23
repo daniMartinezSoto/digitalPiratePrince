@@ -39,6 +39,7 @@ export interface ResultadoLlegada {
 export function lugaresDeLlegada(llegada: Llegada): LugarDeLlegada[] {
   const lugares: LugarDeLlegada[] = [];
   if (llegada.lugar !== 'barco') lugares.push('tierra');
+  if (llegada.lugar === 'barco') lugares.push('barco');
   if (llegada.lugar === 'puerto') lugares.push('puerto');
   if (llegada.lugar === 'aldea') lugares.push('aldea');
   if (llegada.rasgo === 'naufragio') lugares.push('naufragio');

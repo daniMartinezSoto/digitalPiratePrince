@@ -19,6 +19,8 @@ import type { EfectoDefinicion } from '../tablas/efecto';
 import { grupoLleno, seguidorDeTipo, seguidoresDespedibles } from '../seguidores/consultas';
 import { crearSeguidor } from '../seguidores/crear-seguidor';
 import { TIPOS_SEGUIDOR, TIPOS_SEGUIDOR_AL_AZAR } from '../catalogos/cargar-seguidores';
+import { CONDICIONES } from '../catalogos/cargar-condiciones';
+import { vasABordo } from '../mapa/donde-estas';
 import { SEGUIDOR_AL_AZAR } from '../tablas/efecto';
 import { EVENTOS } from './cargar-eventos';
 import { ENCUENTROS } from '../encuentros/cargar-encuentros';
@@ -42,9 +44,9 @@ import type { TipoDeMarca } from '../estado/mundo';
 import { vistaDeLaTaberna, type VistaDeLaTaberna } from '../locales/taberna';
 import { sortearSurtido, vistaDeLaTienda, type VistaDeLaTienda } from '../tiendas/consultas';
 import { obtenerTienda } from '../tiendas/cargar-tiendas';
-import { explorarGuarida, hayGuaridaEnElMapa } from '../guarida/explorada';
+import { casillasParaGuaridaAlLado, explorarGuarida, hayGuaridaEnElMapa } from '../guarida/explorada';
 import { aplicarPrision, hayCosasConfiscadas, nombreDelPuertoDeLaCarcel } from '../prision/prision';
-import { ALGUN_SEGUIDOR, COSAS_CONFISCADAS, TRIPULACION_COMPLETA, GUARIDA_EN_EL_MAPA, PREFIJO_DIAS_PRESO, PREFIJO_FAMA_MINIMA, PREFIJO_TRIPULACION_HASTA, PRISION_DE_BAJA_SEGURIDAD, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
+import { ALGUN_SEGUIDOR, COSAS_CONFISCADAS, TRIPULACION_COMPLETA, GUARIDA_EN_EL_MAPA, SITIO_PARA_GUARIDA_AL_LADO, A_BORDO, PREFIJO_DIAS_PRESO, PREFIJO_FAMA_MINIMA, PREFIJO_ORO_MINIMO, PREFIJO_TRIPULACION_HASTA, PRISION_DE_BAJA_SEGURIDAD, CANTIDAD_DEL_EVENTO, PASO_INICIAL, PREFIJO_AGOTADO, PREFIJO_BANDERA, PREFIJO_VENTAJA, SEGUIDOR_DEL_EVENTO, SOSPECHOSO_DEL_EVENTO, SOSPECHOSO_ES_SEGUIDOR, NUNCA_SOSPECHOSOS, SIN_SITIO_PARA_ISLA, SITIO_LIBRE_AQUI, PREFIJO_EN_CURSO, PREFIJO_LUGAR, PREFIJO_MARCA, PREFIJO_SOBRENOMBRE, TIPO_DE_SEGUIDOR_DEL_EVENTO, type Evento, type FilaDeEvento, type Opcion, type Paso, type Rama, type TiradaDeEvento, type VentajaDeTirada } from './evento';
 
 // EL MOTOR DE EVENTOS (Sprint 10, paso 2). Solo reglas: no sabe nada de la pantalla.
 //
@@ -117,7 +119,7 @@ export interface OpcionVisible {
   // Por qué no se puede elegir: ya llevas ese objeto, el grupo está lleno, algo prohíbe nuevos
   // seguidores (hedor nauseabundo), ya estás al máximo, ese evento (de una sola vez) ya ocurrió o no
   // tienes oro suficiente.
-  motivo?: 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena' | 'sin_comida' | 'falta_condicion' | 'no_cabe';
+  motivo?: 'sin_maldicion' | 'ya_lo_tienes' | 'grupo_lleno' | 'prohibido' | 'al_maximo' | 'ya_ocurrio' | 'sin_oro' | 'demasiada_fama' | 'tripulacion_completa' | 'comida_llena' | 'sin_comida' | 'falta_condicion' | 'no_cabe';
 }
 
 /**
@@ -260,7 +262,7 @@ export function vistaDelEvento(estado: Estado, eventos: readonly Evento[] = EVEN
   }
   if (paso.opciones) {
     const opciones = paso.opciones;
-    return { ...base, modo: 'opciones', texto, opciones: indicesVisibles(estado, opciones).map(i => opcionVisible(estado, opciones[i], eventos, marco)) };
+    return { ...base, modo: 'opciones', texto, opciones: indicesVisibles(estado, opciones, marco.opcionesSorteadas).map(i => opcionVisible(estado, opciones[i], eventos, marco)) };
   }
   if (paso.tirada) {
     const rango = rangoDeTirada(paso.tirada.dado);
@@ -379,7 +381,7 @@ export function elegirOpcion(estado: Estado, indice: number, dados: Dados, event
     return avanzar(t, dados);
   }
 
-  const real = indicesVisibles(t.estado, paso.opciones)[indice];
+  const real = indicesVisibles(t.estado, paso.opciones, marco.opcionesSorteadas)[indice];
   const opcion = real === undefined ? undefined : paso.opciones[real];
   if (!opcion || real === undefined) throw new Error(`elegirOpcion: no hay opción ${indice}`);
   const visible = opcionVisible(t.estado, opcion, eventos, marco);
@@ -548,8 +550,11 @@ function llevaOTiene(estado: Estado, id: string): boolean {
   if (id.startsWith(PREFIJO_DIAS_PRESO)) return estado.mundo.prision?.dias === Number(id.slice(PREFIJO_DIAS_PRESO.length));
   if (id === COSAS_CONFISCADAS) return hayCosasConfiscadas(estado);
   if (id.startsWith(PREFIJO_TRIPULACION_HASTA)) return estado.jugador.tripulacion <= Number(id.slice(PREFIJO_TRIPULACION_HASTA.length));
+  if (id.startsWith(PREFIJO_ORO_MINIMO)) return estado.jugador.oro >= Number(id.slice(PREFIJO_ORO_MINIMO.length));
   if (id.startsWith(PREFIJO_FAMA_MINIMA)) return estado.jugador.fama >= Number(id.slice(PREFIJO_FAMA_MINIMA.length));
   if (id === GUARIDA_EN_EL_MAPA) return hayGuaridaEnElMapa(estado);
+  if (id === A_BORDO) return vasABordo(estado);
+  if (id === SITIO_PARA_GUARIDA_AL_LADO) return casillasParaGuaridaAlLado(estado).length > 0;
   if (id === TRIPULACION_COMPLETA) return estado.jugador.tripulacion >= tripulacionMaxActual(estado.jugador);
   if (id === PRISION_DE_BAJA_SEGURIDAD) return estado.mundo.prision?.bajaSeguridad === true;
   if (id === ALGUN_SEGUIDOR) return estado.jugador.seguidores.length > 0;
@@ -934,12 +939,26 @@ function entrarEnEvento(t: Trabajo, marco: MarcoEvento, dados: Dados): void {
 function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dados): void {
   marco.paso = nombre;
   delete marco.enemigosDelEncuentro;
+  delete marco.opcionesSorteadas;
   const paso = pasoDe(buscarEvento(t.eventos, marco.evento), nombre);
   // La cantidad del evento se tira al entrar en el paso que la define (antes de sus efectos y su texto).
   if (paso.cantidad !== undefined) marco.cantidad = dados.tirar(paso.cantidad).total;
-  // "siTiene" con un tipo de seguidor: se recuerda a quién ha encontrado, para los textos con {seguidor}.
+  // "sospechoso" (E030): uno de tus seguidores al azar, o alguien sin ficha.
+  if (paso.sospechoso !== undefined) {
+    const posibles = t.estado.jugador.seguidores.filter(s => !s.inseparable && !s.vital && !NUNCA_SOSPECHOSOS.includes(s.tipo));
+    const elegido = posibles.length > 0 ? posibles[dados.entero(0, posibles.length - 1)] : undefined;
+    marco.sospechoso = elegido ? { nombre: elegido.nombre, id: elegido.id, tipo: elegido.tipo } : { nombre: paso.sospechoso };
+  }
+  // "siTiene" con un tipo de seguidor: se recuerda a quién ha encontrado, para los textos con {seguidor}. El sospechoso
+  // no cuenta: no va a ayudarte.
   const idsSiTiene = paso.siTiene ? [paso.siTiene.id].flat() : [];
-  const encontrado = seguidorDeTipo(t.estado.jugador, idsSiTiene);
+  // (Se mira en el momento: los efectos del paso, como la noche en la cárcel, cambian lo que llevas.)
+  const sinElSospechoso = (): Estado => {
+    const ahora = conLaPila(t);
+    const id = marco.sospechoso?.id;
+    return id === undefined ? ahora : { ...ahora, jugador: { ...ahora.jugador, seguidores: ahora.jugador.seguidores.filter(s => s.id !== id) } };
+  };
+  const encontrado = seguidorDeTipo(sinElSospechoso().jugador, idsSiTiene);
   if (encontrado) {
     marco.seguidor = encontrado.nombre;
     marco.tipoSeguidor = encontrado.tipo;
@@ -951,6 +970,13 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
     marco.tipoSeguidor = tipo;
   }
   const { cambios, llamarAntes } = aplicarConAmuleto(t, paso, dados, paso.muerte);
+  // "opcionesAlAzar": se sortean entre las que se pueden elegir ahora (después de los efectos del paso).
+  if (paso.opcionesAlAzar !== undefined && paso.opciones) {
+    const posibles = paso.opciones.flatMap((o, i) => (!o.siempre && opcionVisible(t.estado, o, t.eventos, marco).disponible ? [i] : []));
+    const sorteadas: number[] = [];
+    while (sorteadas.length < paso.opcionesAlAzar && posibles.length > 0) sorteadas.push(...posibles.splice(dados.entero(0, posibles.length - 1), 1));
+    marco.opcionesSorteadas = sorteadas.sort((x, y) => x - y);
+  }
   const texto = textoDelPaso(t.estado, paso, marco);
   if (paso.cerrarLocal) cerrarLocalDeDebajo(t);
   if (paso.local) marco.local = { tipo: paso.local, hechas: [] };
@@ -966,7 +992,7 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
     // escrita = termina). Se lee el texto del paso y el de la rama, juntos.
     const rama: Rama = paso.segun
       ? paso.segun[dondeEstas(t.estado)] ?? {}
-      : (idsSiTiene.some(id => llevaOTiene(conLaPila(t), id)) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
+      : (idsSiTiene.some(id => (id === SOSPECHOSO_ES_SEGUIDOR ? marco.sospechoso?.id !== undefined : llevaOTiene(sinElSospechoso(), id))) ? paso.siTiene!.si : paso.siTiene!.no) ?? {};
     const deLaRama = aplicarConAmuleto(t, rama, dados, rama.muerte ?? paso.muerte);
     if (rama.cerrarLocal) cerrarLocalDeDebajo(t);
     const textos = [texto, conHuecos(rama.texto, marco)].filter((x): x is string => x !== undefined);
@@ -1004,13 +1030,13 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
     guardarLoLeido(marco);
     tirarALaVista(t, paso.tirada, dados, trampa !== null ? { resultadoTrucado: trampa } : {}, false);
   }
-  // Chequeo "alEntrar": se hace ya, sin botón (el dado sí se enseña).
-  if (paso.chequeo?.alEntrar) {
+  // Chequeo "alEntrar": se hace ya, sin botón (el dado sí se enseña; con "oculto", tampoco).
+  if (paso.chequeo?.alEntrar || paso.chequeo?.oculto) {
     const definicion = paso.chequeo;
     guardarLoLeido(marco);
     const resultado = chequeo(t.estado.jugador, definicion.caracteristica, definicion.modificador ?? 0, dados, gastarTrampaOculta(dados, 1, 6) ?? undefined);
     sumarAlDado(marco, definicion, resultado.superado);
-    llegarARama(t, resultado.superado ? definicion.exito : definicion.fallo, dados, { chequeo: resultado });
+    llegarARama(t, resultado.superado ? definicion.exito : definicion.fallo, dados, definicion.oculto ? {} : { chequeo: resultado });
   }
 }
 
@@ -1162,7 +1188,7 @@ function textoDelPaso(estado: Estado, paso: Paso, marco: Huecos): string | undef
 
 /** Cambia {cantidad} por la cantidad del evento (o por "unas cuantas" si todavía no se ha tirado). */
 /** Lo que rellena los huecos de los textos: {cantidad} y {seguidor}. Lo guarda el marco del evento. */
-type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor' | 'tipoSeguidor' | 'puerto' | 'diasPreso'>;
+type Huecos = Pick<MarcoEvento, 'cantidad' | 'seguidor' | 'tipoSeguidor' | 'puerto' | 'diasPreso' | 'sospechoso'>;
 
 /** Rellena los huecos de un texto: {cantidad} (el soborno del guardia) y {seguidor} (el barbero de la pandemia). */
 function conHuecos(texto: string | undefined, huecos: Huecos | undefined): string | undefined {
@@ -1174,6 +1200,7 @@ function conHuecos(texto: string | undefined, huecos: Huecos | undefined): strin
     .split('{puerto}').join(huecos?.puerto ?? 'un puerto')
     .split('{dias}').join(String(huecos?.diasPreso ?? 1))
     .split(SEGUIDOR_DEL_EVENTO).join(huecos?.seguidor ?? 'tu seguidor')
+    .split(SOSPECHOSO_DEL_EVENTO).join(huecos?.sospechoso?.nombre ?? 'alguien')
     .split(TIPO_DE_SEGUIDOR_DEL_EVENTO).join(TIPOS_SEGUIDOR.find(x => x.id === huecos?.tipoSeguidor)?.nombre ?? 'seguidor');
 }
 
@@ -1260,7 +1287,9 @@ function aplicar(t: Trabajo, efectos: readonly EfectoDefinicion[] | undefined, d
   if (!efectos || efectos.length === 0) return [];
   const marco = cima(t);
   const cantidad = marco?.cantidad;
-  const resueltos = efectos.map(e => resolverEfecto(conSeguidorEnEfecto(conCantidadEnEfecto(e, cantidad), marco), dados));
+  // "perder_seguidor" con "{sospechoso}" sin un seguidor de verdad (tu contramaestre): no hace nada.
+  const sinFantasmas = efectos.filter(e => !(e.tipo === 'perder_seguidor' && e.seguidor === SOSPECHOSO_DEL_EVENTO && marco?.sospechoso?.id === undefined));
+  const resueltos = sinFantasmas.map(e => resolverEfecto(conSeguidorEnEfecto(conCantidadEnEfecto(e, cantidad), marco), dados));
   const aplicado = aplicarEfectos(t.estado, resueltos, dados);
   t.estado = aplicado.estado;
   if (t.estado.mundo.finPartida && marco) {
@@ -1284,6 +1313,11 @@ function conSeguidorEnEfecto(efecto: EfectoDefinicion, huecos: Huecos | undefine
   if (efecto.tipo === 'ganar_seguidor' && efecto.seguidor === SEGUIDOR_DEL_EVENTO) {
     if (tipoSeguidor === undefined) throw new Error('Motor de eventos: "ganar_seguidor" usa {seguidor}, pero ningún paso lo ha ofrecido ("ofreceSeguidor")');
     return { ...efecto, seguidor: tipoSeguidor, ...(huecos?.seguidor !== undefined ? { nombre: huecos.seguidor } : {}) };
+  }
+  if (efecto.tipo === 'perder_seguidor' && efecto.seguidor === SOSPECHOSO_DEL_EVENTO) {
+    const sospechoso = huecos?.sospechoso;
+    if (sospechoso?.id === undefined || sospechoso.tipo === undefined) throw new Error('Motor de eventos: "perder_seguidor" usa {sospechoso}, pero ningún paso lo ha elegido');
+    return { ...efecto, seguidor: sospechoso.tipo, idSeguidor: sospechoso.id };
   }
   if (efecto.tipo !== 'perder_seguidor' || efecto.seguidor !== SEGUIDOR_DEL_EVENTO) return efecto;
   if (tipoSeguidor === undefined) throw new Error('Motor de eventos: "perder_seguidor" usa {seguidor}, pero ningún "siTiene" ha encontrado un seguidor');
@@ -1449,9 +1483,10 @@ function hayAlgoQueLeer(lectura: Lectura | null): boolean {
  * Qué opciones del paso se enseñan (sus números en el paso). Todas, menos "hacer sitio" cuando no
  * toca: solo sale con el grupo lleno, sin nada que prohíba nuevos seguidores y alguien despedible.
  */
-function indicesVisibles(estado: Estado, opciones: readonly Opcion[]): number[] {
+function indicesVisibles(estado: Estado, opciones: readonly Opcion[], sorteadas?: readonly number[]): number[] {
   const tocaHacerSitio = grupoLleno(estado.jugador) && !estaProhibido(estado.jugador, 'nuevos_seguidores') && seguidoresDespedibles(estado.jugador).length > 0;
-  return opciones.flatMap((o, i) => (o.hacerSitio && !tocaHacerSitio ? [] : [i]));
+  // Con "opcionesAlAzar", solo las sorteadas y las de "siempre".
+  return opciones.flatMap((o, i) => ((o.hacerSitio && !tocaHacerSitio) || (sorteadas !== undefined && !o.siempre && !sorteadas.includes(i)) ? [] : [i]));
 }
 
 function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly Evento[], huecos: Huecos | undefined): OpcionVisible {
@@ -1469,6 +1504,10 @@ function opcionVisible(estado: Estado, opcionOriginal: Opcion, eventos: readonly
   if (sinCondicion !== undefined && tieneCondicion(estado.jugador, sinCondicion)) return { texto: opcion.texto, disponible: false, motivo: 'ya_lo_tienes' };
   const cabe = opcion.requiere?.cabeObjeto;
   if (cabe !== undefined && !cabeObjeto(estado.jugador, cabe)) return { texto: opcion.texto, disponible: false, motivo: 'no_cabe' };
+  const conCategoria = opcion.requiere?.conCategoria;
+  if (conCategoria !== undefined && !estado.jugador.condiciones.some(c => CONDICIONES.find(x => x.id === c.id)?.categoria === conCategoria)) {
+    return { texto: opcion.texto, disponible: false, motivo: conCategoria === 'maldicion' ? 'sin_maldicion' : 'falta_condicion' };
+  }
   const conCondicion = opcion.requiere?.conCondicion;
   if (conCondicion !== undefined && !tieneCondicion(estado.jugador, conCondicion)) return { texto: opcion.texto, disponible: false, motivo: 'falta_condicion' };
   const comida = opcion.requiere?.comida;

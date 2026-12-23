@@ -41,7 +41,8 @@ export type AjustesDeCondicion = Partial<Record<AjusteDeCondicion, number>>;
 // Tipos de lugar a los que se puede "llegar" para que una condición termine (ver alLlegar).
 //   tierra:    cualquier casilla de tierra (el escorbuto se cura al tocar tierra).
 //   puerto, aldea, naufragio: una casilla con ese rasgo (la carta de la hija del gobernador, en un puerto).
-export const LUGARES_DE_LLEGADA = ['tierra', 'puerto', 'aldea', 'naufragio'] as const;
+// barco (22-dic): al subir a tu barco, o al viajar a bordo (la ofrenda a Agwé, E066: vientos favorables).
+export const LUGARES_DE_LLEGADA = ['tierra', 'puerto', 'aldea', 'naufragio', 'barco'] as const;
 export type LugarDeLlegada = (typeof LUGARES_DE_LLEGADA)[number];
 
 // Tipos de casilla donde puede caer una CITA (ver "cita"): una al azar de ese tipo en el mapa.

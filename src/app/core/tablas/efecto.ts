@@ -129,7 +129,8 @@ type EfectoSinDados =
   // soloUna NO se escribe en el JSON: al llegar a una cita de una condición acumulable (un mapa misterioso de
   // varios), se gasta solo uno ("veces" baja en 1) y las demás citas se quedan.
   | { tipo: 'quitar_condicion'; condicion: string; soloUna?: boolean }
-  | { tipo: 'quitar_condicion'; categoria: CategoriaCondicion }
+  // todas: true = todas las de esa categoría, no solo una (22-dic: la bruja vudú, E066, como rezar en el monasterio).
+  | { tipo: 'quitar_condicion'; categoria: CategoriaCondicion; todas?: true }
   // oculta: true = no se le dice al jugador (18-dic: tras tirar al cabecilla por la borda, el próximo motín no ocurre).
   | { tipo: 'bandera'; bandera: string; oculta?: true }
   // Borra una bandera (18-dic); nunca se le dice al jugador. La del cabecilla solo evita UN motín.
@@ -154,7 +155,8 @@ type EfectoSinDados =
   // nombre TAMPOCO se escribe en el JSON: es el nombre propio ya elegido al buscar seguidor en un puerto.
   | { tipo: 'ganar_seguidor'; seguidor: string; inseparable?: boolean; despedir?: string; nombre?: string }
   // seguidor = id del TIPO en el catálogo ("bruja_vudu"). Nada de "al_azar".
-  | { tipo: 'perder_seguidor'; seguidor: string }
+  // idSeguidor NO se escribe en el JSON: lo pone el motor con "{sospechoso}" (E030), para que se marche justo ese.
+  | { tipo: 'perder_seguidor'; seguidor: string; idSeguidor?: string }
   // Una isla nueva junto al barco, con ese rasgo (E028). Ver casillasParaIslaNueva.
   // evento: además, al desembarcar en ella salta ese evento (la isla misteriosa de E013: E025).
   // bandera: se apunta solo si la isla llega a surgir (la isla misteriosa: una por partida).
