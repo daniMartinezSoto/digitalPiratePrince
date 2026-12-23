@@ -57,6 +57,7 @@ src/app/
 - **Regla de la interfaz (26-nov): todo lo que "se presenta" va en una ventana encima del mapa,** como los eventos: eventos, combates, combate naval y acciones a medias (mercado, marineros, seguidor en espera, mesa de dados; `ventana-de-accion`). En el panel de la derecha solo: elegir acción, inventario, comer y dormir. **Resultados en una ventana que se va sola** (con el ratón encima se queda; clic = quitarla) (`ventana-de-resultado`, `Jugar.hacer(…, { id, titulo, cuando? })`): toda acción con tirada o cambios; comer, dormir y el amanecer solo si pasa algo; viajar y embarcar nunca. El registro, igual. **Siempre que llegue un seguidor se pregunta y se puede despedir a uno** (`hacerSitio`); nada de darlo directo desde una tabla.
 - **Traducción futura:** frases enteras con huecos (`"Pierdes {n} PV"`), las reglas comparan ids, nada de texto en dibujos.
 - **Créditos:** todo recurso ajeno va a `CREDITOS.md` (game-icons.net es CC BY 3.0). Los iconos del Cartography Kit no se suben a GitHub. Tras añadir algo a `public/`, reiniciar `ng serve`.
+- **Dos estilos de mapa (23-dic):** `estilo` de `app-mapa` = `pergamino` (por defecto) | `pixel` (como un juego de 1994; botón junto al del barco en `/partida`). El de píxel: dibujos propios en `public/mapaPixel/` (PNG cuadrados con transparencia, 32×32 o más; se cambian sustituyendo el archivo), listas y colores en `ui/componentes/mapa/dibujos-pixel.ts`, cuentas en `terreno-pixel.ts`, agua en `sombreador-pixel.ts`, letra Tiny5. Solo dibujo, sin reglas.
 
 ## 4. Estado (`core/estado/`)
 

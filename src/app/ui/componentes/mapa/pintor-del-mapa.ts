@@ -12,6 +12,19 @@ import {
 } from './casillas-para-pintar';
 import { boxBlur, edt, fbm, field, hash, S, smooth, type Campo } from './ruido';
 import { SD_MIN, SD_RANGE, SOMBREADOR_DE_VERTICES, SOMBREADOR_DEL_AGUA } from './sombreador-del-agua';
+import { SOMBREADOR_PIXEL } from './sombreador-pixel';
+import {
+  BARCO_PIXEL,
+  BLOQUEADA_PIXEL,
+  COLORES_PIXEL,
+  LADO_DEL_DIBUJO,
+  LETRA_PIXEL,
+  LUGARES_PIXEL,
+  NOMBRES_DE_DIBUJOS_PIXEL,
+  PIXELES_POR_RADIO,
+  PLANTAS_PIXEL,
+} from './dibujos-pixel';
+import { contornoDeHexagono, elipse, linea, pintarSuelo, quitarMotas, textoEnPixeles } from './terreno-pixel';
 
 // EL PINTOR DEL MAPA: dibuja el mapa como el HTML de referencia (docs/ContextoMapa/mapa.html,
 // explicado en su LEEME.md), pero a partir del mapa del juego (data/mapas/<id>.json).
@@ -26,6 +39,9 @@ import { SD_MIN, SD_RANGE, SOMBREADOR_DE_VERTICES, SOMBREADOR_DEL_AGUA } from '.
 //     "partida" (barco y monigote donde diga la partida; las casillas a las que se puede viajar salen
 //     con borde rojo discontinuo y al tocarlas se avisa a quien usa el mapa; rocas en las casillas
 //     bloqueadas y una X roja en las aldeas ofendidas).
+//   - Dos estilos (23-dic): "pergamino" (el de siempre) y "pixel" (como un juego de 1994). En píxel, la
+//     capa mide 16 píxeles por radio de casilla y se enseña ampliada; el suelo, los colores y los dibujos
+//     están en dibujos-pixel.ts, terreno-pixel.ts y sombreador-pixel.ts.
 // Solo dibujo: nada de reglas del juego. Capas, de abajo arriba:
 //   gl: el pergamino con el agua animada (WebGL) · cv: rejilla, ruta y barco a tinta · sh: barco 3D.
 
@@ -44,7 +60,13 @@ export interface InfoDeCasilla {
 /** Qué barco se dibuja: el modelo 3D o el dibujo plano (public/barco/Ship.png). */
 export type TipoDeBarco = '3d' | '2d';
 
+/** Cómo se pinta el mapa: el pergamino de siempre o en píxel. */
+export type EstiloDeMapa = 'pergamino' | 'pixel';
+
 export interface OpcionesDelPintor {
+  estilo: EstiloDeMapa;
+  /** Carpeta de los dibujos del mapa en píxel, p. ej. "mapaPixel/". */
+  rutaDibujosPixel: string;
   rejilla: boolean;
   barco: TipoDeBarco;
   marcasDePrueba: boolean;
@@ -73,6 +95,8 @@ export interface OpcionesDelPintor {
 /** El dibujo del monigote: el PNG (con fondo transparente, de pie) y el grosor de su borde blanco. */
 export interface DibujoDelMonigote {
   ruta: string;
+  /** Nombre de su dibujo en el mapa en píxel (en dibujos-pixel.ts). */
+  pixel: string;
   /** Grosor del borde blanco, en píxeles del dibujo reducido (de 512 de alto). Por fuera va la tinta. */
   bordeBlanco: number;
 }
@@ -100,6 +124,7 @@ export interface ControlDelMapa {
   cambiarRejilla(encendida: boolean): void;
   cambiarMarcasDePrueba(encendidas: boolean): void;
   cambiarBarco(tipo: TipoDeBarco): void;
+  cambiarEstilo(estilo: EstiloDeMapa): void;
   /** Cambia el dibujo del monigote (el retrato del personaje: hombre o mujer). */
   cambiarMonigote(dibujo: DibujoDelMonigote): void;
   /** Modo partida: mueve el barco y el monigote (con una pequeña animación). */
@@ -265,7 +290,7 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
 
   if (!ctxONada) {
     info('Tu navegador no puede dibujar el mapa');
-    return { cambiarRejilla() {}, cambiarMarcasDePrueba() {}, cambiarBarco() {}, cambiarMonigote() {}, colocar() {}, cambiarDestinos() {}, cambiarEmbarques() {}, cambiarMarcasDelMapa() {}, cambiarMapa() {}, acercar() {}, alejar() {}, centrar() {}, destruir() {} };
+    return { cambiarRejilla() {}, cambiarMarcasDePrueba() {}, cambiarBarco() {}, cambiarEstilo() {}, cambiarMonigote() {}, colocar() {}, cambiarDestinos() {}, cambiarEmbarques() {}, cambiarMarcasDelMapa() {}, cambiarMapa() {}, acercar() {}, alejar() {}, centrar() {}, destruir() {} };
   }
   const ctx = ctxONada;
 
@@ -300,13 +325,57 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     g.restore();
   }
 
+  // Los dibujos del mapa en píxel se cargan la primera vez que se usa ese estilo (y su letra).
+  const PIX: Record<string, HTMLImageElement> = {};
+  let cargaPixel: Promise<void> | null = null;
+  function cargarPixel(): Promise<void> {
+    cargaPixel ??= Promise.all([
+      ...NOMBRES_DE_DIBUJOS_PIXEL.map(
+        n =>
+          new Promise<void>(ok => {
+            const im = new Image();
+            im.onload = () => {
+              PIX[n] = im;
+              detallePx = Math.max(detallePx, Math.min(4, Math.ceil(im.naturalWidth / LADO_DEL_DIBUJO)));
+              ok();
+            };
+            im.onerror = () => {
+              console.warn('Falta el dibujo del mapa en píxel', n);
+              ok();
+            };
+            im.src = opciones.rutaDibujosPixel + n + '.png';
+          }),
+      ),
+      Promise.race([document.fonts.load(`${LETRA_PIXEL.alto}px '${LETRA_PIXEL.nombre}'`), new Promise(r => setTimeout(r, 2500))]).catch(() => undefined),
+    ]).then(() => undefined);
+    return cargaPixel;
+  }
+  /** Dibuja un PNG del mapa en píxel con el centro en (x, y), sin suavizarlo. */
+  function dibujoPx(g: CanvasRenderingContext2D, nombre: string, x: number, y: number, alReves = false) {
+    const im = PIX[nombre];
+    if (!im) return;
+    const lado = LADO_DEL_DIBUJO, x0 = Math.round(x) - lado / 2, y0 = Math.round(y) - lado / 2;
+    g.save();
+    g.translate(alReves ? x0 + lado : x0, y0);
+    if (alReves) g.scale(-1, 1);
+    g.drawImage(im, 0, 0, lado, lado);
+    g.restore();
+  }
+
   /* ---------- Estado del dibujo ---------- */
+  // El estilo que se está viendo y el último pedido (cambia cuando sus dibujos han cargado).
+  let estilo: EstiloDeMapa = 'pergamino', estiloPedido = opciones.estilo;
+  const enPixel = () => estilo === 'pixel';
+  // Mapa en píxel: cuántas veces más finos que el suelo son los dibujos (1 si son de 32×32), la
+  // cuadrícula ya dibujada y el lienzo donde se pinta lo que se mueve antes de ampliarlo.
+  let detallePx = 1, rejillaPx: HTMLCanvasElement | null = null, lienzoPx: HTMLCanvasElement | null = null;
   let grid = opciones.rejilla, marcas = opciones.marcasDePrueba, tipoBarco = opciones.barco, barco3dPintado = false;
   const barco2d = new Image();
   barco2d.onerror = () => console.warn('Falta el dibujo del barco 2D', opciones.rutaBarco2D);
   barco2d.src = opciones.rutaBarco2D;
   // El monigote: el dibujo del retrato del personaje (public/personaje/), reducido una vez al cargarlo
   // (los PNG son muy grandes y, encogidos de golpe en cada fotograma, se verían con dientes de sierra).
+  let monigotePx = opciones.monigote.pixel; // su dibujo en el mapa en píxel
   let monigote: HTMLCanvasElement | null = null, margenDelMonigote = 0, cargaDelMonigote = 0;
   function cargarMonigote({ ruta, bordeBlanco }: DibujoDelMonigote) {
     const esta = ++cargaDelMonigote;
@@ -393,28 +462,9 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     else if (Math.abs(tj.wx - walker.x) > 0.01 || Math.abs(tj.wz - walker.z) > 0.01) walker.path = [tj];
   }
 
-  /* ---------- Pintar el pergamino (una vez por mapa / tamaño) ---------- */
-  function paint() {
-    LW = Math.min(3600, Math.round(W * DPR * Q));
-    Q = LW / (W * DPR);
-    LH = Math.round(H * DPR * Q);
-    // encuadre: el mapa ocupa toda la página, sin márgenes
-    const ex = map.maxx - map.minx, ez = map.maxz - map.minz;
-    LS = Math.min(LW / ex, LH / ez);
-    LOX = (LW - ex * LS) / 2 - map.minx * LS;
-    LOY = (LH - ez * LS) / 2 - map.minz * LS;
-
-    // ruido del papel y de la costa (resolución 1/4)
-    const nP = field(LW, LH, 4), nS = field(LW, LH, 4), nC = field(LW, LH, 4);
-    for (let y = 0; y < nP.h; y++)
-      for (let x = 0; x < nP.w; x++) {
-        const i = y * nP.w + x, px = x * 4, py = y * 4, ux = px / LS, uy = py / LS;
-        nP.d[i] = fbm(px / 230, py / 230, 4);
-        nS.d[i] = fbm(px / 520 + 40, py / 520 + 13, 3);
-        nC.d[i] = fbm(ux * 2.3 + 7, uy * 2.3 + 3, 3);
-      }
-    // tierra: hexágonos → suavizado → umbral con ruido = costa orgánica (resolución 1/2)
-    const F2 = Math.min(2, Math.max(0.6, LS / 28)), LM = field(LW, LH, F2), mc = document.createElement('canvas');
+  /** La silueta irregular de la tierra (1 = tierra), a un píxel de cada F2. La usan los dos estilos. */
+  function siluetaDeLaTierra(F2: number, nC: Campo): { mask: Uint8Array; LM: Campo } {
+    const LM = field(LW, LH, F2), mc = document.createElement('canvas');
     mc.width = LM.w;
     mc.height = LM.h;
     const mg = contexto2d(mc, { willReadFrequently: true });
@@ -442,6 +492,34 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
         const i = y * LM.w + x;
         mask[i] = LM.d[i] + (S(nC, x * F2, y * F2) - 0.5) * 0.45 > 0.5 ? 1 : 0;
       }
+    return { mask, LM };
+  }
+
+  /* ---------- Pintar el pergamino (una vez por mapa / tamaño) ---------- */
+  function paint() {
+    if (enPixel()) return paintPixel();
+    Q = 1.25;
+    LW = Math.min(3600, Math.round(W * DPR * Q));
+    Q = LW / (W * DPR);
+    LH = Math.round(H * DPR * Q);
+    // encuadre: el mapa ocupa toda la página, sin márgenes
+    const ex = map.maxx - map.minx, ez = map.maxz - map.minz;
+    LS = Math.min(LW / ex, LH / ez);
+    LOX = (LW - ex * LS) / 2 - map.minx * LS;
+    LOY = (LH - ez * LS) / 2 - map.minz * LS;
+
+    // ruido del papel y de la costa (resolución 1/4)
+    const nP = field(LW, LH, 4), nS = field(LW, LH, 4), nC = field(LW, LH, 4);
+    for (let y = 0; y < nP.h; y++)
+      for (let x = 0; x < nP.w; x++) {
+        const i = y * nP.w + x, px = x * 4, py = y * 4, ux = px / LS, uy = py / LS;
+        nP.d[i] = fbm(px / 230, py / 230, 4);
+        nS.d[i] = fbm(px / 520 + 40, py / 520 + 13, 3);
+        nC.d[i] = fbm(ux * 2.3 + 7, uy * 2.3 + 3, 3);
+      }
+    // tierra: hexágonos → suavizado → umbral con ruido = costa orgánica (resolución 1/2)
+    const F2 = Math.min(2, Math.max(0.6, LS / 28));
+    const { mask, LM } = siluetaDeLaTierra(F2, nC);
     const dOut = edt(mask, LM.w, LM.h, 1), dIn = edt(mask, LM.w, LM.h, 0), pu = LS / F2;
     SD = field(LW, LH, F2);
     for (let i = 0; i < mask.length; i++) SD.d[i] = (dOut[i] - dIn[i]) / pu; // >0 mar, <0 tierra (en unidades de mundo)
@@ -516,6 +594,77 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     det = null;
     uploadGL();
     scheduleDetail();
+  }
+
+  /* ---------- Pintar el mapa en píxel (una vez por mapa / tamaño) ----------
+     La capa es pequeña (16 píxeles por radio de casilla) y luego se amplía sin suavizar. */
+  function paintPixel() {
+    const ex = map.maxx - map.minx, ez = map.maxz - map.minz;
+    LS = PIXELES_POR_RADIO;
+    Q = LS / Math.min((W * DPR) / ex, (H * DPR) / ez);
+    LW = Math.ceil(W * DPR * Q);
+    LH = Math.ceil(H * DPR * Q);
+    LOX = Math.round((LW - ex * LS) / 2 - map.minx * LS);
+    LOY = Math.round((LH - ez * LS) / 2 - map.minz * LS);
+    const nC = field(LW, LH, 1);
+    for (let y = 0; y < nC.h; y++) for (let x = 0; x < nC.w; x++) nC.d[y * nC.w + x] = fbm((x / LS) * 2.3 + 7, (y / LS) * 2.3 + 3, 3);
+    const { mask, LM } = siluetaDeLaTierra(1, nC);
+    quitarMotas(mask, LM.w, LM.h, 150);
+    const dOut = edt(mask, LM.w, LM.h, 1), dIn = edt(mask, LM.w, LM.h, 0);
+    SD = field(LW, LH, 1);
+    for (let i = 0; i < mask.length; i++) SD.d[i] = (dOut[i] - dIn[i]) / LS;
+    layer = document.createElement('canvas');
+    layer.width = LW;
+    layer.height = LH;
+    const lg = contexto2d(layer), img = lg.createImageData(LW, LH);
+    pintarSuelo(img.data, LW, LH, (x, y) => SD.d[y * SD.w + x] * LS, { ox: LOX, oy: LOY, escala: LS, cols: map.cols, filas: map.rows, casillas: map.tiles });
+    lg.putImageData(img, 0, 0);
+    decor = document.createElement('canvas');
+    decor.width = LW * detallePx;
+    decor.height = LH * detallePx;
+    const dg = contexto2d(decor);
+    dg.scale(detallePx, detallePx);
+    dg.imageSmoothingEnabled = false;
+    decorarPixel(dg);
+    rejillaPx = document.createElement('canvas');
+    rejillaPx.width = LW;
+    rejillaPx.height = LH;
+    const rg = contexto2d(rejillaPx), vistos = new Set<number>();
+    rg.fillStyle = COLORES_PIXEL.rejilla;
+    for (const t of map.tiles)
+      for (const [x, y] of contornoDeHexagono(LX(t.wx), LY(t.wz), LS)) {
+        if (vistos.has(y * 1e4 + x)) continue; // los lados compartidos, una sola vez
+        vistos.add(y * 1e4 + x);
+        rg.fillRect(x, y, 1, 1);
+      }
+    lienzoPx = document.createElement('canvas');
+    lienzoPx.width = LW * detallePx;
+    lienzoPx.height = LH * detallePx;
+    clearTimeout(detTimer);
+    det = null;
+    uploadGL();
+  }
+  /** Árboles, lugares y nombres de los puertos del mapa en píxel. */
+  function decorarPixel(g: CanvasRenderingContext2D) {
+    const elegir = (lista: string[], t: CasillaPintable, semilla: number) => lista[Math.floor(hash(t.c, t.r, semilla) * lista.length)];
+    const porAltura = [...map.tiles].sort((a, b) => a.wz - b.wz);
+    for (const t of porAltura) {
+      let nombre: string | null = null;
+      if (t.lugar) nombre = LUGARES_PIXEL[t.lugar][t.variante % LUGARES_PIXEL[t.lugar].length];
+      else if (t.terreno === 'jungla') nombre = elegir(hash(t.c, t.r, 61) < 0.12 ? PLANTAS_PIXEL.hierba : PLANTAS_PIXEL.jungla, t, 3);
+      else if (t.terreno === 'jungla_profunda') nombre = elegir(PLANTAS_PIXEL.jungla_profunda, t, 3);
+      else if (t.terreno === 'playa' && hash(t.c, t.r, 99) > 0.42) nombre = elegir(PLANTAS_PIXEL.playa, t, 7);
+      if (nombre) dibujoPx(g, nombre, LX(t.wx), LY(t.wz));
+    }
+    // los nombres, encima de todo: debajo del puerto y sin salirse del mapa (si no cabe abajo, arriba)
+    for (const t of map.tiles) {
+      if (!t.nombre) continue;
+      const rotulo = textoEnPixeles(t.nombre, LETRA_PIXEL);
+      if (!rotulo) continue;
+      const x = Math.round(LX(t.wx) - rotulo.width / 2), y = Math.round(LY(t.wz)) + 10;
+      const abajo = y + rotulo.height <= LY(map.maxz);
+      g.drawImage(rotulo, Math.max(LX(map.minx) + 8, Math.min(LX(map.maxx) - 8 - rotulo.width, x)), abajo ? y : y - 38);
+    }
   }
 
   /* ---------- Dibujo a tinta: vegetación, lugares y nombres ---------- */
@@ -611,8 +760,10 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
   /* ---------- Agua animada (WebGL) ---------- */
   // (si no hay WebGL, initGL lo detecta y el agua se queda quieta; el resto solo se usa con glOK)
   const gl = glc.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false }) as WebGLRenderingContext;
-  let prog!: WebGLProgram;
-  const U: Record<string, WebGLUniformLocation> = {}, T: Record<string, WebGLTexture> = {};
+  // Un programa por estilo, con los mismos datos de entrada; U son los del que se está usando.
+  const programas = {} as Record<EstiloDeMapa, { prog: WebGLProgram; U: Record<string, WebGLUniformLocation> }>;
+  let U: Record<string, WebGLUniformLocation> = {};
+  const T: Record<string, WebGLTexture> = {};
   function voronoiData(seed: number, n: number) {
     const S_ = 128, pts: number[][] = [], d = new Uint8Array(S_ * S_ * 4), k = Math.sqrt(n);
     for (let i = 0; i < n; i++) pts.push([hash(i, seed, 1), hash(i, seed, 2)]);
@@ -655,21 +806,28 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
       if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) ?? 'sombreador');
       return o;
     };
-    prog = gl.createProgram()!;
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, SOMBREADOR_DE_VERTICES));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, SOMBREADOR_DEL_AGUA));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'programa');
-    gl.useProgram(prog);
+    const crearPrograma = (fragmentos: string) => {
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, SOMBREADOR_DE_VERTICES));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fragmentos));
+      gl.bindAttribLocation(prog, 0, 'p'); // el mismo sitio en los dos programas
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'programa');
+      const donde: Record<string, WebGLUniformLocation> = {};
+      ['uBase', 'uDecor', 'uSD', 'uKind', 'uA', 'uB', 'uRes', 'uL', 'uSDsz', 'uGrid', 'uDet', 'uDetR', 'uDetOn', 'uView', 'uO', 'uT', 'uPxU', 'uCoastW', 'uCaus'].forEach(
+        n => (donde[n] = gl.getUniformLocation(prog, n)!),
+      );
+      gl.useProgram(prog);
+      [['uBase', 0], ['uDecor', 1], ['uSD', 2], ['uKind', 3], ['uA', 4], ['uB', 5], ['uDet', 6]].forEach(([n, i]) => gl.uniform1i(donde[n as string], i as number));
+      return { prog, U: donde };
+    };
+    programas.pergamino = crearPrograma(SOMBREADOR_DEL_AGUA);
+    programas.pixel = crearPrograma(SOMBREADOR_PIXEL);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'p');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['uBase', 'uDecor', 'uSD', 'uKind', 'uA', 'uB', 'uRes', 'uL', 'uSDsz', 'uGrid', 'uDet', 'uDetR', 'uDetOn', 'uView', 'uO', 'uT', 'uPxU', 'uCoastW', 'uCaus'].forEach(
-      n => (U[n] = gl.getUniformLocation(prog, n)!),
-    );
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     T['base'] = mkTex(0);
     T['decor'] = mkTex(1);
@@ -682,15 +840,19 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     T['b'] = mkTex(5, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 128, 128, 0, gl.RGBA, gl.UNSIGNED_BYTE, voronoiData(23, 11));
     T['det'] = mkTex(6);
-    [['uBase', 0], ['uDecor', 1], ['uSD', 2], ['uKind', 3], ['uA', 4], ['uB', 5], ['uDet', 6]].forEach(([n, i]) => gl.uniform1i(U[n as string], i as number));
     return true;
   }
   let glOK = false;
   function uploadGL() {
     if (!glOK) return;
+    gl.useProgram(programas[estilo].prog);
+    U = programas[estilo].U;
+    const filtro = enPixel() ? gl.NEAREST : gl.LINEAR; // en píxel, sin suavizar al ampliar
     const up = (unit: number, t: WebGLTexture, src: HTMLCanvasElement) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtro);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtro);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
     };
     up(0, T['base'], layer);
@@ -745,7 +907,7 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
   function renderDetail() {
     if (destruido) return;
     const k = view.z / Q;
-    if (k < 1.05 || !layer) {
+    if (k < 1.05 || !layer || enPixel()) {
       det = null;
       return;
     }
@@ -832,13 +994,19 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     if (glOK) drawGL();
     else {
       // sin WebGL: pergamino estático
+      ctx.imageSmoothingEnabled = !enPixel();
       ctx.drawImage(layer, 0, 0);
-      ctx.drawImage(decor, 0, 0);
+      ctx.drawImage(decor, 0, 0, LW, LH);
       if (det) ctx.drawImage(det.c, det.x0, det.y0, det.x1 - det.x0, det.y1 - det.y0);
     }
     const L = LS;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    if (enPixel()) {
+      drawPixel(L);
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
     if (grid) {
       ctx.strokeStyle = 'rgba(58,39,23,.2)';
       ctx.lineWidth = Math.max(1, L * 0.01);
@@ -901,11 +1069,118 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
       ctx.beginPath();
       ctx.ellipse(LX(ship.x) + L * 0.05, LY(ship.z) + L * 0.12, L * 0.34, L * 0.16, 0, 0, 6.283);
       ctx.fill();
-      const sx = (LX(ship.x) * k) / DPR + view.x, sy = (LY(ship.z) * k) / DPR + view.y;
-      s3.dibujar(sx, sy, (LS * k) / DPR, ship.yaw, time, reduce);
+      drawShip3D(s3);
     } else drawShip(ctx, LX(ship.x), LY(ship.z), L * 0.42, ship.dir);
     if (walker) drawAndarin(walker, L);
     rafId = requestAnimationFrame(frame);
+  }
+
+  function drawShip3D(barco: Barco3D) {
+    const k = view.z / Q;
+    const sx = (LX(ship.x) * k) / DPR + view.x, sy = (LY(ship.z) * k) / DPR + view.y;
+    barco.dibujar(sx, sy, (LS * k) / DPR, ship.yaw, time, reduce);
+  }
+
+  /* ---------- Lo que se mueve en el mapa en píxel ----------
+     Se pinta en un lienzo pequeño (píxeles enteros) y se amplía de golpe, sin suavizar. */
+  function drawPixel(L: number) {
+    if (!lienzoPx) return;
+    const g = contexto2d(lienzoPx), t = reduce ? 0 : time, tic = Math.floor(t * 8);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, lienzoPx.width, lienzoPx.height);
+    g.setTransform(detallePx, 0, 0, detallePx, 0, 0);
+    g.imageSmoothingEnabled = false;
+    if (grid && rejillaPx) g.drawImage(rejillaPx, 0, 0);
+    const hexagono = (c: CasillaPintable, radio: number, color: string, aRayas: boolean) => {
+      const puntos = contornoDeHexagono(LX(c.wx), LY(c.wz), radio);
+      if (aRayas) {
+        // debajo, oscuro y continuo, para que se lea sobre cualquier suelo
+        g.fillStyle = COLORES_PIXEL.borde;
+        for (const [x, y] of puntos) g.fillRect(x, y, 1, 1);
+      }
+      g.fillStyle = color;
+      puntos.forEach(([x, y], i) => {
+        if (!aRayas || (i + tic) % 6 < 4) g.fillRect(x, y, 1, 1);
+      });
+    };
+    if (hover) hexagono(hover, L * 0.93, COLORES_PIXEL.letra, false);
+    for (const c of marcasDelMapa.bloqueadas) {
+      const casilla = at(c.col, c.fila);
+      if (casilla) dibujoPx(g, BLOQUEADA_PIXEL, LX(casilla.wx), LY(casilla.wz));
+    }
+    for (const c of marcasDelMapa.ofendidas) {
+      const casilla = at(c.col, c.fila);
+      if (!casilla) continue;
+      const x = Math.round(LX(casilla.wx)), y = Math.round(LY(casilla.wz)), trazos = [...linea(x - 7, y - 7, x + 8, y + 8), ...linea(x + 7, y - 7, x - 8, y + 8)];
+      g.fillStyle = COLORES_PIXEL.borde;
+      for (const [a, b] of trazos) g.fillRect(a - 1, b - 1, 4, 3);
+      g.fillStyle = COLORES_PIXEL.viajar;
+      for (const [a, b] of trazos) g.fillRect(a, b, 2, 1);
+    }
+    for (const c of embarques) hexagono(c, L * 0.86, COLORES_PIXEL.embarcar, true);
+    for (const c of destinos) hexagono(c, L * 0.86, COLORES_PIXEL.viajar, true);
+    if (barco3dPintado && tipoBarco === '2d') {
+      s3?.limpiar();
+      barco3dPintado = false;
+    }
+    const conBarcoPixel = tipoBarco === '2d' || !s3?.listo();
+    if (conBarcoPixel) ondasPixel(g, t);
+    if (walker) andarinPixel(g, walker);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(lienzoPx, 0, 0, LW, LH);
+    if (conBarcoPixel) barcoPixel(t);
+    else if (s3) {
+      barco3dPintado = true;
+      drawShip3D(s3);
+    }
+    ctx.imageSmoothingEnabled = true;
+    drawDibujosDeMarcas(L); // las cartas de las citas, a la resolución de la pantalla
+    if (marcas) drawMarcasDePrueba(L);
+  }
+  /** La onda que sale del barco (y la estela al navegar). Van por debajo de él, así no lo tapan. */
+  function ondasPixel(g: CanvasRenderingContext2D, t: number) {
+    const x = Math.round(LX(ship.x)), y = Math.round(LY(ship.z)) + 6;
+    g.fillStyle = COLORES_PIXEL.espuma;
+    // una sola onda, lenta y tenue (el autor la quiso sutil): nace pegada al casco y se desvanece enseguida
+    const fase = (t * 0.22) % 1, rx = 11 + fase * 4;
+    g.globalAlpha = Math.sin(fase * Math.PI) * 0.3;
+    for (const [px, py] of elipse(x, y, rx, rx * 0.25)) g.fillRect(px, py, 1, 1);
+    if (ship.path.length) {
+      // dos líneas que se abren detrás de la popa
+      const popa = -ship.dir;
+      for (let i = 0; i < 14; i++) {
+        g.globalAlpha = Math.ceil((1 - i / 14) * 4) * 0.12;
+        for (const lado of [-1, 1]) g.fillRect(x + popa * (11 + i), y + lado * Math.round(1 + i * 0.25), 1, 1);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  /**
+   * El barco en píxel. Es lo único que no va encajado en los píxeles del mapa (pedido por el autor el
+   * 23-dic): así se mece de forma continua. Sube y baja con las olas y se inclina desde la línea de
+   * flotación; al navegar cabecea más. El agua de alrededor la pinta ondasPixel, por debajo.
+   */
+  function barcoPixel(t: number) {
+    const im = PIX[BARCO_PIXEL], lado = LADO_DEL_DIBUJO, x = LX(ship.x), y = LY(ship.z), navega = ship.path.length > 0;
+    const FLOTACION = 22; // fila del dibujo donde le llega el agua
+    const sube = Math.sin(t * 1.6) * 0.9 + Math.sin(t * 2.7 + 1) * 0.3;
+    const inclina = Math.sin(t * 1.25) * 0.075 + Math.sin(t * 2.1 + 2) * 0.02 + (navega ? Math.sin(t * 3.4) * 0.035 : 0);
+    if (im) {
+      ctx.save();
+      ctx.translate(x, y + 6 + sube);
+      ctx.rotate(inclina);
+      if (ship.dir > 0) ctx.scale(-1, 1);
+      ctx.drawImage(im, -lado / 2 + 1, -FLOTACION, lado, lado);
+      ctx.restore();
+    }
+  }
+  /** El monigote en píxel: anda a saltitos (los mismos que en el pergamino, sin inclinarse). */
+  function andarinPixel(g: CanvasRenderingContext2D, w: Andarin) {
+    const pose = w.andando && !reduce ? poseDelBalanceo(w.p, w.paso) : POSE_QUIETA;
+    const x = Math.round(LX(w.x)), pie = Math.round(LY(w.z)) + 9;
+    g.fillStyle = 'rgba(20,16,20,.35)';
+    g.fillRect(x - 5, pie - 1, 10, 2);
+    dibujoPx(g, monigotePx, x, pie - 10 - Math.round(pose.alto * 20), w.dir < 0);
   }
 
   // Marcas solo para las pruebas (se quitarán): zonas de eventos de barco y casilla de inicio.
@@ -1002,10 +1277,7 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     return DIBUJOS[ruta];
   }
 
-  /* Rocas en las casillas bloqueadas, una X roja (como trazada a mano) en las aldeas ofendidas y, en la
-     esquina de arriba a la derecha y pequeños (para que se siga viendo el puerto o la aldea), los dibujos
-     de las marcas de evento: la carta de una cita (pedido por el autor el 27-nov). */
-  function drawMarcasDelMapa(L: number) {
+  function drawDibujosDeMarcas(L: number) {
     for (const d of marcasDelMapa.conDibujo ?? []) {
       const t = at(d.col, d.fila);
       const im = dibujo(d.icono);
@@ -1013,6 +1285,13 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
       const lado = L * 0.62;
       ctx.drawImage(im, LX(t.wx) + L * 0.32 - lado / 2, LY(t.wz) - L * 0.42 - lado / 2, lado, lado);
     }
+  }
+
+  /* Rocas en las casillas bloqueadas, una X roja (como trazada a mano) en las aldeas ofendidas y, en la
+     esquina de arriba a la derecha y pequeños (para que se siga viendo el puerto o la aldea), los dibujos
+     de las marcas de evento: la carta de una cita (pedido por el autor el 27-nov). */
+  function drawMarcasDelMapa(L: number) {
+    drawDibujosDeMarcas(L);
     for (const c of marcasDelMapa.bloqueadas) {
       const t = at(c.col, c.fila);
       if (t) icon(ctx, ICONO_BLOQUEADA, LX(t.wx), LY(t.wz) - L * 0.05, L * 1.5, false);
@@ -1452,6 +1731,9 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
       }
       await loadIcons();
       if (destruido) return;
+      if (estiloPedido === 'pixel') await cargarPixel();
+      if (destruido) return;
+      estilo = estiloPedido;
       buildMap();
       paint();
       if (opciones.modo === 'partida') enfocarAlPersonaje(ZOOM_INICIAL);
@@ -1468,7 +1750,21 @@ export function pintarMapa(lienzos: LienzosDelMapa, mapaInicial: Mapa, opciones:
     cambiarRejilla: encendida => (grid = encendida),
     cambiarMarcasDePrueba: encendidas => (marcas = encendidas),
     cambiarBarco: tipo => (tipoBarco = tipo),
-    cambiarMonigote: dibujo => cargarMonigote(dibujo),
+    cambiarEstilo: nuevo => {
+      estiloPedido = nuevo;
+      if (!map) return; // aún está arrancando: ya usará el último pedido
+      const cambiar = () => {
+        if (destruido || estiloPedido !== nuevo || estilo === nuevo) return;
+        estilo = nuevo;
+        paint(); // la cámara se queda donde estaba
+      };
+      if (nuevo === 'pixel') cargarPixel().then(cambiar);
+      else cambiar();
+    },
+    cambiarMonigote: dibujo => {
+      monigotePx = dibujo.pixel;
+      cargarMonigote(dibujo);
+    },
     colocar: p => {
       posiciones = p;
       if (map) aplicarPosiciones(p);

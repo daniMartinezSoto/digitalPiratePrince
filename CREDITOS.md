@@ -89,6 +89,8 @@ saldrá de aquí. **Al añadir un recurso de otra persona, apuntarlo aquí en el
 
 ## Tipografías
 - **Pirata One** (rótulos) e **IM Fell English** (textos del mapa), desde Google Fonts. Licencia SIL Open Font License.
+- **Tiny5** (nombres de los puertos en el mapa en píxel), de The Tiny5 Project Authors — <https://github.com/Gissio/font_tiny5>,
+  desde Google Fonts. Licencia SIL Open Font License.
   (Autores, para la pantalla de créditos: comprobar en la ficha de cada fuente en Google Fonts.)
 
 ## Programas y bibliotecas

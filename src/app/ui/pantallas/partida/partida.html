@@ -67,6 +67,7 @@
           modo="partida"
           [mapa]="mapa"
           [barco]="tipoDeBarco()"
+          [estilo]="estiloDeMapa()"
           [rejilla]="cuadricula()"
           [retrato]="retrato()"
           [posiciones]="posiciones()"
@@ -88,7 +89,10 @@
         <app-dados-en-el-mapa />
       </div>
       <p class="opciones-del-mapa">
-        Barco:
+        Mapa:
+        <label><input type="radio" name="estilo-de-mapa" [checked]="estiloDeMapa() === 'pergamino'" (change)="estiloDeMapa.set('pergamino')" /> Pergamino</label>
+        <label><input type="radio" name="estilo-de-mapa" [checked]="estiloDeMapa() === 'pixel'" (change)="estiloDeMapa.set('pixel')" /> Píxel</label>
+        · Barco:
         <label><input type="radio" name="tipo-de-barco" [checked]="tipoDeBarco() === '3d'" (change)="tipoDeBarco.set('3d')" /> 3D</label>
         <label><input type="radio" name="tipo-de-barco" [checked]="tipoDeBarco() === '2d'" (change)="tipoDeBarco.set('2d')" /> 2D</label>
         · Cuadrícula:

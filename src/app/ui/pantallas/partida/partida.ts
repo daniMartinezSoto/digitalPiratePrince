@@ -31,7 +31,7 @@ import { VentanaDeEvento } from '../../componentes/ventana-de-evento/ventana-de-
 import { VentanaDeCombate } from '../../componentes/ventana-de-combate/ventana-de-combate';
 import { hayEventoEnCurso, vistaDelEvento } from '../../../core/eventos/motor';
 import type { Estado } from '../../../core/estado/estado';
-import type { PosicionesEnElMapa } from '../../componentes/mapa/pintor-del-mapa';
+import type { EstiloDeMapa, PosicionesEnElMapa } from '../../componentes/mapa/pintor-del-mapa';
 
 type Pestana = 'acciones' | 'personaje' | 'registro' | 'pruebas';
 
@@ -136,6 +136,8 @@ export class PantallaPartida {
     const veDestino = veElDestinoDeLosMapas(estado);
     return { bloqueadas, ofendidas, conDibujo: conDibujo.map(d => ({ ...d, texto: textoDeMarca(d.condicion, d.evento, veDestino) })) };
   });
+  /** El mapa en pergamino o en píxel (de momento se puede cambiar para probar). */
+  protected readonly estiloDeMapa = signal<EstiloDeMapa>('pergamino');
   /** Barco 3D o 2D (de momento se puede cambiar para probar). */
   protected readonly tipoDeBarco = signal<'3d' | '2d'>('2d');
   /** La cuadrícula de hexágonos del mapa, encendida o apagada (irá al menú de opciones). */

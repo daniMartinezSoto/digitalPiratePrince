@@ -10,7 +10,8 @@ export const SD_RANGE = 2.2;
 
 export const SOMBREADOR_DE_VERTICES = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 
-export const SOMBREADOR_DEL_AGUA = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+/** Lo que comparten el agua del pergamino y la del mapa en píxel: datos de entrada, ruido y casillas. */
+export const CABECERA_DEL_AGUA = `#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
 precision mediump float;
@@ -39,7 +40,9 @@ vec2 hexKind(vec2 w,float soft,float aa){
    float a=exp(-e/soft);accD+=deepAt(c,r)*a;wsD+=a;
    float b=exp(-e/sharp);accI+=insideAt(c,r)*b;wsI+=b;}}
  return vec2(accD/wsD,accI/wsI);
-}
+}`;
+
+export const SOMBREADOR_DEL_AGUA = `${CABECERA_DEL_AGUA}
 void main(){
  vec2 dev=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
  vec2 lp=(dev-uView.xy)/uView.z;               // píxel de la capa del pergamino

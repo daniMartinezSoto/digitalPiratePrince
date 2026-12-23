@@ -1,10 +1,12 @@
 import { afterNextRender, Component, DestroyRef, effect, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import type { Coordenada, Mapa } from '../../../core/mapa/mapa';
 import type { Retrato } from '../../../core/personaje/retrato';
+import { MONIGOTE_PIXEL } from './dibujos-pixel';
 import {
   pintarMapa,
   type ControlDelMapa,
   type DibujoDelMonigote,
+  type EstiloDeMapa,
   type InfoDeCasilla,
   type MarcasDelMapa,
   type PosicionesEnElMapa,
@@ -18,6 +20,7 @@ import {
 //   rejilla:        encender o apagar la rejilla de hexágonos (irá al menú de opciones).
 //   marcasDePrueba: enseña las zonas de eventos de barco y la casilla de inicio (solo para probar).
 //   barco:          '3d' (el modelo del HTML) o '2d' (el dibujo plano public/barco/Ship.png).
+//   estilo:         'pergamino' (el de siempre) o 'pixel' (como un juego de 1994; dibujos en public/mapaPixel/).
 //   retrato:        'hombre' o 'mujer': el dibujo del monigote (public/personaje/), que anda con el balanceo.
 // Solo en modo partida:
 //   posiciones:     dónde están el barco y el jugador (jugador null = a bordo; si no, el monigote).
@@ -34,8 +37,8 @@ import {
  */
 export function dibujoDelMonigote(retrato: Retrato): DibujoDelMonigote {
   return retrato === 'mujer'
-    ? { ruta: 'personaje/tokenMujer.png', bordeBlanco: 11.5 }
-    : { ruta: 'personaje/tokenHombre.png', bordeBlanco: 10.5 };
+    ? { ruta: 'personaje/tokenMujer.png', pixel: MONIGOTE_PIXEL.mujer, bordeBlanco: 11.5 }
+    : { ruta: 'personaje/tokenHombre.png', pixel: MONIGOTE_PIXEL.hombre, bordeBlanco: 10.5 };
 }
 
 @Component({
@@ -49,6 +52,7 @@ export class MapaDelJuego {
   readonly rejilla = input(true);
   readonly marcasDePrueba = input(false);
   readonly barco = input<TipoDeBarco>('3d');
+  readonly estilo = input<EstiloDeMapa>('pergamino');
   readonly retrato = input<Retrato>('hombre');
   readonly posiciones = input<PosicionesEnElMapa | null>(null);
   readonly destinos = input<Coordenada[]>([]);
@@ -81,8 +85,10 @@ export class MapaDelJuego {
           rejilla: this.rejilla(),
           marcasDePrueba: this.marcasDePrueba(),
           barco: this.barco(),
+          estilo: this.estilo(),
           posiciones: this.posiciones() ?? undefined,
           rutaIconos: 'iconosMapa/',
+          rutaDibujosPixel: 'mapaPixel/',
           rutaModeloBarco: 'barco/barco.glb',
           rutaTexturaBarco: 'barco/barco_textura.png',
           rutaBarco2D: 'barco/Ship.png',
@@ -111,6 +117,10 @@ export class MapaDelJuego {
     effect(() => {
       const barco = this.barco();
       this.control?.cambiarBarco(barco);
+    });
+    effect(() => {
+      const estilo = this.estilo();
+      this.control?.cambiarEstilo(estilo);
     });
     effect(() => {
       const dibujo = dibujoDelMonigote(this.retrato());
