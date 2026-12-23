@@ -173,6 +173,8 @@ export interface MarcoEvento {
 
   // "opcionesAlAzar" (22-dic): los números de las opciones sorteadas en este paso (las de "siempre" no se apuntan).
   opcionesSorteadas?: number[];
+  // Y lo sorteado en cada paso, para "sinRepetirDe" (dura lo que dure el evento).
+  sorteos?: Record<string, number[]>;
 
   // La cárcel (E023): el nombre de su puerto y qué día de prisión es, para los textos con {puerto} y {dias}.
   puerto?: string;

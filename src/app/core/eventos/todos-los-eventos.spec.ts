@@ -76,6 +76,9 @@ const SITUACIONES: Situacion[] = (['barco', 'puerto', 'otro'] as Donde[]).flatMa
   [0, 500].flatMap(oro => [false, true].flatMap(vidaUno => [false, true].map(objetos => ({ donde, oro, vidaUno, objetos })))),
 );
 const PARTIDAS_POR_SITUACION = 12;
+// Eventos con muchos caminos sorteados (23-dic: la subasta, E084, con dos lotes de quince), que necesitan más partidas para
+// pasar por todos sus pasos.
+const PARTIDAS_EXTRA: Record<string, number> = { subasta_secreta: 4 };
 const PASOS_MAXIMOS = 300;
 
 const BARBERO: Seguidor = {
@@ -337,7 +340,7 @@ describe('todos los eventos, probados solos', () => {
     it(`${evento.id} (${evento.titulo}): termina siempre, sin romper nada, en todas las situaciones`, () => {
       let semilla = 1;
       for (const situacion of SITUACIONES) {
-        for (let i = 0; i < PARTIDAS_POR_SITUACION; i++) {
+        for (let i = 0; i < PARTIDAS_POR_SITUACION * (PARTIDAS_EXTRA[evento.id] ?? 1); i++) {
           jugarUnaVez(evento.id, situacion, semilla++).forEach(p => vistos.add(p));
         }
       }
@@ -352,7 +355,8 @@ describe('todos los eventos, probados solos', () => {
       const paso = e.pasos[nombre];
       // Las tiradas ocultas tampoco esperan: se tiran solas (si es neutral u hostil, el barco pirata).
       // Tampoco una "alEntrar" sin amuleto del destino (18-dic: el regateo del diplomático, E057; su test a mano lo juega).
-      if (paso.tirada?.oculta || (paso.tirada?.alEntrar && paso.tirada.sinAmuletoDelDestino)) return paso.tirada.filas.flatMap(f => (f.paso ? [`${e.id} › ${f.paso}`] : []));
+      // Y cualquier "alEntrar" (23-dic: las pujas de la subasta, E084): sin el amuleto se tira sola.
+      if (paso.tirada?.oculta || paso.tirada?.alEntrar) return paso.tirada.filas.flatMap(f => (f.paso ? [`${e.id} › ${f.paso}`] : []));
       // Igual el chequeo "alEntrar" que sigue a otro paso sin pausa (10-dic: ganarse a los nativos amistosos, E055,
       // y a la tienda): se tira solo y no se ve en la pila; su test a mano (nativos-amistosos.spec.ts) lo juega.
       if (paso.chequeo?.alEntrar) return [paso.chequeo.exito, paso.chequeo.fallo].flatMap(r => (r?.paso ? [`${e.id} › ${r.paso}`] : []));

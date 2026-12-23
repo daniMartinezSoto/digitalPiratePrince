@@ -37,11 +37,11 @@ const FORMATO_ID = /^[a-z][a-z0-9_]*$/;
 const FORMATO_LIBRO = /^E\d{3}$/;
 
 const CAMPOS_EVENTO = ['id', 'titulo', 'imagen', 'unaVez', 'maxVeces', 'juntarRepetidos', 'entradas', 'pasos', 'libro', 'muerte'];
-const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla', 'bonoAlDado', 'prision', 'guarida'];
+const CAMPOS_RAMA = ['texto', 'efectos', 'amuletoMaldito', 'desviar', 'paso', 'evento', 'tiradaOculta', 'empezarEn', 'llamar', 'muerte', 'pausa', 'cerrarLocal', 'echarDeLaCasilla', 'bonoAlDado', 'subirCantidad', 'prision', 'guarida'];
 // Las formas de seguir que llevan dentro sus propias salidas ("segun" no espera al jugador, pero
 // también lleva dentro por dónde se sigue).
 const SALIDAS_CON_ELECCION = ['opciones', 'tirada', 'chequeo', 'combate', 'combateNaval', 'segun', 'siTiene', 'local', 'tienda', 'elegirDireccion'];
-const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen', 'ofreceSeguidor', 'buscarInformacion', 'textoSegunSobrenombre', 'sospechoso', 'opcionesAlAzar'];
+const CAMPOS_PASO = [...CAMPOS_RAMA, ...SALIDAS_CON_ELECCION, 'cantidad', 'imagen', 'ofreceSeguidor', 'buscarInformacion', 'textoSegunSobrenombre', 'sospechoso', 'opcionesAlAzar', 'sinRepetirDe'];
 const LUGARES_DE_SEGUN = ['barco', 'puerto', 'otro'];
 const MARCA_DE_CANTIDAD = `{${CANTIDAD_DEL_EVENTO}}`;
 const CAMPOS_OPCION = ['texto', 'requiere', 'hacerSitio', 'siempre', 'efectos', 'paso', 'evento', 'llamar', 'muerte', 'pausa', 'cerrarLocal'];
@@ -127,7 +127,7 @@ export function validarEvento(evento: Evento): string[] {
   const tieneCantidad = Object.values(pasos).some(
     p => esObjeto(p) && (p['cantidad'] !== undefined || (esObjeto(p['tirada']) && p['tirada']['guardarCantidad'] !== undefined)),
   );
-  const contexto: Contexto = { idEvento: String(e['id']), nombresDePasos: new Set(Object.keys(pasos)), tieneCantidad };
+  const contexto: Contexto = { idEvento: String(e['id']), nombresDePasos: new Set(Object.keys(pasos)), tieneCantidad, pasos: pasos as Record<string, unknown> };
   if (!tieneCantidad && JSON.stringify(pasos).includes(MARCA_DE_CANTIDAD)) {
     errores.push(`${nombre}: algún texto usa ${MARCA_DE_CANTIDAD}, pero ningún paso tira la cantidad (falta "cantidad" en algún paso).`);
   }
@@ -195,6 +195,13 @@ interface Contexto {
   nombresDePasos: Set<string>;
   // Algún paso tira la cantidad del evento: entonces se puede usar en efectos y requisitos.
   tieneCantidad: boolean;
+  // Los pasos del evento, para las comprobaciones que miran otro paso ("sinRepetirDe").
+  pasos?: Record<string, unknown>;
+}
+
+/** Los textos de las opciones que entran en un sorteo (las que no llevan "siempre"). */
+function sorteables(opciones: unknown): unknown[] {
+  return Array.isArray(opciones) ? opciones.filter(o => esObjeto(o) && o['siempre'] === undefined).map(o => (o as Record<string, unknown>)['texto']) : [];
 }
 
 function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[] {
@@ -227,6 +234,14 @@ function validarPaso(paso: unknown, donde: string, contexto: Contexto): string[]
   }
   if (Array.isArray(paso['opciones']) && paso['opcionesAlAzar'] === undefined && (paso['opciones'] as unknown[]).some(o => esObjeto(o) && o['siempre'] !== undefined)) {
     errores.push(`${donde}: "siempre" solo tiene sentido con "opcionesAlAzar" en el paso.`);
+  }
+  if (paso['sinRepetirDe'] !== undefined) {
+    const otro = contexto.pasos?.[String(paso['sinRepetirDe'])] as Record<string, unknown> | undefined;
+    if (paso['opcionesAlAzar'] === undefined) errores.push(`${donde}: "sinRepetirDe" solo vale con "opcionesAlAzar".`);
+    else if (!otro || otro['opcionesAlAzar'] === undefined) errores.push(`${donde}: "sinRepetirDe" debe ser otro paso de este evento con "opcionesAlAzar".`);
+    else if (JSON.stringify(sorteables(otro['opciones'])) !== JSON.stringify(sorteables(paso['opciones']))) {
+      errores.push(`${donde}: "sinRepetirDe" pide las mismas opciones para sortear (en el mismo orden) que el paso "${String(paso['sinRepetirDe'])}".`);
+    }
   }
   if (paso['sospechoso'] !== undefined && (typeof paso['sospechoso'] !== 'string' || paso['sospechoso'].trim() === '')) {
     errores.push(`${donde}: "sospechoso" debe ser el texto para cuando no hay ningún seguidor ("tu contramaestre").`);
@@ -367,6 +382,10 @@ function validarSegun(segun: unknown, donde: string, contexto: Contexto): string
  */
 function validarRama(rama: Objeto, donde: string, contexto: Contexto, conCampos: boolean): string[] {
   const errores: string[] = conCampos ? camposQueSobran(rama, CAMPOS_RAMA, donde) : [];
+  if (rama['subirCantidad'] !== undefined) {
+    if (!Number.isInteger(rama['subirCantidad']) || (rama['subirCantidad'] as number) < 1) errores.push(`${donde}: "subirCantidad" debe ser un número entero mayor que 0.`);
+    if (!contexto.tieneCantidad) errores.push(`${donde}: "subirCantidad" sube la cantidad del evento, pero ningún paso la tira.`);
+  }
 
   if (rama['tiradaOculta'] !== undefined && (rama['tiradaOculta'] !== true || rama['evento'] === undefined)) {
     errores.push(`${donde}: "tiradaOculta" solo puede ser true y solo sirve con "evento" (la tirada de ese evento se tira sola).`);

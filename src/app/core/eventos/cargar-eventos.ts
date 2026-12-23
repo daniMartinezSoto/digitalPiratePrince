@@ -58,6 +58,7 @@ import brujaVudu from '../../data/eventos/bruja_vudu.json';
 import visionDeLosEspiritus from '../../data/eventos/vision_de_los_espiritus.json';
 import contrabandista from '../../data/eventos/contrabandista.json';
 import cobroDeLaDeuda from '../../data/eventos/cobro_de_la_deuda.json';
+import subastaSecreta from '../../data/eventos/subasta_secreta.json';
 import poderDeLaAmistad from '../../data/eventos/poder_de_la_amistad.json';
 import ruinas from '../../data/eventos/ruinas.json';
 import ruinasMasAntiguas from '../../data/eventos/ruinas_mas_antiguas.json';
@@ -112,7 +113,7 @@ export const EVENTOS: readonly Evento[] = [
   vientosFuertes as Evento, vientosFavorables as Evento, tierra as Evento, perdidos as Evento,
   islote as Evento, naufragoDelIslote as Evento, cofreDelMapa as Evento, caceria as Evento, tabuSagrado as Evento, historiasJuntoAlFuego as Evento, trueque as Evento, esqueleto as Evento, esqueletos as Evento, restosAntiguos as Evento, botinPirataMaldito as Evento, pirataMaldito as Evento, ruinasPirataMaldito as Evento, piratasEsqueleto as Evento, barcoMaldito as Evento, cueva as Evento, ruinas as Evento, ruinasMasAntiguas as Evento,
   // Sprint 12, bloque 5b (los del islote)
-  nativosHostiles as Evento, nativos as Evento, ritual as Evento, explorador as Evento, tripulacionEnterrandoTesoro as Evento, piratasPerdidos as Evento, traicion as Evento, cartografo as Evento, brujaVudu as Evento, visionDeLosEspiritus as Evento, contrabandista as Evento, cobroDeLaDeuda as Evento, poderDeLaAmistad as Evento,
+  nativosHostiles as Evento, nativos as Evento, ritual as Evento, explorador as Evento, tripulacionEnterrandoTesoro as Evento, piratasPerdidos as Evento, traicion as Evento, cartografo as Evento, brujaVudu as Evento, visionDeLosEspiritus as Evento, contrabandista as Evento, cobroDeLaDeuda as Evento, subastaSecreta as Evento, poderDeLaAmistad as Evento,
   // Sprint 12, bloque 7 (cárcel, guarida y motín)
   arrestado as Evento, guaridaPirata as Evento, ciudadPirata as Evento, motin as Evento, marinerosPorTuMando as Evento, marinerosPorTuClemencia as Evento,
   // Sprint 12, bloque 6 (audiencias)

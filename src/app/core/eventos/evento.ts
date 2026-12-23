@@ -112,6 +112,9 @@ export interface Rama {
   // (E044): +1 mientras dure la conversación. Se acumula con el de los chequeos con "sumaAlDado".
   bonoAlDado?: number;
 
+  // Suma este número a la cantidad del evento (23-dic, la subasta, E084): cada puja fallida, el precio sube 10.
+  subirCantidad?: number;
+
   // true = al ir a otro paso, se para en "Continuar" antes de enseñarlo. Sin esto, lo leído se queda
   // arriba y el paso siguiente sale debajo, en la misma pantalla (decidido por el autor el 22-nov).
   pausa?: boolean;
@@ -194,6 +197,10 @@ export interface Paso extends Rama {
   // que se pueden elegir ahora (las que no llevan "siempre"), y solo se enseñan esas y las de "siempre". Cada vez que se
   // entra en el paso, otro sorteo. Los rituales de la bruja: tres de seis, y "Ninguno, gracias".
   opcionesAlAzar?: number;
+
+  // Con "opcionesAlAzar" (23-dic, la subasta, E084): no sortear las que ya salieron en ese otro paso del mismo evento (con
+  // las mismas opciones). Dos lotes seguidos, nunca el mismo.
+  sinRepetirDe?: string;
 }
 
 export const TIPOS_DE_LOCAL = ['taberna'] as const;

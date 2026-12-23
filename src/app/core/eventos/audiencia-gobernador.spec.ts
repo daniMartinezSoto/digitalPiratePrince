@@ -135,8 +135,10 @@ describe('audiencia con el gobernador (E042)', () => {
       expect(despachado.estado.jugador.oro).toBeLessThanOrEqual(124);
     });
 
-    it('2: la subasta (E084, aún pendiente)', () => {
-      expect(hastaElFinal(elegir(empezar(estadoEn('puerto')), 0, [2])).pendientes).toContain('subasta_secreta');
+    it('2: la subasta (E084), en palacio', () => {
+      const r = hastaElFinal(elegir(empezar(estadoEn('puerto')), 0, [2])).r;
+      expect(vista(r).titulo).toBe('Subasta clandestina');
+      expect(JSON.stringify(vista(r))).toContain('Nobles con máscaras de terciopelo');
     });
 
     it('5: +100 de oro y +10 de comida', () => {

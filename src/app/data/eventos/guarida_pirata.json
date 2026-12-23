@@ -360,7 +360,8 @@
             "min": 4,
             "max": 6,
             "texto": "Figuras encapuchadas pujan en voz baja alrededor de una mesa.",
-            "evento": "subasta_secreta"
+            "evento": "subasta_secreta",
+            "empezarEn": "en_la_guarida"
           }
         ]
       }

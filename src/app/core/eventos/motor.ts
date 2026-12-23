@@ -972,10 +972,12 @@ function entrarEnPaso(t: Trabajo, marco: MarcoEvento, nombre: string, dados: Dad
   const { cambios, llamarAntes } = aplicarConAmuleto(t, paso, dados, paso.muerte);
   // "opcionesAlAzar": se sortean entre las que se pueden elegir ahora (después de los efectos del paso).
   if (paso.opcionesAlAzar !== undefined && paso.opciones) {
-    const posibles = paso.opciones.flatMap((o, i) => (!o.siempre && opcionVisible(t.estado, o, t.eventos, marco).disponible ? [i] : []));
+    const yaSalieron = paso.sinRepetirDe !== undefined ? (marco.sorteos?.[paso.sinRepetirDe] ?? []) : [];
+    const posibles = paso.opciones.flatMap((o, i) => (!o.siempre && !yaSalieron.includes(i) && opcionVisible(t.estado, o, t.eventos, marco).disponible ? [i] : []));
     const sorteadas: number[] = [];
     while (sorteadas.length < paso.opcionesAlAzar && posibles.length > 0) sorteadas.push(...posibles.splice(dados.entero(0, posibles.length - 1), 1));
     marco.opcionesSorteadas = sorteadas.sort((x, y) => x - y);
+    marco.sorteos = { ...(marco.sorteos ?? {}), [nombre]: [...sorteadas] };
   }
   const texto = textoDelPaso(t.estado, paso, marco);
   if (paso.cerrarLocal) cerrarLocalDeDebajo(t);
@@ -1116,6 +1118,11 @@ function aplicarConAmuleto(
   const efectos = veces > 1 && rama.efectos ? Array.from({ length: veces }, () => rama.efectos!).flat() : rama.efectos;
   const cambios = aplicar(t, efectos, dados, muerte);
   if (rama.bonoAlDado) cima(t).bonoAlDado = (cima(t).bonoAlDado ?? 0) + rama.bonoAlDado;
+  if (rama.subirCantidad) {
+    const marco = cima(t);
+    if (marco.cantidad === undefined) throw new Error('Motor de eventos: "subirCantidad" sube la cantidad del evento, pero ningún paso la ha tirado');
+    marco.cantidad += rama.subirCantidad;
+  }
   // "desviar": moverse en línea recta; lo que salte al llegar se juega antes de seguir.
   const alLlegar: string[] = [];
   if (rama.desviar && !t.estado.mundo.finPartida) {

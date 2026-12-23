@@ -209,7 +209,7 @@ describe('guarida pirata (E038)', () => {
       const r = entrar(en(SELVA), 3);
       expect(seguir(tirar(r, 1)).pendientes).toEqual(['nido']);
       expect(leido(seguir(tirar(r, 2, [1])))).toContain('han convertido la vieja guarida en su mercado');
-      expect(seguir(tirar(r, 2, [4])).pendientes).toEqual(['subasta_secreta']);
+      expect(leido(seguir(tirar(r, 2, [4])))).toContain('entre ratas y antorchas');
       expect(seguir(tirar(r, 3)).pendientes).toEqual(['muchacha_perdida']);
       expect(elegir(tirar(r, 4), 0).estado.jugador.inventario.map(o => o.id)).toEqual(['idolo_dorado']);
       expect(seguir(tirar(r, 5)).estado.mundo.pilaEventos.at(-1)!.evento).toBe('cofre');
